@@ -30,6 +30,7 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <tr><td>2026-12-07</td><td>Mobile-only scope; codeword naming</td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: Bootstrap and scene loading</td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: Event Bus, scene installers, main menu</td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: Local JSON save system</td></tr>
 </table>
 </section>
 
@@ -82,11 +83,24 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <li><b>Files:</b> <code>Core/Events/*</code>, <code>App/AppServices</code>, <code>App/Scenes/*</code>, <code>UI/MainMenu/*</code>, <code>Editor/*</code>, <code>Scenes/MainMenu.unity</code>, <code>Scene_MainMenu</code>, <code>Tests/*</code></li>
 </ul>
 </article>
+
+<article id="d005">
+<h3>D005 · 2026-12-07 · Epic 01: Local JSON save system</h3>
+<ul>
+<li><b>Decision:</b> Local JSON saves only for now. Cloud save comes in Epic 07. The <code>ISaveService</code> API (<code>Save</code>, <code>TryLoad</code>, <code>Exists</code>, <code>Delete</code>) is keyed by a validated <code>SaveKey</code> struct and is synchronous so it can run inside <code>OnApplicationPause</code>.</li>
+<li><b>Layers:</b> <code>SaveService</code> (versioned <code>SaveEnvelope</code>, falls back to the backup) → <code>ISaveSerializer</code> (<code>JsonSaveSerializer</code>) → <code>ISaveStorage</code> (<code>FileSaveStorage</code>, <code>persistentDataPath/saves/&lt;key&gt;.json</code>). Each layer can be swapped on its own, for example for cloud or encrypted storage.</li>
+<li><b>Crash safety:</b> data is written to <code>.tmp</code> and flushed to disk, then primary → <code>.bak</code> and <code>.tmp</code> → primary. <code>File.Replace</code> was rejected because mobile runtime support for it is unreliable. If the primary is missing or corrupt, the load uses <code>.bak</code> and logs a warning.</li>
+<li><b>Dependency:</b> added <code>com.unity.nuget.newtonsoft-json</code> 3.2.1, Unity's official build. JsonUtility was rejected because it can't handle dictionaries or nested generics. <code>TypeNameHandling.None</code> for safety, and unknown fields are ignored so older builds can read newer saves.</li>
+<li><b>IL2CPP:</b> the envelope members are <code>[Preserve]</code>d. Future save data types need the same treatment, or a <code>link.xml</code>.</li>
+<li><b>Out of scope:</b> auto-save on pause or quit and a registry of saveable objects (added with the first system that has data to save), encryption, migrations (the <code>FormatVersion</code> field is in place).</li>
+<li><b>Files:</b> <code>Core/Save/*</code>, <code>App/AppServices</code>, <code>App/AppRoot</code>, <code>Packages/manifest.json</code>, <code>Tests/EditMode/{SaveService,FileSaveStorage}Tests</code></li>
+</ul>
+</article>
 </section>
 
 <section id="current">
 <h2>Current System Overview</h2>
-<p>Runtime flow: <code>Bootstrap</code> → <code>Bootstrapper</code> → <code>AppRoot</code> → <code>MainMenu</code> (Play) → <code>Game</code> (empty). <code>AppServices</code>: <code>ISceneLoader</code>, <code>IEventBus</code>. Scene objects receive services through <code>ISceneInstaller</code>.</p>
+<p>Runtime flow: <code>Bootstrap</code> → <code>Bootstrapper</code> → <code>AppRoot</code> → <code>MainMenu</code> (Play) → <code>Game</code> (empty). <code>AppServices</code>: <code>ISceneLoader</code>, <code>IEventBus</code>, <code>ISaveService</code>. Scene objects receive services through <code>ISceneInstaller</code>.</p>
 </section>
 
 <section id="debt">
@@ -97,7 +111,7 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 
 <section id="future">
 <h2>Future Planned Changes</h2>
-<ul><li>Epic 01 remaining: Save, Settings, Time, Audio, Input, Debug Console.</li></ul>
+<ul><li>Epic 01 remaining: Settings, Time, Audio, Input, Debug Console.</li></ul>
 </section>
 </body>
 </html>
