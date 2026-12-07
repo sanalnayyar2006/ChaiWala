@@ -2,40 +2,74 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ChaiWala (codeword): Project Decisions</title>
 <style>
-body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#222}
-h1{color:#a0441c;font-size:2.2rem}h3{font-size:1.2rem}h2{font-size:1.6rem;border-bottom:2px solid #e8b04b;padding-bottom:.2rem;margin-top:2rem}
-table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:.35rem .5rem;text-align:left;vertical-align:top}
-th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;margin:1rem 0;background:#fffdf8}
-.superseded{opacity:.6;border-color:#999}code{background:#f3f3f3;padding:0 .2rem}
+body{font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#222;background:#fff}
+h1{color:#a0441c;font-size:2.2rem;margin-bottom:.2rem}
+h2{font-size:1.6rem;border-bottom:2px solid #e8b04b;padding-bottom:.2rem;margin-top:2.5rem}
+h3{font-size:1.2rem;margin:.6rem 0}
+nav ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+nav a,td a{color:#a0441c}
+table{border-collapse:collapse;width:100%;margin:.6rem 0}
+th,td{border:1px solid #ddd;padding:.35rem .55rem;text-align:left;vertical-align:top}
+th{background:#faf3e3}
+article{border-left:4px solid #e8b04b;padding:.3rem 1rem .6rem;margin:1.2rem 0;background:#fffdf8}
+article dl{display:grid;grid-template-columns:10.5rem 1fr;gap:.35rem .8rem;margin:.4rem 0}
+article dt{font-weight:600;color:#6b3a1a}
+article dd{margin:0}
+article dd ul{margin:.1rem 0;padding-left:1.1rem}
+.superseded{opacity:.6;border-color:#999}
+.status{display:inline-block;font-size:.8rem;padding:0 .45rem;border-radius:3px;background:#e4f2e4;color:#24632a}
+.status.debt{background:#fdeaea;color:#8a1f1f}
+code{background:#f3f3f3;padding:0 .2rem;border-radius:2px;font-size:.92em}
+footer{margin:3rem 0 1rem;color:#777;font-size:.85rem}
+@media (max-width:640px){article dl{grid-template-columns:1fr}article dt{margin-top:.4rem}}
 </style>
 </head>
 <body>
 <header>
 <h1>ChaiWala (codeword): Project Decisions</h1>
-<p>Engineering journal. Append new entries and never delete old ones. Mark obsolete decisions <strong>Superseded</strong>.</p>
+<p>The engineering journal: why each decision was made, what it cost, and where the project stands. Entries are appended and never deleted. A decision that no longer holds is marked <strong>Superseded</strong> and points to the entry that replaced it.</p>
+<p><b>Last updated:</b> 2026-12-07 · <b>Latest commit:</b> <code>a9c5bea</code> · <b>Phase:</b> Epic 01 (Core Systems), 8 of 9 systems done</p>
+<nav aria-label="Sections"><ul>
+<li><a href="#overview">Project Overview</a></li>
+<li><a href="#timeline">Architecture Timeline</a></li>
+<li><a href="#log">Decision Log</a></li>
+<li><a href="#current">Current System Overview</a></li>
+<li><a href="#debt">Known Technical Debt</a></li>
+<li><a href="#future">Future Planned Changes</a></li>
+</ul></nav>
 </header>
 
+<main>
 <section id="overview">
 <h2>Project Overview</h2>
-<p><b>ChaiWala</b> is a codeword; the final title isn't decided. A 2D portrait idle tycoon for <b>Android and iOS only</b> (no desktop for now). Version control: <b>GitHub</b>. Unity 6000.6.10f1, URP 2D, C#. The package id is <code>com.arcavon.chaiwala</code>. The design docs are in <code>Docs/GDD/</code>.</p>
+<table>
+<tr><th>Game</th><td>A 2D desi idle tycoon: start with one chai stall and grow it into an empire. Portrait orientation. "ChaiWala" is a working codeword; the final title isn't decided.</td></tr>
+<tr><th>Platforms</th><td>Android and iOS only. No desktop builds for now.</td></tr>
+<tr><th>Engine</th><td>Unity 6000.6.10f1, URP 2D, C#. Input System only. uGUI + TextMeshPro.</td></tr>
+<tr><th>Identity</th><td>Company: Arcavon. Package id: <code>com.arcavon.chaiwala</code> (provisional).</td></tr>
+<tr><th>Version control</th><td>GitHub, <code>sanalnayyar2006/ChaiWala</code>, branch <code>main</code>. Feature and milestone commits only, in the form "Area: plain description".</td></tr>
+<tr><th>Design docs</th><td><code>Docs/GDD/</code>. Coding standards: <code>Docs/CodingStandards.md</code>. Screens still owed: <code>Docs/UI_Backlog.md</code>.</td></tr>
+<tr><th>Ground rules</th><td>One system at a time, production-ready. No unrequested features and no guessed gameplay. SOLID and composition over inheritance. No magic strings or hardcoded values; tuning lives in ScriptableObjects. No singletons. Visuals are basic blocks until art arrives.</td></tr>
+</table>
 </section>
 
 <section id="timeline">
 <h2>Architecture Timeline</h2>
 <table>
-<tr><th>Date</th><th>Milestone</th></tr>
-<tr><td>2026-12-07</td><td>Epic 00: project setup (fresh start)</td></tr>
-<tr><td>2026-12-07</td><td>Mobile-only scope; codeword naming</td></tr>
-<tr><td>2026-12-07</td><td>Epic 01: Bootstrap and scene loading</td></tr>
-<tr><td>2026-12-07</td><td>Epic 01: Event Bus, scene installers, main menu</td></tr>
-<tr><td>2026-12-07</td><td>Epic 01: Local JSON save system</td></tr>
-<tr><td>2026-12-07</td><td>Epic 01: Settings (volume, vibration)</td></tr>
-<tr><td>2026-12-07</td><td>Epic 01: Audio service</td></tr>
-<tr><td>2026-12-07</td><td>Epic 01: Haptics</td></tr>
-<tr><td>2026-12-07</td><td>Epic 01: Game clock</td></tr>
-<tr><td>2026-12-07</td><td>Epic 01: Tap input</td></tr>
+<tr><th>Date</th><th>Milestone</th><th>Entry</th><th>Commit</th></tr>
+<tr><td>2026-12-07</td><td>Epic 00: fresh project setup, folders and assemblies</td><td><a href="#d001">D001</a></td><td><code>00eddea</code></td></tr>
+<tr><td>2026-12-07</td><td>Mobile-only scope, GitHub-only version control, codeword naming</td><td><a href="#d002">D002</a></td><td><code>47e764e</code>, <code>3bb2366</code></td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: composition root, bootstrap and scene loading</td><td><a href="#d003">D003</a></td><td><code>76b13ed</code></td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: event bus, scene installers, main menu, play helper</td><td><a href="#d004">D004</a></td><td><code>f746d32</code></td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: local JSON save system</td><td><a href="#d005">D005</a></td><td><code>6b68725</code></td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: settings (music and SFX volume, vibration)</td><td><a href="#d006">D006</a></td><td><code>445ab48</code></td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: audio service</td><td><a href="#d007">D007</a></td><td><code>ff41559</code></td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: haptics (light, medium, heavy)</td><td><a href="#d008">D008</a></td><td><code>925c1d1</code></td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: game clock (active play only)</td><td><a href="#d009">D009</a></td><td><code>07a8493</code></td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: tap input foundation</td><td><a href="#d010">D010</a></td><td><code>a9c5bea</code></td></tr>
 </table>
 </section>
 
@@ -43,147 +77,292 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <h2>Decision Log</h2>
 
 <article id="d001">
-<h3>D001 · 2026-12-07 · Epic 00: Project Setup</h3>
-<ul>
-<li><b>Decision:</b> Restart from a clean Unity 2D URP template. Remove the template tutorial (<code>Welcome</code>, <code>iet-framework</code>), Visual Scripting and <code>SampleScene</code>. Put all project content under <code>Assets/_Project/</code>.</li>
-<li><b>Assemblies:</b> <code>ChaiWala.Core</code> ← <code>ChaiWala.Gameplay</code> ← <code>ChaiWala.UI</code>, plus EditMode and PlayMode test assemblies. Dependencies run one way only, enforced by the compiler.</li>
-<li><b>Settings:</b> Portrait only, Linear color space, Force Text serialization, Visible Meta Files, Android on IL2CPP and ARM64. (See D002: the desktop id was removed.)</li>
-<li><b>Reasoning:</b> The previous project was corrupted and lost. Assembly boundaries stop dependency drift early and keep compile times down.</li>
-<li><b>Trade-offs:</b> Staying on Unity 6000.6.10f1 rather than 6.3 LTS until it causes a problem. Git LFS is not set up yet because it isn't installed.</li>
-<li><b>Files:</b> <code>.gitignore</code>, <code>.gitattributes</code>, <code>Assets/_Project/**</code>, <code>ProjectSettings/*</code>, <code>Packages/manifest.json</code>, <code>Docs/CodingStandards.md</code></li>
-<li><b>Future:</b> Enable Git LFS before large art and audio arrive. Epic 01 adds the Bootstrap scene and the first scene in build settings.</li>
-</ul>
+<h3>D001 · Epic 00: Project setup <span class="status">Active</span></h3>
+<dl>
+<dt>Date</dt><dd>2026-12-07</dd>
+<dt>Decision</dt><dd><ul>
+<li>Restart from a clean Unity 2D URP template. The template tutorial (<code>Welcome</code>, <code>iet-framework</code>), Visual Scripting and <code>SampleScene</code> were removed.</li>
+<li>All project content lives under <code>Assets/_Project/</code>.</li>
+<li>Assemblies: <code>ChaiWala.Core</code> ← <code>ChaiWala.Gameplay</code> ← <code>ChaiWala.UI</code>, plus EditMode and PlayMode test assemblies.</li>
+<li>Player settings: portrait only, Linear color space, Force Text serialization, visible meta files, Android on IL2CPP and ARM64.</li>
+<li>A <code>.gitignore</code> that covers Unity output, IDE files, OS files and secrets (keystores, <code>google-services.json</code>, <code>GoogleService-Info.plist</code>, <code>.env</code>). A <code>.gitattributes</code> that sets line endings, Unity YAML merge and binary types.</li>
+</ul></dd>
+<dt>Reasoning</dt><dd>The previous project was corrupted and lost. Assembly boundaries make the compiler enforce one-way dependencies from day one and keep compile times down. Text serialization keeps scenes and assets diffable in git.</dd>
+<dt>Alternatives</dt><dd>Recovering the old project (not possible). A single <code>Assembly-CSharp</code> (rejected: dependencies drift over time).</dd>
+<dt>Trade-offs</dt><dd>Staying on Unity 6000.6.10f1 rather than 6.3 LTS until it causes a problem. Git LFS isn't set up because it isn't installed yet.</dd>
+<dt>Files</dt><dd><code>.gitignore</code>, <code>.gitattributes</code>, <code>Assets/_Project/**</code>, <code>ProjectSettings/*</code>, <code>Packages/manifest.json</code>, <code>Docs/CodingStandards.md</code></dd>
+<dt>Future</dt><dd>Enable Git LFS before large art and audio arrive. Reconsider the LTS upgrade if a 6000.6 bug blocks development.</dd>
+<dt>Related</dt><dd>D002 (desktop id removed), D003 (App assembly added)</dd>
+</dl>
 </article>
 
 <article id="d002">
-<h3>D002 · 2026-12-07 · Platform scope and codeword</h3>
-<ul>
-<li><b>Decision:</b> Target Android and iOS only, so the desktop app id was removed. Use GitHub as the only version control, so the Unity Version Control package (<code>collab-proxy</code>) was removed. "ChaiWala" is a working codeword, and the product name is set to <code>ChaiWala</code>.</li>
-<li><b>Trade-offs:</b> <code>ChaiWala.*</code> namespaces and assemblies keep the codeword because players never see them, which avoids churn when the title is decided. The package id <code>com.arcavon.chaiwala</code> can't be changed after the first store upload.</li>
-<li><b>Future:</b> Settle the final title and package id before the first Play Console or App Store Connect upload.</li>
-</ul>
+<h3>D002 · Platform scope and codeword <span class="status">Active</span></h3>
+<dl>
+<dt>Date</dt><dd>2026-12-07</dd>
+<dt>Decision</dt><dd><ul>
+<li>Target Android and iOS only, so the desktop app id was removed.</li>
+<li>GitHub is the only version control, so the Unity Version Control package (<code>collab-proxy</code>) was removed.</li>
+<li>"ChaiWala" is a working codeword. The product name is <code>ChaiWala</code> and the package id is <code>com.arcavon.chaiwala</code> until the final title is chosen.</li>
+<li>Commits carry no agent attribution, and messages read "Area: plain description".</li>
+</ul></dd>
+<dt>Reasoning</dt><dd>It keeps the scope to what will ship. One source of truth for version control.</dd>
+<dt>Alternatives</dt><dd>Keeping desktop targets for faster testing (rejected: Editor play mode covers that).</dd>
+<dt>Trade-offs</dt><dd><code>ChaiWala.*</code> namespaces and assemblies keep the codeword because players never see them, which avoids churn when the title is decided. The package id can't change after the first store upload.</dd>
+<dt>Files</dt><dd><code>ProjectSettings/ProjectSettings.asset</code>, <code>Packages/manifest.json</code>, <code>Docs/*</code> titles</dd>
+<dt>Future</dt><dd>Settle the final title and package id before the first Play Console or App Store Connect upload.</dd>
+<dt>Related</dt><dd>D001</dd>
+</dl>
 </article>
 
 <article id="d003">
-<h3>D003 · 2026-12-07 · Epic 01: Bootstrap and scene loading</h3>
-<ul>
-<li><b>Decision:</b> Add a <code>ChaiWala.App</code> assembly as the composition root, referencing Core, Gameplay and UI. The flow is <code>Bootstrapper</code> (MonoBehaviour, Bootstrap scene at build index 0, DontDestroyOnLoad) → <code>AppRoot</code> (plain C#, builds services through constructor injection) → <code>SceneLoader</code> → startup scene from <code>AppConfig</code>.</li>
-<li><b>Scenes as data:</b> a <code>SceneDefinition</code> ScriptableObject wraps a SceneAsset and syncs its name in the editor, so there are no scene strings in code. <code>SceneLoader</code> rejects null or unassigned scenes, overlapping loads, and scenes missing from build settings.</li>
-<li><b>Alternatives:</b> VContainer or Zenject (rejected for now as an unneeded dependency), and a service locator or singletons (rejected because they hide dependencies).</li>
-<li><b>Trade-offs:</b> pressing Play directly in <code>Game</code> skips Bootstrap. Scene objects have no way to receive services yet. That gets added when the first scene system needs one.</li>
-<li><b>Packages:</b> the manifest was resolved to the full template (engine modules, patch versions). Unity's auto-added navigation, analytics, multiplayer center, purchasing, XR input helpers and collab-proxy were removed.</li>
-<li><b>Tests:</b> EditMode (loader validation, AppRoot guard) and PlayMode (Bootstrap loads the startup scene). All pass.</li>
-<li><b>Files:</b> <code>Scripts/App/*</code>, <code>Scripts/Core/SceneManagement/*</code>, <code>Scenes/Bootstrap|Game.unity</code>, <code>ScriptableObjects/App/AppConfig</code>, <code>ScriptableObjects/Scenes/Scene_Game</code>, <code>Tests/*</code></li>
-</ul>
+<h3>D003 · Epic 01: Composition root, bootstrap and scene loading <span class="status">Active</span></h3>
+<dl>
+<dt>Date</dt><dd>2026-12-07</dd>
+<dt>Decision</dt><dd><ul>
+<li>A <code>ChaiWala.App</code> assembly is the composition root and references Core, Gameplay and UI.</li>
+<li>Flow: <code>Bootstrapper</code> (MonoBehaviour in the Bootstrap scene at build index 0, <code>DontDestroyOnLoad</code>) → <code>AppRoot</code> (plain C#, builds every service through constructor injection) → <code>SceneLoader</code> → the startup scene named in <code>AppConfig</code>.</li>
+<li>Scenes are data. A <code>SceneDefinition</code> ScriptableObject wraps a SceneAsset and syncs its name in the editor, so code holds no scene strings.</li>
+<li><code>SceneLoader</code> rejects null or unassigned scenes, overlapping loads, and scenes missing from build settings.</li>
+</ul></dd>
+<dt>Reasoning</dt><dd>One place builds and owns every service, so dependencies are visible in constructors and easy to replace in tests.</dd>
+<dt>Alternatives</dt><dd>VContainer or Zenject (rejected for now: an extra dependency the project doesn't need yet). A service locator or singletons (rejected: they hide dependencies).</dd>
+<dt>Trade-offs</dt><dd>Pressing Play in a non-Bootstrap scene skips the bootstrap (fixed by the play helper, D004). Scene objects had no way to receive services yet (fixed by D004).</dd>
+<dt>Files</dt><dd><code>Scripts/App/{AppConfig,AppRoot,AppServices,Bootstrapper}</code>, <code>Scripts/Core/SceneManagement/*</code>, <code>Scenes/{Bootstrap,Game}.unity</code>, <code>ScriptableObjects/App/AppConfig</code>, <code>ScriptableObjects/Scenes/Scene_Game</code>, <code>Tests/EditMode/{SceneLoader,AppRoot}Tests</code>, <code>Tests/PlayMode/BootstrapTests</code></dd>
+<dt>Future</dt><dd>Loading screen and transitions when the UI pass happens. Revisit a DI container only if manual wiring in <code>AppRoot</code> becomes hard to maintain.</dd>
+<dt>Related</dt><dd>D004 (scene injection), every later service (registered in <code>AppServices</code>)</dd>
+</dl>
+<p><b>Housekeeping:</b> the copied manifest was resolved to the full template. Unity's auto-added Navigation, Analytics, Multiplayer Center, Purchasing, XR input helpers and collab-proxy were removed again.</p>
 </article>
 
 <article id="d004">
-<h3>D004 · 2026-12-07 · Epic 01: Event Bus, scene installers, main menu, play helper</h3>
-<ul>
-<li><b>Event Bus:</b> <code>IEventBus</code>/<code>EventBus</code> in Core is an instance owned by <code>AppRoot</code>, not a static class. Payloads are <code>struct</code>s implementing <code>IEvent</code>, so publishing allocates nothing. Handler arrays are copy-on-write, so subscribing or unsubscribing mid-publish is safe. A throwing handler is logged and the rest still run. <code>Subscribe</code> returns an <code>IDisposable</code>. Main thread only. No events are defined yet.</li>
-<li><b>Scene injection:</b> <code>SceneInstallerRunner</code> hooks <code>SceneManager.sceneLoaded</code> and calls <code>ISceneInstaller.Install(AppServices)</code> on components on the scene's root objects, before <code>Start</code>. Installers live in the App assembly and pass each object only what it needs. Rejected: a service locator or static access (hides dependencies) and DI frameworks (an unneeded dependency). This supersedes the "no scene injection yet" trade-off in D003.</li>
-<li><b>Main menu:</b> flow is Bootstrap → MainMenu → Game. <code>MainMenuView</code> (UI) only exposes <code>PlayClicked</code>. <code>MainMenuPresenter</code> (plain C#) loads Game and disables the button while loading. The visuals are basic blocks.</li>
-<li><b>UI stack:</b> uGUI with TextMeshPro. Portrait canvas, 1080×1920 reference, match 0.5. <code>InputSystemUIInputModule</code> (Input System only). TMP Essential Resources sit in <code>Assets/TextMesh Pro</code> (third-party, outside <code>_Project</code>). Rejected for now: UI Toolkit, which is less proven for animated mobile game UI.</li>
-<li><b>Play helper:</b> the Editor-only assembly <code>ChaiWala.Editor</code> sets <code>playModeStartScene</code> to the first enabled build scene. PlayMode tests inherit <code>BootstrapPlayModeTest</code>, whose <code>[PrebuildSetup]</code> clears the redirect. The editor restores it when Edit Mode returns. An assembly-level attribute was tried and failed: the Test Framework only scans assemblies whose compiled output references <code>UnityEditor.TestRunner</code>.</li>
-<li><b>Files:</b> <code>Core/Events/*</code>, <code>App/AppServices</code>, <code>App/Scenes/*</code>, <code>UI/MainMenu/*</code>, <code>Editor/*</code>, <code>Scenes/MainMenu.unity</code>, <code>Scene_MainMenu</code>, <code>Tests/*</code></li>
-</ul>
+<h3>D004 · Epic 01: Event bus, scene installers, main menu, play helper <span class="status">Active</span></h3>
+<dl>
+<dt>Date</dt><dd>2026-12-07</dd>
+<dt>Decision</dt><dd><ul>
+<li><b>Event bus:</b> <code>IEventBus</code>/<code>EventBus</code> is an instance owned by <code>AppRoot</code>, not a static class.
+  <ul>
+  <li>Payloads are <code>struct</code>s implementing <code>IEvent</code>, so publishing allocates nothing.</li>
+  <li>Handler arrays are copy-on-write, so subscribing or unsubscribing mid-publish is safe.</li>
+  <li>A handler that throws is logged and the rest still run.</li>
+  <li><code>Subscribe</code> returns an <code>IDisposable</code>. Main thread only.</li>
+  </ul></li>
+<li><b>Scene injection:</b> <code>SceneInstallerRunner</code> hooks <code>SceneManager.sceneLoaded</code> and calls <code>ISceneInstaller.Install(AppServices)</code> on components on the scene's root objects, before <code>Start</code>. Installers pass each object only the services it needs.</li>
+<li><b>Main menu:</b> Bootstrap → MainMenu → Game. <code>MainMenuView</code> only exposes <code>PlayClicked</code>. <code>MainMenuPresenter</code> (plain C#) loads Game and disables the button while it loads.</li>
+<li><b>UI stack:</b> uGUI + TextMeshPro, portrait canvas at a 1080×1920 reference with match 0.5, and <code>InputSystemUIInputModule</code>.</li>
+<li><b>Play helper:</b> the Editor-only <code>ChaiWala.Editor</code> assembly sets <code>playModeStartScene</code> to the first enabled build scene, so Play always starts from Bootstrap.</li>
+</ul></dd>
+<dt>Reasoning</dt><dd>Systems need to communicate without referencing each other, and scene objects need services without static access. The play helper prevents "works only from Bootstrap" bugs.</dd>
+<dt>Alternatives</dt><dd>A static event bus or C# static events (rejected: global state that's hard to test). UI Toolkit (rejected for now: less proven for animated mobile game UI). An assembly-level <code>[PrebuildSetup]</code> for the tests (tried and failed: the Test Framework only scans assemblies whose compiled output references <code>UnityEditor.TestRunner</code>).</dd>
+<dt>Trade-offs</dt><dd>PlayMode tests must inherit <code>BootstrapPlayModeTest</code>, whose class-level <code>[PrebuildSetup]</code> clears the redirect. The editor restores it when Edit Mode returns. No events are defined yet; they're added as systems need them. TMP Essential Resources sit in <code>Assets/TextMesh Pro</code>, outside <code>_Project</code>, because they're third-party.</dd>
+<dt>Files</dt><dd><code>Core/Events/*</code>, <code>App/AppServices</code>, <code>App/Scenes/{ISceneInstaller,SceneInstallerRunner,MainMenuInstaller}</code>, <code>UI/MainMenu/*</code>, <code>Editor/PlayModeStartScene</code>, <code>Scenes/MainMenu.unity</code>, <code>Scene_MainMenu</code>, <code>Tests/EditMode/EventBusTests</code>, <code>Tests/PlayMode/{MainMenuTests,BootstrapPlayModeTest,PlayModeStartSceneOverride,PlayModeTestUtility}</code></dd>
+<dt>Future</dt><dd>Main menu art, final logo and a Settings button (UI backlog).</dd>
+<dt>Related</dt><dd>D003 (supersedes its "no scene injection yet" trade-off), D006 (settings consumers)</dd>
+</dl>
 </article>
 
 <article id="d005">
-<h3>D005 · 2026-12-07 · Epic 01: Local JSON save system</h3>
-<ul>
-<li><b>Decision:</b> Local JSON saves only for now. Cloud save comes in Epic 07. The <code>ISaveService</code> API (<code>Save</code>, <code>TryLoad</code>, <code>Exists</code>, <code>Delete</code>) is keyed by a validated <code>SaveKey</code> struct and is synchronous so it can run inside <code>OnApplicationPause</code>.</li>
-<li><b>Layers:</b> <code>SaveService</code> (versioned <code>SaveEnvelope</code>, falls back to the backup) → <code>ISaveSerializer</code> (<code>JsonSaveSerializer</code>) → <code>ISaveStorage</code> (<code>FileSaveStorage</code>, <code>persistentDataPath/saves/&lt;key&gt;.json</code>). Each layer can be swapped on its own, for example for cloud or encrypted storage.</li>
-<li><b>Crash safety:</b> data is written to <code>.tmp</code> and flushed to disk, then primary → <code>.bak</code> and <code>.tmp</code> → primary. <code>File.Replace</code> was rejected because mobile runtime support for it is unreliable. If the primary is missing or corrupt, the load uses <code>.bak</code> and logs a warning.</li>
-<li><b>Dependency:</b> added <code>com.unity.nuget.newtonsoft-json</code> 3.2.1, Unity's official build. JsonUtility was rejected because it can't handle dictionaries or nested generics. <code>TypeNameHandling.None</code> for safety, and unknown fields are ignored so older builds can read newer saves.</li>
-<li><b>IL2CPP:</b> the envelope members are <code>[Preserve]</code>d. Future save data types need the same treatment, or a <code>link.xml</code>.</li>
-<li><b>Out of scope:</b> auto-save on pause or quit and a registry of saveable objects (added with the first system that has data to save), encryption, migrations (the <code>FormatVersion</code> field is in place).</li>
-<li><b>Files:</b> <code>Core/Save/*</code>, <code>App/AppServices</code>, <code>App/AppRoot</code>, <code>Packages/manifest.json</code>, <code>Tests/EditMode/{SaveService,FileSaveStorage}Tests</code></li>
-</ul>
+<h3>D005 · Epic 01: Local JSON save system <span class="status">Active</span></h3>
+<dl>
+<dt>Date</dt><dd>2026-12-07</dd>
+<dt>Decision</dt><dd><ul>
+<li>Local saves only for now; cloud save comes in Epic 07.</li>
+<li>The <code>ISaveService</code> API (<code>Save</code>, <code>TryLoad</code>, <code>Exists</code>, <code>Delete</code>) is keyed by a validated <code>SaveKey</code> struct (<code>[a-z0-9_-]</code>).</li>
+<li>It's synchronous, so it can run inside <code>OnApplicationPause</code>.</li>
+<li>Layers: <code>SaveService</code> (versioned <code>SaveEnvelope</code>) → <code>ISaveSerializer</code> (<code>JsonSaveSerializer</code>) → <code>ISaveStorage</code> (<code>FileSaveStorage</code>, <code>persistentDataPath/saves/&lt;key&gt;.json</code>).</li>
+<li>Crash safety:
+  <ul>
+  <li>Data is written to <code>.tmp</code> and flushed to disk, then primary → <code>.bak</code>, then <code>.tmp</code> → primary.</li>
+  <li>If the primary file is missing or corrupt, the load falls back to <code>.bak</code> and logs a warning.</li>
+  </ul></li>
+</ul></dd>
+<dt>Reasoning</dt><dd>Mobile OSes kill apps without warning, so a write must never leave a half-written save. Separate layers let cloud or encrypted storage replace one piece without touching the rest.</dd>
+<dt>Alternatives</dt><dd>PlayerPrefs (rejected: size limits, no structure). <code>JsonUtility</code> (rejected: no dictionaries or nested generics). <code>File.Replace</code> (rejected: mobile runtime support is unreliable). Async I/O (rejected: the pause callback can't wait for it).</dd>
+<dt>Trade-offs</dt><dd>Adds the dependency <code>com.unity.nuget.newtonsoft-json</code> 3.2.1 (Unity's official build) with <code>TypeNameHandling.None</code> for safety. Unknown fields are ignored, so older builds can read newer saves. IL2CPP needs <code>[Preserve]</code> on save data types, or a <code>link.xml</code>.</dd>
+<dt>Files</dt><dd><code>Core/Save/*</code>, <code>App/{AppServices,AppRoot}</code>, <code>Packages/manifest.json</code>, <code>Tests/EditMode/{SaveService,FileSaveStorage}Tests</code></dd>
+<dt>Future</dt><dd>Migrations when the data format first changes (the <code>FormatVersion</code> field is in place). Encryption or tamper protection, cloud save (Epic 07), and a registry of saveable objects when gameplay data appears.</dd>
+<dt>Related</dt><dd>D006 (first consumer), Epic 05 offline progress, Epic 07 cloud save</dd>
+</dl>
 </article>
 
 <article id="d006">
-<h3>D006 · 2026-12-07 · Epic 01: Settings (volume, vibration)</h3>
-<ul>
-<li><b>Decision:</b> <code>ISettingsService</code> in Core holds separate music and SFX volumes (0–1) plus vibration on/off. Defaults come from the <code>SettingsConfig</code> asset, which <code>AppConfig</code> references. It's saved under the <code>settings</code> key.</li>
-<li><b>Behaviour:</b> volumes are clamped and NaN is rejected. Stored values that are out of range or NaN get repaired on load. <code>Changed</code> fires only when a value actually changes.</li>
-<li><b>Persistence:</b> changes mark the settings dirty, and <code>Save()</code> writes only when dirty, so dragging a slider doesn't write every frame. <code>Bootstrapper</code> calls <code>AppRoot.HandleAppSuspending()</code> on <code>OnApplicationPause(true)</code> and <code>OnApplicationQuit</code>, because mobile OSes can kill a backgrounded app without warning. This is the first save-on-pause hook.</li>
-<li><b>C# event rather than the Event Bus:</b> the consumers (Audio, haptics) will have <code>ISettingsService</code> injected anyway, and a direct event keeps that dependency explicit.</li>
-<li><b>Out of scope:</b> applying volume and vibration (comes with the Audio and haptics systems) and a settings screen.</li>
-<li><b>Files:</b> <code>Core/Settings/*</code>, <code>ScriptableObjects/Settings/SettingsConfig</code>, <code>App/{AppConfig,AppServices,AppRoot,Bootstrapper}</code>, <code>Tests/EditMode/SettingsServiceTests</code></li>
-</ul>
+<h3>D006 · Epic 01: Settings (volume, vibration) <span class="status">Active</span></h3>
+<dl>
+<dt>Date</dt><dd>2026-12-07</dd>
+<dt>Decision</dt><dd><ul>
+<li><code>ISettingsService</code> holds separate music and SFX volumes (0–1) and vibration on/off.</li>
+<li>Defaults come from the <code>SettingsConfig</code> asset. Settings are saved under the <code>settings</code> key.</li>
+<li>Volumes are clamped and NaN is rejected. Bad stored values are repaired on load using config defaults.</li>
+<li><code>Changed</code> fires only on a real change.</li>
+<li>Changes mark the settings dirty, and <code>Save()</code> writes only when dirty.</li>
+<li><code>Bootstrapper</code> calls <code>AppRoot.HandleAppSuspending()</code> on <code>OnApplicationPause(true)</code> and <code>OnApplicationQuit</code>.</li>
+</ul></dd>
+<dt>Reasoning</dt><dd>The user asked for two volume sliders and a vibration switch. The dirty flag stops a dragged slider from writing every frame. Saving on pause is the only reliable save point on mobile.</dd>
+<dt>Alternatives</dt><dd>A single master volume (rejected by the user). Publishing changes on the event bus (rejected: consumers already get <code>ISettingsService</code> injected, and a direct C# event keeps that dependency explicit).</dd>
+<dt>Trade-offs</dt><dd>The settings screen is deferred to the UI pass.</dd>
+<dt>Files</dt><dd><code>Core/Settings/*</code>, <code>ScriptableObjects/Settings/SettingsConfig</code>, <code>App/{AppConfig,AppServices,AppRoot,Bootstrapper}</code>, <code>Tests/EditMode/SettingsServiceTests</code></dd>
+<dt>Future</dt><dd>The settings screen (UI backlog). More settings only when requested.</dd>
+<dt>Related</dt><dd>D005 (persistence), D007 (applies volume), D008 (applies vibration)</dd>
+</dl>
 </article>
 
 <article id="d007">
-<h3>D007 · 2026-12-07 · Epic 01: Audio service</h3>
-<ul>
-<li><b>Decision:</b> <code>IAudioService</code> in Core provides <code>PlayMusic</code>, <code>StopMusic</code> and <code>PlaySfx</code>. Sounds are <code>AudioCue</code> ScriptableObjects (clip plus per-cue volume), so code holds no clip paths.</li>
-<li><b>Implementation:</b> two 2D <code>AudioSource</code>s on an "Audio" child of the persistent Bootstrapper, passed in as <code>AppRoot(config, persistentRoot)</code>. Music loops, with volume = cue volume × music setting. SFX use <code>PlayOneShot</code> (overlap allowed), with source volume = SFX setting and the cue volume applied per shot. The service subscribes to <code>ISettingsService.Changed</code>, so volume changes apply live. Requesting the track that's already playing doesn't restart it.</li>
-<li><b>Errors:</b> a null cue throws (programmer error). A cue with no clip logs a warning and stays silent (content gap).</li>
-<li><b>Rejected:</b> an AudioMixer for now. There's no scripting API to create mixer groups, and source volumes are enough. Revisit if ducking or effects are needed. An SFX source pool was also rejected, because <code>PlayOneShot</code> already allows overlap.</li>
-<li><b>Out of scope:</b> audio assets (none exist yet), pitch variation, and haptics. The vibration setting still needs a small haptics service, added to the remaining Epic 01 list.</li>
-<li><b>Files:</b> <code>Core/Audio/*</code>, <code>App/{AppRoot,AppServices,Bootstrapper}</code>, <code>Tests/EditMode/{AudioService,AppRoot}Tests</code></li>
-</ul>
+<h3>D007 · Epic 01: Audio service <span class="status">Active</span></h3>
+<dl>
+<dt>Date</dt><dd>2026-12-07</dd>
+<dt>Decision</dt><dd><ul>
+<li><code>IAudioService</code> provides <code>PlayMusic</code>, <code>StopMusic</code> and <code>PlaySfx</code>.</li>
+<li>Sounds are <code>AudioCue</code> ScriptableObjects (a clip plus a per-cue volume).</li>
+<li>Two 2D <code>AudioSource</code>s sit on an "Audio" child of the persistent Bootstrapper.</li>
+<li>Music loops, at cue volume × music setting.</li>
+<li>SFX use <code>PlayOneShot</code>, at the SFX setting × cue volume.</li>
+<li>Volume follows <code>ISettingsService.Changed</code> live.</li>
+<li>Requesting the track that's already playing doesn't restart it.</li>
+</ul></dd>
+<dt>Reasoning</dt><dd>Code never references clip paths. Settings changes apply immediately. Two sources is the simplest setup that covers music plus overlapping effects.</dd>
+<dt>Alternatives</dt><dd>An AudioMixer (rejected for now: there's no scripting API to create groups, and source volume is enough). A pool of SFX sources (rejected: <code>PlayOneShot</code> already allows overlap).</dd>
+<dt>Trade-offs</dt><dd>A null cue throws, because that's a programmer error. A cue without a clip logs a warning and stays silent, because that's a content gap. No ducking, effects or pitch variation.</dd>
+<dt>Files</dt><dd><code>Core/Audio/*</code>, <code>App/{AppRoot,AppServices,Bootstrapper}</code>, <code>Tests/EditMode/{AudioService,AppRoot}Tests</code></dd>
+<dt>Future</dt><dd>Audio assets once they exist. A mixer if ducking or effects are needed.</dd>
+<dt>Related</dt><dd>D006 (volume source), D010 (tap feedback hook)</dd>
+</dl>
 </article>
 
 <article id="d008">
-<h3>D008 · 2026-12-07 · Epic 01: Haptics (light/medium/heavy)</h3>
-<ul>
-<li><b>Decision (user chose):</b> three-level haptics rather than <code>Handheld.Vibrate</code> (a single ~400ms buzz, too strong for taps). <code>IHapticsService.Play(HapticStrength)</code> respects <code>ISettingsService.VibrationEnabled</code> and delegates to an <code>IHapticsDriver</code> picked by <code>HapticsDriverFactory</code>.</li>
-<li><b>Android:</b> JNI to <code>Vibrator</code>. API 29+ uses <code>VibrationEffect.createPredefined</code> (TICK, CLICK, HEAVY_CLICK). API 26–28 uses <code>createOneShot</code> (10/20/40 ms). The driver disables itself after the first native failure. JNI bypasses Unity's automatic permission detection, so an Editor <code>IPostGenerateGradleAndroidProject</code> hook adds <code>VIBRATE</code> to the unityLibrary manifest.</li>
-<li><b>iOS:</b> <code>Plugins/iOS/ChaiWalaHaptics.mm</code> wraps <code>UIImpactFeedbackGenerator</code> (light, medium, heavy), with cached generators and <code>prepare</code> after each pulse for low latency.</li>
+<h3>D008 · Epic 01: Haptics (light, medium, heavy) <span class="status">Active</span></h3>
+<dl>
+<dt>Date</dt><dd>2026-12-07</dd>
+<dt>Decision</dt><dd><ul>
+<li>Three strength levels, as the user chose.</li>
+<li><code>IHapticsService.Play(HapticStrength)</code> respects <code>VibrationEnabled</code> and delegates to an <code>IHapticsDriver</code> chosen by <code>HapticsDriverFactory</code>.</li>
+<li><b>Android</b> (JNI to <code>Vibrator</code>):
+  <ul>
+  <li>API 29+: <code>createPredefined</code> (TICK, CLICK, HEAVY_CLICK).</li>
+  <li>API 26–28: <code>createOneShot</code> at 10, 20 or 40 ms.</li>
+  <li>The driver disables itself after the first native failure.</li>
+  <li>An editor Gradle hook adds the <code>VIBRATE</code> permission.</li>
+  </ul></li>
+<li><b>iOS:</b> <code>ChaiWalaHaptics.mm</code> wraps <code>UIImpactFeedbackGenerator</code>, with cached and prepared generators.</li>
 <li><b>Editor:</b> <code>NullHapticsDriver</code>.</li>
-<li><b>Verification:</b> unit tests cover the service, the factory and the manifest edit. The player scripts compile for both Android and iOS. Device behaviour is <b>not yet verified</b> and needs a test on a real phone.</li>
-<li><b>Files:</b> <code>Core/Haptics/**</code>, <code>Plugins/iOS/ChaiWalaHaptics.mm</code>, <code>Editor/Android/*</code>, <code>App/{AppRoot,AppServices}</code>, <code>Tests/EditMode/{HapticsService,AndroidManifestPermissions}Tests</code>, <code>FakeSettingsService</code></li>
-</ul>
+</ul></dd>
+<dt>Reasoning</dt><dd>Idle-game taps need subtle feedback. One strength level couldn't separate a light tap from a heavy milestone buzz.</dd>
+<dt>Alternatives</dt><dd><code>Handheld.Vibrate</code> (rejected: a single ~400 ms buzz, too strong). A third-party haptics plugin (rejected: an unneeded dependency for three effects).</dd>
+<dt>Trade-offs</dt><dd>JNI bypasses Unity's automatic permission detection, hence the manifest hook. Native code needs testing on real devices.</dd>
+<dt>Files</dt><dd><code>Core/Haptics/**</code>, <code>Plugins/iOS/ChaiWalaHaptics.mm</code>, <code>Editor/Android/*</code>, <code>App/{AppRoot,AppServices}</code>, <code>Tests/EditMode/{HapticsService,AndroidManifestPermissions}Tests</code>, <code>FakeSettingsService</code></dd>
+<dt>Future</dt><dd>Verify on a real Android and iOS device. Custom patterns only if requested.</dd>
+<dt>Related</dt><dd>D006 (vibration switch), D010 (tap feedback hook)</dd>
+</dl>
 </article>
 
 <article id="d009">
-<h3>D009 · 2026-12-07 · Epic 01: Game clock</h3>
-<ul>
-<li><b>Decisions (user chose):</b> the clock advances during active play only. Offline time tracking waits for idle income (Epic 05). Device-clock cheating is ignored for now.</li>
-<li><b>Design:</b> <code>IGameClock</code>/<code>GameClock</code> in <code>Core/Clock</code> (named to avoid clashing with <code>UnityEngine.Time</code>). A day runs from <code>TimeConfig</code> start hour to end hour (8:00 → 19:00, covering the GDD rush windows) over <code>ActiveSecondsPerDay</code> (480 s, the GDD's "8 min active play"). It raises <code>DayStarted</code>/<code>DayEnded</code>, has <code>Pause</code>/<code>Resume</code>, clamps at the end hour, and fires <code>DayEnded</code> once. Gameplay calls <code>StartNextDay</code>.</li>
-<li><b>Ticking:</b> <code>Bootstrapper.Update</code> → <code>AppRoot.Tick</code> → <code>GameClock.Tick(deltaTime)</code>. <code>Tick</code> is kept off the interface so consumers can't advance time.</li>
-<li><b>Out of scope:</b> day phases (prep and rushes, Epic 03 gameplay), saving the day number (decided with the gameplay save and resume flow), offline time and cheat protection.</li>
-<li><b>Files:</b> <code>Core/Clock/*</code>, <code>ScriptableObjects/Clock/TimeConfig</code>, <code>App/{AppConfig,AppRoot,AppServices,Bootstrapper}</code>, <code>Tests/EditMode/GameClockTests</code></li>
-</ul>
+<h3>D009 · Epic 01: Game clock <span class="status">Active</span></h3>
+<dl>
+<dt>Date</dt><dd>2026-12-07</dd>
+<dt>Decision</dt><dd><ul>
+<li>The user's choice: the clock advances during active play only. Offline time comes later, and cheating is ignored for now.</li>
+<li><code>IGameClock</code>/<code>GameClock</code> runs a day from the <code>TimeConfig</code> start hour to its end hour (8:00 → 19:00) over 480 active seconds, matching the GDD's "8 minutes of active play".</li>
+<li>It raises <code>DayStarted</code> and <code>DayEnded</code> (once), has <code>Pause</code> and <code>Resume</code>, and clamps at the end hour.</li>
+<li>Gameplay calls <code>StartNextDay</code>.</li>
+<li>Ticking: <code>Bootstrapper.Update</code> → <code>AppRoot.Tick</code> → <code>GameClock.Tick</code>. <code>Tick</code> is kept off the interface so consumers can't advance time.</li>
+</ul></dd>
+<dt>Reasoning</dt><dd>The daily cycle drives the GDD's rush windows. One ticking path keeps time deterministic and testable.</dd>
+<dt>Alternatives</dt><dd>Real-world time (rejected for now, along with offline tracking). Coroutine-based timers (rejected: harder to pause and test).</dd>
+<dt>Trade-offs</dt><dd>Closing the app mid-day loses the day's progress until a gameplay save exists. Named <code>Clock</code> to avoid clashing with <code>UnityEngine.Time</code>.</dd>
+<dt>Files</dt><dd><code>Core/Clock/*</code>, <code>ScriptableObjects/Clock/TimeConfig</code>, <code>App/{AppConfig,AppRoot,AppServices,Bootstrapper}</code>, <code>Tests/EditMode/GameClockTests</code></dd>
+<dt>Future</dt><dd>Day phases (prep and rushes, Epic 03). Saving the day number, offline time (Epic 05), and cheat protection. A day and clock HUD (UI backlog).</dd>
+<dt>Related</dt><dd>D005 (future persistence), Epic 03 gameplay loop, Epic 05 offline income</dd>
+</dl>
 </article>
 
 <article id="d010">
-<h3>D010 · 2026-12-07 · Epic 01: Tap input (foundation)</h3>
-<ul>
-<li><b>Decision:</b> a minimal tap layer for world objects. The user will refine the UX later. It lives in <code>Core/Interaction</code> (named to avoid clashing with <code>UnityEngine.Input</code>). Core now references <code>Unity.InputSystem</code> and <code>UnityEngine.UI</code> (for EventSystem).</li>
-<li><b>Design:</b>
-  <ul>
-  <li><code>TapInputService</code> polls <code>Pointer.current</code> (touch or mouse) in <code>Tick</code>. Polling instead of action callbacks avoids the Input System warning about checking UI from callbacks.</li>
-  <li><code>TapDetector</code> (pure logic) accepts a tap if it lasts ≤ <code>MaxTapDuration</code> and moves ≤ <code>MaxTapMovement</code> × screen height, which is resolution independent.</li>
-  <li>A gesture that starts over UI is cancelled, checked with an <code>EventSystem.RaycastAll</code> using a reused list.</li>
-  <li><code>TapTargetResolver</code> uses <code>Physics2D.OverlapPoint</code> plus <code>GetComponentInParent&lt;ITappable&gt;</code>.</li>
-  <li>The target gets <code>OnTapped(TapContext)</code>, then the global <code>Tapped</code> event fires, including for taps on empty space.</li>
-  <li><code>IsEnabled</code> blocks input.</li>
-  </ul></li>
-<li><b>Config:</b> <code>TapConfig</code> asset (0.35 s, 2% of screen height).</li>
-<li><b>Trade-offs:</b> it uses <code>Camera.main</code> (scenes must tag their camera MainCamera). The first overlapping collider wins, with no sorting-order priority. Primary pointer only. No drag or hold gestures. All of this is left for the UX pass.</li>
-<li><b>Files:</b> <code>Core/Interaction/*</code>, <code>ScriptableObjects/Interaction/TapConfig</code>, <code>Core/ChaiWala.Core.asmdef</code>, <code>App/{AppConfig,AppRoot,AppServices}</code>, <code>Tests/EditMode/{TapDetector,TapTargetResolver}Tests</code></li>
-</ul>
+<h3>D010 · Epic 01: Tap input foundation <span class="status">Active</span></h3>
+<dl>
+<dt>Date</dt><dd>2026-12-07</dd>
+<dt>Decision</dt><dd><ul>
+<li><b>Polling:</b> <code>TapInputService</code> (in <code>Core/Interaction</code>) polls <code>Pointer.current</code>, which covers touch and mouse, in <code>Tick</code>.</li>
+<li><b>Detection:</b> <code>TapDetector</code> accepts a tap of ≤ 0.35 s that moves ≤ 2% of screen height, which works at any resolution. Both values live in the <code>TapConfig</code> asset.</li>
+<li><b>UI first:</b> gestures that start over UI are cancelled, checked by an <code>EventSystem</code> raycast.</li>
+<li><b>Targets:</b> <code>TapTargetResolver</code> uses <code>Physics2D.OverlapPoint</code> plus <code>GetComponentInParent&lt;ITappable&gt;</code>.</li>
+<li><b>Events:</b> the target gets <code>OnTapped(TapContext)</code>. The global <code>Tapped</code> event fires for every tap, including taps on empty space.</li>
+<li><b>Blocking:</b> <code>IsEnabled</code> turns input off.</li>
+</ul></dd>
+<dt>Reasoning</dt><dd>A basic, tested foundation that gameplay objects can use now. The user will refine the UX later. Polling avoids the Input System warning about checking UI from action callbacks.</dd>
+<dt>Alternatives</dt><dd>Input System action callbacks (rejected: the UI-check warning). <code>IPointerClickHandler</code> with a <code>Physics2DRaycaster</code> (rejected: it spreads input logic across scene components and makes taps hard to disable globally).</dd>
+<dt>Trade-offs</dt><dd>Uses <code>Camera.main</code>, so each scene's camera must be tagged MainCamera. The first overlapping collider wins, with no sorting priority. Primary pointer only. No hold or drag gestures. Core now references <code>Unity.InputSystem</code> and <code>UnityEngine.UI</code>.</dd>
+<dt>Files</dt><dd><code>Core/Interaction/*</code>, <code>ScriptableObjects/Interaction/TapConfig</code>, <code>Core/ChaiWala.Core.asmdef</code>, <code>App/{AppConfig,AppRoot,AppServices}</code>, <code>Tests/EditMode/{TapDetector,TapTargetResolver}Tests</code></dd>
+<dt>Future</dt><dd>Tap UX pass: feedback (sound, haptic, visual pop), overlap priority, hold and drag gestures, and threshold tuning.</dd>
+<dt>Related</dt><dd>D007 and D008 (feedback), Epic 03 tappable gameplay objects</dd>
+</dl>
 </article>
 </section>
 
 <section id="current">
 <h2>Current System Overview</h2>
-<p>Runtime flow: <code>Bootstrap</code> → <code>Bootstrapper</code> → <code>AppRoot</code> → <code>MainMenu</code> (Play) → <code>Game</code> (empty). <code>AppServices</code>: <code>ISceneLoader</code>, <code>IEventBus</code>, <code>ISaveService</code>, <code>ISettingsService</code>, <code>IAudioService</code>, <code>IHapticsService</code>, <code>IGameClock</code>, <code>ITapInputService</code> (both ticked every frame). Pending data is saved when the app pauses or quits. Scene objects receive services through <code>ISceneInstaller</code>.</p>
+<h3>Runtime flow</h3>
+<p><code>Bootstrap</code> scene → <code>Bootstrapper</code> → <code>AppRoot</code> builds services → <code>MainMenu</code> (Play button) → <code>Game</code> (empty for now). Every frame, <code>Bootstrapper.Update</code> → <code>AppRoot.Tick</code> → tap input, then the clock. When the app pauses or quits, <code>AppRoot.HandleAppSuspending</code> → <code>SettingsService.Save</code>. Scene objects receive services through <code>ISceneInstaller</code>.</p>
+
+<h3>Assemblies</h3>
+<table>
+<tr><th>Assembly</th><th>Role</th><th>References</th></tr>
+<tr><td><code>ChaiWala.Core</code></td><td>Engine-level services, no gameplay</td><td>Unity.InputSystem, UnityEngine.UI, Newtonsoft</td></tr>
+<tr><td><code>ChaiWala.Gameplay</code></td><td>Game rules (empty so far)</td><td>Core</td></tr>
+<tr><td><code>ChaiWala.UI</code></td><td>Views and presenters</td><td>Core, Gameplay, UnityEngine.UI</td></tr>
+<tr><td><code>ChaiWala.App</code></td><td>Composition root and scene installers</td><td>Core, Gameplay, UI</td></tr>
+<tr><td><code>ChaiWala.Editor</code></td><td>Play helper, Android manifest hook</td><td>Editor only</td></tr>
+<tr><td><code>ChaiWala.Tests.EditMode</code> / <code>.PlayMode</code></td><td>Automated tests</td><td>Test Framework and the assemblies under test</td></tr>
+</table>
+
+<h3>Services (<code>AppServices</code>)</h3>
+<table>
+<tr><th>Service</th><th>Status</th><th>Config</th><th>Entry</th></tr>
+<tr><td><code>ISceneLoader</code></td><td><span class="status">Done</span></td><td><code>SceneDefinition</code> assets</td><td><a href="#d003">D003</a></td></tr>
+<tr><td><code>IEventBus</code></td><td><span class="status">Done</span></td><td>None</td><td><a href="#d004">D004</a></td></tr>
+<tr><td><code>ISaveService</code></td><td><span class="status">Done</span></td><td>None</td><td><a href="#d005">D005</a></td></tr>
+<tr><td><code>ISettingsService</code></td><td><span class="status">Done</span> (no UI)</td><td><code>SettingsConfig</code></td><td><a href="#d006">D006</a></td></tr>
+<tr><td><code>IAudioService</code></td><td><span class="status">Done</span> (no assets)</td><td><code>AudioCue</code> assets</td><td><a href="#d007">D007</a></td></tr>
+<tr><td><code>IHapticsService</code></td><td><span class="status">Done</span> <span class="status debt">not tested on a device</span></td><td>None</td><td><a href="#d008">D008</a></td></tr>
+<tr><td><code>IGameClock</code></td><td><span class="status">Done</span> (no HUD)</td><td><code>TimeConfig</code></td><td><a href="#d009">D009</a></td></tr>
+<tr><td><code>ITapInputService</code></td><td><span class="status">Foundation</span></td><td><code>TapConfig</code></td><td><a href="#d010">D010</a></td></tr>
+</table>
+
+<h3>Scenes (build order)</h3>
+<table>
+<tr><th>#</th><th>Scene</th><th>Purpose</th></tr>
+<tr><td>0</td><td><code>Bootstrap</code></td><td>Persistent <code>Bootstrapper</code>, the app's entry point</td></tr>
+<tr><td>1</td><td><code>MainMenu</code></td><td>Title and Play button (basic blocks)</td></tr>
+<tr><td>2</td><td><code>Game</code></td><td>Gameplay scene, empty until Epic 03</td></tr>
+</table>
+
+<h3>Tests</h3>
+<p>76 automated tests, all passing at <code>a9c5bea</code>: 74 EditMode and 2 PlayMode. They run headless with <code>Unity -batchmode -runTests</code> (Unity must be closed on the project).</p>
 </section>
 
 <section id="debt">
 <h2>Known Technical Debt</h2>
-<ul><li>Git LFS is not set up. It's needed before large binary assets are committed.</li>
-<li>Final title and package id still to be decided.</li>
-<li>Haptics haven't been verified on a real Android or iOS device yet (D008).</li></ul>
+<table>
+<tr><th>Item</th><th>Why it's accepted</th><th>Pay off by</th><th>Entry</th></tr>
+<tr><td>Git LFS not set up</td><td>Not installed. No large binaries yet.</td><td>Before the first art or audio import</td><td><a href="#d001">D001</a></td></tr>
+<tr><td>Final title and package id not decided</td><td>Codeword in use</td><td>Before the first store upload</td><td><a href="#d002">D002</a></td></tr>
+<tr><td>Haptics not tested on a device</td><td>Editor and compile checks only</td><td>The first device build</td><td><a href="#d008">D008</a></td></tr>
+<tr><td>Day progress not saved</td><td>No gameplay save flow yet</td><td>Gameplay save and resume</td><td><a href="#d009">D009</a></td></tr>
+<tr><td>Tap input relies on <code>Camera.main</code>, first collider wins</td><td>Foundation only</td><td>The tap UX pass</td><td><a href="#d010">D010</a></td></tr>
+<tr><td>UI screens owed (settings, menu polish, HUD, tap feedback)</td><td>UI deferred by decision</td><td>The UI pass (see <code>Docs/UI_Backlog.md</code>)</td><td>D004, D006, D009, D010</td></tr>
+</table>
 </section>
 
 <section id="future">
 <h2>Future Planned Changes</h2>
-<ul><li>Epic 01 remaining: Debug Console. Later: tap UX pass (overlap priority, hold/drag, feedback).</li></ul>
+<ul>
+<li><b>Epic 01 (remaining):</b> Debug Console, waiting on the user's decision to build it now or after gameplay exists.</li>
+<li><b>Epic 02:</b> Data layer.</li>
+<li><b>Epic 03:</b> Core gameplay loop: day phases, tappable gameplay objects, Game scene HUD.</li>
+<li><b>Epic 05:</b> Idle and offline income, offline time tracking.</li>
+<li><b>Epic 07:</b> Cloud save.</li>
+<li><b>Cross-cutting:</b> the UI pass, the tap UX pass, device verification for haptics, and Git LFS.</li>
+</ul>
 </section>
+</main>
+
+<footer>Maintained per <code>CLAUDE.md</code>. Update after each completed system or significant decision.</footer>
 </body>
 </html>
