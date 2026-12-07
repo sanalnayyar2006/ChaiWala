@@ -19,11 +19,11 @@ article dl{display:grid;grid-template-columns:10.5rem 1fr;gap:.35rem .8rem;margi
 article dt{font-weight:600;color:#6b3a1a}
 article dd{margin:0}
 article dd ul{margin:.1rem 0;padding-left:1.1rem}
-.superseded{opacity:.6;border-color:#999}
+.superseded{color:#555;border-color:#999}
 .status{display:inline-block;font-size:.8rem;padding:0 .45rem;border-radius:3px;background:#e4f2e4;color:#24632a}
 .status.debt{background:#fdeaea;color:#8a1f1f}
 code{background:#f3f3f3;padding:0 .2rem;border-radius:2px;font-size:.92em}
-footer{margin:3rem 0 1rem;color:#777;font-size:.85rem}
+footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 @media (max-width:640px){article dl{grid-template-columns:1fr}article dt{margin-top:.4rem}}
 </style>
 </head>
@@ -221,7 +221,7 @@ footer{margin:3rem 0 1rem;color:#777;font-size:.85rem}
 </ul></dd>
 <dt>Reasoning</dt><dd>Code never references clip paths. Settings changes apply immediately. Two sources is the simplest setup that covers music plus overlapping effects.</dd>
 <dt>Alternatives</dt><dd>An AudioMixer (rejected for now: there's no scripting API to create groups, and source volume is enough). A pool of SFX sources (rejected: <code>PlayOneShot</code> already allows overlap).</dd>
-<dt>Trade-offs</dt><dd>A null cue throws, because that's a programmer error. A cue without a clip logs a warning and stays silent, because that's a content gap. No ducking, effects or pitch variation.</dd>
+<dt>Trade-offs</dt><dd>A null cue throws, because that's a programmer error. A cue without a clip logs a warning and stays silent, because that's a content gap. Ducking, effects and pitch variation aren't supported yet.</dd>
 <dt>Files</dt><dd><code>Core/Audio/*</code>, <code>App/{AppRoot,AppServices,Bootstrapper}</code>, <code>Tests/EditMode/{AudioService,AppRoot}Tests</code></dd>
 <dt>Future</dt><dd>Audio assets once they exist. A mixer if ducking or effects are needed.</dd>
 <dt>Related</dt><dd>D006 (volume source), D010 (tap feedback hook)</dd>
@@ -288,7 +288,7 @@ footer{margin:3rem 0 1rem;color:#777;font-size:.85rem}
 </ul></dd>
 <dt>Reasoning</dt><dd>A basic, tested foundation that gameplay objects can use now. The user will refine the UX later. Polling avoids the Input System warning about checking UI from action callbacks.</dd>
 <dt>Alternatives</dt><dd>Input System action callbacks (rejected: the UI-check warning). <code>IPointerClickHandler</code> with a <code>Physics2DRaycaster</code> (rejected: it spreads input logic across scene components and makes taps hard to disable globally).</dd>
-<dt>Trade-offs</dt><dd>Uses <code>Camera.main</code>, so each scene's camera must be tagged MainCamera. The first overlapping collider wins, with no sorting priority. Primary pointer only. No hold or drag gestures. Core now references <code>Unity.InputSystem</code> and <code>UnityEngine.UI</code>.</dd>
+<dt>Trade-offs</dt><dd>Uses <code>Camera.main</code>, so each scene's camera must be tagged MainCamera. The first overlapping collider wins, with no sorting priority. Only the primary pointer is read, and hold or drag gestures aren't supported. Core now references <code>Unity.InputSystem</code> and <code>UnityEngine.UI</code>.</dd>
 <dt>Files</dt><dd><code>Core/Interaction/*</code>, <code>ScriptableObjects/Interaction/TapConfig</code>, <code>Core/ChaiWala.Core.asmdef</code>, <code>App/{AppConfig,AppRoot,AppServices}</code>, <code>Tests/EditMode/{TapDetector,TapTargetResolver}Tests</code></dd>
 <dt>Future</dt><dd>Tap UX pass: feedback (sound, haptic, visual pop), overlap priority, hold and drag gestures, and threshold tuning.</dd>
 <dt>Related</dt><dd>D007 and D008 (feedback), Epic 03 tappable gameplay objects</dd>
@@ -341,11 +341,11 @@ footer{margin:3rem 0 1rem;color:#777;font-size:.85rem}
 <h2>Known Technical Debt</h2>
 <table>
 <tr><th>Item</th><th>Why it's accepted</th><th>Pay off by</th><th>Entry</th></tr>
-<tr><td>Git LFS not set up</td><td>Not installed. No large binaries yet.</td><td>Before the first art or audio import</td><td><a href="#d001">D001</a></td></tr>
+<tr><td>Git LFS not set up</td><td>Git LFS isn't installed, and there are no large binaries yet.</td><td>Before the first art or audio import</td><td><a href="#d001">D001</a></td></tr>
 <tr><td>Final title and package id not decided</td><td>Codeword in use</td><td>Before the first store upload</td><td><a href="#d002">D002</a></td></tr>
 <tr><td>Haptics not tested on a device</td><td>Editor and compile checks only</td><td>The first device build</td><td><a href="#d008">D008</a></td></tr>
 <tr><td>Day progress not saved</td><td>No gameplay save flow yet</td><td>Gameplay save and resume</td><td><a href="#d009">D009</a></td></tr>
-<tr><td>Tap input relies on <code>Camera.main</code>, first collider wins</td><td>Foundation only</td><td>The tap UX pass</td><td><a href="#d010">D010</a></td></tr>
+<tr><td>Tap input relies on <code>Camera.main</code>, first collider wins</td><td>Accepted for the first version, until the UX pass</td><td>The tap UX pass</td><td><a href="#d010">D010</a></td></tr>
 <tr><td>UI screens owed (settings, menu polish, HUD, tap feedback)</td><td>UI deferred by decision</td><td>The UI pass (see <code>Docs/UI_Backlog.md</code>)</td><td>D004, D006, D009, D010</td></tr>
 </table>
 </section>
