@@ -31,7 +31,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <header>
 <h1>ChaiWala (codeword): Project Decisions</h1>
 <p>The engineering journal: why each decision was made, what it cost, and where the project stands. Entries are appended and never deleted. A decision that no longer holds is marked <strong>Superseded</strong> and points to the entry that replaced it.</p>
-<p><b>Last updated:</b> 2026-12-07 · <b>Phase:</b> Epic 02 (Data Layer), content foundation done</p>
+<p><b>Last updated:</b> 2026-12-07 · <b>Phase:</b> Epic 02 (Data Layer): foundation, Economy, Recipe and Customer done</p>
 <nav aria-label="Sections"><ul>
 <li><a href="#overview">Project Overview</a></li>
 <li><a href="#timeline">Architecture Timeline</a></li>
@@ -71,6 +71,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <tr><td>2026-12-07</td><td>Epic 01: game clock (active play only)</td><td><a href="#d009">D009</a></td><td><code>07a8493</code></td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: tap input foundation</td><td><a href="#d010">D010</a></td><td><code>a9c5bea</code></td></tr>
 <tr><td>2026-12-07</td><td>Epic 01 closed (Debug Console skipped). Epic 02: data-layer rules and content foundation</td><td><a href="#d011">D011</a></td><td><code>4b85c75</code></td></tr>
+<tr><td>2026-12-07</td><td>Epic 02: Economy, Recipe and Customer data</td><td><a href="#d012">D012</a></td><td>See git log</td></tr>
 </table>
 </section>
 
@@ -326,6 +327,32 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <dt>Related</dt><dd>D005 (saves will store content ids), Epic 03 (gameplay reads content)</dd>
 </dl>
 </article>
+
+<article id="d012">
+<h3>D012 · Epic 02: Economy, Recipe and Customer data <span class="status">Active</span></h3>
+<dl>
+<dt>Date</dt><dd>2026-12-07</dd>
+<dt>Decision</dt><dd><ul>
+<li><b><code>EconomyConfig</code></b> is a single global asset referenced from <code>AppConfig</code>, not catalog content because it has no id. Fields:
+  <ul>
+  <li>starting coins (200, from the GDD)</li>
+  <li>idle base coins per hour (0, not yet tuned)</li>
+  <li>idle cap hours (8, from the GDD)</li>
+  </ul></li>
+<li><b><code>RecipeDefinition</code></b> (content): display name, price (<code>long</code>, above 0), brew seconds, <code>FlavourProfile</code>.</li>
+<li><b><code>CustomerDefinition</code></b> (content): display name, patience seconds, preferred <code>FlavourProfile</code>, orders (a list of recipes), tip (<code>long</code>, 0 or more).</li>
+<li><b><code>FlavourProfile</code></b> is a serializable struct with Sweetness, Spice and Milk, each from 0 to 1.</li>
+<li><b>Validation:</b> <code>ContentDefinition.CollectErrors</code> is a per-type hook. <code>ContentValidator</code> calls it and prefixes each error with the asset name and id. A <code>ShippedContentTests</code> check confirms the economy config is assigned and valid.</li>
+<li><b>Naming:</b> the backlog's "RecipeData" and similar names became <code>*Definition</code>, matching <code>ContentDefinition</code>.</li>
+</ul></dd>
+<dt>Reasoning</dt><dd>These are the fields the user approved, limited to launch scope. Range attributes guide the Inspector, and validation catches values the Inspector can't stop, such as NaN or edited YAML.</dd>
+<dt>Alternatives</dt><dd>Treating the economy as catalog content (rejected: there's only one, and it has no id to save). Separate validator classes per type (rejected: each type knows its own rules best, and the hook is one method).</dd>
+<dt>Trade-offs</dt><dd>Display names are plain strings until localization is designed. Snacks aren't modelled; recipes are drinks for now. Customer references to recipes are direct asset references, which is fine because every asset must be in the catalog.</dd>
+<dt>Files</dt><dd><code>Gameplay/Economy/EconomyConfig</code>, <code>Gameplay/Recipes/{RecipeDefinition,FlavourProfile}</code>, <code>Gameplay/Customers/CustomerDefinition</code>, <code>Gameplay/Content/{ContentDefinition,ContentValidator}</code>, <code>ScriptableObjects/Economy/EconomyConfig</code>, <code>App/AppConfig</code>, <code>Tests/EditMode/{Recipe,Customer}DefinitionTests</code>, <code>EconomyConfigTests</code>, <code>SerializedTestUtility</code></dd>
+<dt>Future</dt><dd>Real recipes and customers, and a tuned idle rate (content authoring). Next: Equipment and levelled upgrades (the user confirmed equipment items have coin-bought levels on top of tiers), Employee, Stage. Effects are a stat plus a number (user confirmed).</dd>
+<dt>Related</dt><dd>D011 (foundation), Epic 03 (orders, serving, coins), Epic 05 (idle income)</dd>
+</dl>
+</article>
 </section>
 
 <section id="current">
@@ -367,7 +394,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 </table>
 
 <h3>Tests</h3>
-<p>101 automated tests, all passing: 99 EditMode and 2 PlayMode. They run headless with <code>Unity -batchmode -runTests</code> (Unity must be closed on the project).</p>
+<p>122 automated tests, all passing: 120 EditMode and 2 PlayMode. They run headless with <code>Unity -batchmode -runTests</code> (Unity must be closed on the project).</p>
 </section>
 
 <section id="debt">
@@ -377,6 +404,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <tr><td>Git LFS not set up</td><td>Git LFS isn't installed, and there are no large binaries yet.</td><td>Before the first art or audio import</td><td><a href="#d001">D001</a></td></tr>
 <tr><td>Final title and package id not decided</td><td>Codeword in use</td><td>Before the first store upload</td><td><a href="#d002">D002</a></td></tr>
 <tr><td>Haptics not tested on a device</td><td>Editor and compile checks only</td><td>The first device build</td><td><a href="#d008">D008</a></td></tr>
+<tr><td>Idle base rate is 0 in <code>EconomyConfig</code></td><td>The GDD gives no number</td><td>Epic 05 idle income tuning</td><td><a href="#d012">D012</a></td></tr>
 <tr><td>Day progress not saved</td><td>No gameplay save flow yet</td><td>Gameplay save and resume</td><td><a href="#d009">D009</a></td></tr>
 <tr><td>Tap input relies on <code>Camera.main</code>, first collider wins</td><td>Accepted for the first version, until the UX pass</td><td>The tap UX pass</td><td><a href="#d010">D010</a></td></tr>
 <tr><td>UI screens owed (settings, menu polish, HUD, tap feedback)</td><td>UI deferred by decision</td><td>The UI pass (see <code>Docs/UI_Backlog.md</code>)</td><td>D004, D006, D009, D010</td></tr>
@@ -387,7 +415,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <h2>Future Planned Changes</h2>
 <ul>
 <li><b>Epic 01 (deferred):</b> Debug Console, once gameplay exists.</li>
-<li><b>Epic 02 (in progress):</b> data types: Economy, Recipe, Customer, Equipment, Upgrade, Employee, Stage.</li>
+<li><b>Epic 02 (in progress):</b> remaining data types: Equipment with levelled upgrades, Employee, Stage.</li>
 <li><b>Epic 03:</b> Core gameplay loop: day phases, tappable gameplay objects, Game scene HUD.</li>
 <li><b>Epic 05:</b> Idle and offline income, offline time tracking.</li>
 <li><b>Epic 07:</b> Cloud save.</li>

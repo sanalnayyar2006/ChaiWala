@@ -38,9 +38,20 @@ namespace ChaiWala.Gameplay.Content
                 }
 
                 ownersById.Add(definition.Id, definition.name);
+                AddDefinitionErrors(definition, errors);
             }
 
             return errors;
+        }
+
+        private static void AddDefinitionErrors(ContentDefinition definition, List<string> errors)
+        {
+            var definitionErrors = new List<string>();
+            definition.CollectErrors(definitionErrors);
+            foreach (var error in definitionErrors)
+            {
+                errors.Add($"'{definition.name}' ({definition.Id}): {error}");
+            }
         }
     }
 }

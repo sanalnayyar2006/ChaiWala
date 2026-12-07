@@ -10,13 +10,29 @@ namespace ChaiWala.Tests.EditMode
     /// <summary>Guards the real content shipped with the game, not test fixtures.</summary>
     public sealed class ShippedContentTests
     {
-        private static ContentCatalog LoadShippedCatalog()
+        private static AppConfig LoadAppConfig()
         {
             var guids = AssetDatabase.FindAssets($"t:{nameof(AppConfig)}");
             Assert.AreEqual(1, guids.Length, "Expected exactly one AppConfig asset.");
-            var config = AssetDatabase.LoadAssetAtPath<AppConfig>(AssetDatabase.GUIDToAssetPath(guids[0]));
+            return AssetDatabase.LoadAssetAtPath<AppConfig>(AssetDatabase.GUIDToAssetPath(guids[0]));
+        }
+
+        private static ContentCatalog LoadShippedCatalog()
+        {
+            var config = LoadAppConfig();
             Assert.IsNotNull(config.ContentCatalog, "AppConfig has no content catalog assigned.");
             return config.ContentCatalog;
+        }
+
+        [Test]
+        public void ShippedEconomyConfig_IsAssignedAndValid()
+        {
+            var economy = LoadAppConfig().EconomyConfig;
+            Assert.IsNotNull(economy, "AppConfig has no economy config assigned.");
+
+            var errors = new System.Collections.Generic.List<string>();
+            economy.CollectErrors(errors);
+            Assert.IsEmpty(errors, string.Join("\n", errors));
         }
 
         [Test]

@@ -1,0 +1,47 @@
+using System.Collections.Generic;
+using ChaiWala.Gameplay.Content;
+using UnityEngine;
+
+namespace ChaiWala.Gameplay.Recipes
+{
+    /// <summary>A drink on the menu: what it sells for, how long it takes, and how it tastes.</summary>
+    [CreateAssetMenu(fileName = "Recipe", menuName = "ChaiWala/Content/Recipe")]
+    public sealed class RecipeDefinition : ContentDefinition
+    {
+        [SerializeField] private string _displayName;
+        [SerializeField, Min(1), Tooltip("Coins earned per cup.")] private long _price = 1;
+        [SerializeField, Min(0.01f), Tooltip("Seconds to brew one cup.")] private float _brewSeconds = 1f;
+        [SerializeField] private FlavourProfile _flavour;
+
+        public string DisplayName => _displayName;
+
+        public long Price => _price;
+
+        public float BrewSeconds => _brewSeconds;
+
+        public FlavourProfile Flavour => _flavour;
+
+        public override void CollectErrors(ICollection<string> errors)
+        {
+            if (string.IsNullOrWhiteSpace(_displayName))
+            {
+                errors.Add("display name is empty.");
+            }
+
+            if (_price <= 0)
+            {
+                errors.Add($"price must be above 0 (is {_price}).");
+            }
+
+            if (!(_brewSeconds > 0f))
+            {
+                errors.Add($"brew time must be above 0 (is {_brewSeconds}).");
+            }
+
+            if (!_flavour.IsInRange)
+            {
+                errors.Add("flavour values must be between 0 and 1.");
+            }
+        }
+    }
+}

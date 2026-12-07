@@ -46,6 +46,17 @@ namespace ChaiWala.Tests.EditMode
         }
 
         [Test]
+        public void DefinitionErrors_ArePrefixedWithAssetName()
+        {
+            var catalog = _content.CreateCatalog(_content.Create<ChaiWala.Gameplay.Recipes.RecipeDefinition>("masala_chai"));
+
+            var errors = ContentValidator.Validate(catalog);
+
+            Assert.IsNotEmpty(errors);
+            StringAssert.StartsWith("'masala_chai' (masala_chai): ", errors[0]);
+        }
+
+        [Test]
         public void DuplicateId_AcrossTypes_IsReported()
         {
             var catalog = _content.CreateCatalog(

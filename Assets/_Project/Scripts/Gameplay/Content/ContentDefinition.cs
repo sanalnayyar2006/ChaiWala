@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ChaiWala.Gameplay.Content
@@ -13,5 +14,10 @@ namespace ChaiWala.Gameplay.Content
         private string _id;
 
         public string Id => _id;
+
+        /// <summary>Adds a message for each invalid field. The validator prefixes the asset name.</summary>
+        public virtual void CollectErrors(ICollection<string> errors)
+        {
+        }
     }
 }
