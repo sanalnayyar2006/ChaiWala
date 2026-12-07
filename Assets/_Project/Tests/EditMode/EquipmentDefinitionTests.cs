@@ -48,17 +48,17 @@ namespace ChaiWala.Tests.EditMode
             SerializedTestUtility.Set(_kettle, tier + "._displayName", p => p.stringValue = name);
             SerializedTestUtility.Set(_kettle, tier + "._requiredStage", p => p.objectReferenceValue = stage);
             SerializedTestUtility.Set(_kettle, tier + "._unlockCost", p => p.longValue = unlockCost);
-            SerializedTestUtility.Set(_kettle, tier + "._levels._baseCost", p => p.longValue = 50);
-            SerializedTestUtility.Set(_kettle, tier + "._levels._growth", p => p.floatValue = 1.2f);
-            SerializedTestUtility.Set(_kettle, tier + "._levels._maxLevel", p => p.intValue = 10);
-            SerializedTestUtility.Set(_kettle, tier + "._levelGates", p => p.arraySize = 0);
-            SerializedTestUtility.Set(_kettle, tier + "._baseEffects", p => p.arraySize = 0);
-            SerializedTestUtility.Set(_kettle, tier + "._perLevelEffects", p => p.arraySize = 0);
+            SerializedTestUtility.Set(_kettle, tier + "._progression._levels._baseCost", p => p.longValue = 50);
+            SerializedTestUtility.Set(_kettle, tier + "._progression._levels._growth", p => p.floatValue = 1.2f);
+            SerializedTestUtility.Set(_kettle, tier + "._progression._levels._maxLevel", p => p.intValue = 10);
+            SerializedTestUtility.Set(_kettle, tier + "._progression._levelGates", p => p.arraySize = 0);
+            SerializedTestUtility.Set(_kettle, tier + "._progression._baseEffects", p => p.arraySize = 0);
+            SerializedTestUtility.Set(_kettle, tier + "._progression._perLevelEffects", p => p.arraySize = 0);
         }
 
         private void SetGate(int tierIndex, int gateIndex, int level, StageDefinition stage)
         {
-            var gates = Tier(tierIndex) + "._levelGates";
+            var gates = Tier(tierIndex) + "._progression._levelGates";
             SerializedTestUtility.Set(_kettle, gates, p => p.arraySize = System.Math.Max(p.arraySize, gateIndex + 1));
             var gate = $"{gates}.Array.data[{gateIndex}]";
             SerializedTestUtility.Set(_kettle, gate + "._level", p => p.intValue = level);
@@ -67,7 +67,7 @@ namespace ChaiWala.Tests.EditMode
 
         private void SetEffect(int tierIndex, string list, StatType stat, StatOperation operation, float value)
         {
-            var path = $"{Tier(tierIndex)}.{list}";
+            var path = $"{Tier(tierIndex)}._progression.{list}";
             SerializedTestUtility.Set(_kettle, path, p => p.arraySize = 1);
             SerializedTestUtility.Set(_kettle, path + ".Array.data[0]._stat", p => p.enumValueIndex = (int)stat);
             SerializedTestUtility.Set(_kettle, path + ".Array.data[0]._operation", p => p.enumValueIndex = (int)operation);
@@ -89,9 +89,9 @@ namespace ChaiWala.Tests.EditMode
             var first = _kettle.Tiers[0];
             Assert.AreEqual("Kettle", first.DisplayName);
             Assert.AreSame(_stage1, first.RequiredStage);
-            Assert.AreEqual(60, first.Levels.CostToReach(3));
-            Assert.AreSame(_stage2, first.LevelGates[0].RequiredStage);
-            Assert.AreEqual(StatType.BrewSpeed, first.PerLevelEffects[0].Stat);
+            Assert.AreEqual(60, first.Progression.Levels.CostToReach(3));
+            Assert.AreSame(_stage2, first.Progression.LevelGates[0].RequiredStage);
+            Assert.AreEqual(StatType.BrewSpeed, first.Progression.PerLevelEffects[0].Stat);
             Assert.AreEqual(500, _kettle.Tiers[1].UnlockCost);
         }
 
@@ -113,7 +113,7 @@ namespace ChaiWala.Tests.EditMode
         public void TierStagesGoingBackwards_IsReported()
         {
             SerializedTestUtility.Set(_kettle, Tier(0) + "._requiredStage", p => p.objectReferenceValue = _stage2);
-            SerializedTestUtility.Set(_kettle, Tier(0) + "._levelGates", p => p.arraySize = 0);
+            SerializedTestUtility.Set(_kettle, Tier(0) + "._progression._levelGates", p => p.arraySize = 0);
             SerializedTestUtility.Set(_kettle, Tier(1) + "._requiredStage", p => p.objectReferenceValue = _stage1);
             Assert.AreEqual(1, Errors().Count);
         }

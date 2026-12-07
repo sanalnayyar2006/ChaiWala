@@ -31,7 +31,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <header>
 <h1>ChaiWala (codeword): Project Decisions</h1>
 <p>The engineering journal: why each decision was made, what it cost, and where the project stands. Entries are appended and never deleted. A decision that no longer holds is marked <strong>Superseded</strong> and points to the entry that replaced it.</p>
-<p><b>Last updated:</b> 2026-12-07 · <b>Phase:</b> Epic 02 (Data Layer): only Employee data remains</p>
+<p><b>Last updated:</b> 2026-12-07 · <b>Phase:</b> Epic 02 (Data Layer) complete. Next: Epic 03 (First Playable)</p>
 <nav aria-label="Sections"><ul>
 <li><a href="#overview">Project Overview</a></li>
 <li><a href="#timeline">Architecture Timeline</a></li>
@@ -72,7 +72,8 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <tr><td>2026-12-07</td><td>Epic 01: tap input foundation</td><td><a href="#d010">D010</a></td><td><code>a9c5bea</code></td></tr>
 <tr><td>2026-12-07</td><td>Epic 01 closed (Debug Console skipped). Epic 02: data-layer rules and content foundation</td><td><a href="#d011">D011</a></td><td><code>4b85c75</code></td></tr>
 <tr><td>2026-12-07</td><td>Epic 02: Economy, Recipe and Customer data</td><td><a href="#d012">D012</a></td><td><code>7c26712</code></td></tr>
-<tr><td>2026-12-07</td><td>Epic 02: Stage, Equipment, upgrade curve and stat effects</td><td><a href="#d013">D013</a></td><td>See git log</td></tr>
+<tr><td>2026-12-07</td><td>Epic 02: Stage, Equipment, upgrade curve and stat effects</td><td><a href="#d013">D013</a></td><td><code>4c5c2f0</code></td></tr>
+<tr><td>2026-12-07</td><td>Epic 02 complete: Employee data, shared level progression</td><td><a href="#d014">D014</a></td><td>See git log</td></tr>
 </table>
 </section>
 
@@ -383,6 +384,26 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <dt>Related</dt><dd>D011, D012, Epic 03 (brewing speed, seats), Epic 04 (economy and upgrades)</dd>
 </dl>
 </article>
+
+<article id="d014">
+<h3>D014 · Epic 02: Employee data and shared level progression <span class="status">Active</span></h3>
+<dl>
+<dt>Date</dt><dd>2026-12-07</dd>
+<dt>Decision</dt><dd><ul>
+<li><b>User's rules:</b> staff level up like equipment. No wages for now.</li>
+<li><b><code>LevelProgression</code></b> (in <code>Upgrades</code>) holds the cost curve, level gates, base effects and per-level effects, plus their validation. <code>EquipmentTier</code> and <code>EmployeeDefinition</code> both contain one. <code>LevelGate</code> moved from <code>Equipment</code> to <code>Upgrades</code>.</li>
+<li><b><code>EmployeeDefinition</code></b> (content): display name, <code>StaffRole</code> (Helper or Cook, launch only), required stage, hire cost and <code>LevelProgression</code>.</li>
+<li><b>New stats:</b> <code>StatType.OrderSpeed</code> (7) and <code>SnackQuality</code> (8).</li>
+<li><b>Epic 02 is complete:</b> Economy, Recipe, Customer, Equipment, Upgrade (curve), Employee and Stage.</li>
+</ul></dd>
+<dt>Reasoning</dt><dd>Composition keeps one implementation of the levelling rules instead of a copy per content type.</dd>
+<dt>Alternatives</dt><dd>A shared base class for levelled content (rejected: an equipment tier isn't content, so composition fits better). Duplicated fields per type (rejected: two places to fix every rule).</dd>
+<dt>Trade-offs</dt><dd>The serialized layout of an equipment tier changed (its levelling fields now sit under <code>_progression</code>). No assets existed yet, so nothing needed migrating. Delivery and Manager roles get added when Stages 3–4 are built.</dd>
+<dt>Files</dt><dd><code>Gameplay/Upgrades/{LevelProgression,LevelGate}</code>, <code>Gameplay/Equipment/EquipmentTier</code>, <code>Gameplay/Staff/*</code>, <code>Gameplay/Stats/StatType</code>, <code>Tests/EditMode/{Employee,Equipment}DefinitionTests</code></dd>
+<dt>Future</dt><dd>Wages if they're requested. Real content values (stages, equipment, staff, recipes, customers). Epic 03 reads this data.</dd>
+<dt>Related</dt><dd>D013 (equipment), D011 (foundation)</dd>
+</dl>
+</article>
 </section>
 
 <section id="current">
@@ -424,7 +445,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 </table>
 
 <h3>Tests</h3>
-<p>154 automated tests, all passing: 152 EditMode and 2 PlayMode. They run headless with <code>Unity -batchmode -runTests</code> (Unity must be closed on the project).</p>
+<p>160 automated tests, all passing: 158 EditMode and 2 PlayMode. They run headless with <code>Unity -batchmode -runTests</code> (Unity must be closed on the project).</p>
 </section>
 
 <section id="debt">
@@ -445,7 +466,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <h2>Future Planned Changes</h2>
 <ul>
 <li><b>Epic 01 (deferred):</b> Debug Console, once gameplay exists.</li>
-<li><b>Epic 02 (in progress):</b> remaining data type: Employee.</li>
+<li><b>Epic 02:</b> complete. Content values still need authoring.</li>
 <li><b>Epic 03:</b> Core gameplay loop: day phases, tappable gameplay objects, Game scene HUD.</li>
 <li><b>Epic 05:</b> Idle and offline income, offline time tracking.</li>
 <li><b>Epic 07:</b> Cloud save.</li>

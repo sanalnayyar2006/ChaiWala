@@ -1,7 +1,7 @@
 namespace ChaiWala.Gameplay.Stats
 {
     /// <summary>
-    /// Gameplay stats that equipment and other content can modify, taken from the GDD equipment lines.
+    /// Gameplay stats that equipment and other content can modify, taken from the GDD equipment and staff systems.
     /// Values are serialized as numbers: append new stats with a new value, never reorder or reuse one.
     /// </summary>
     public enum StatType
@@ -26,5 +26,11 @@ namespace ChaiWala.Gameplay.Stats
 
         /// <summary>Reputation gained from happy customers (kulhad authenticity).</summary>
         ReputationGain = 6,
+
+        /// <summary>How fast orders are taken (helper).</summary>
+        OrderSpeed = 7,
+
+        /// <summary>Quality of snacks made (cook).</summary>
+        SnackQuality = 8,
     }
 }

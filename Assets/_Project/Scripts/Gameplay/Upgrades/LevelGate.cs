@@ -2,7 +2,7 @@ using System;
 using ChaiWala.Gameplay.Progression;
 using UnityEngine;
 
-namespace ChaiWala.Gameplay.Equipment
+namespace ChaiWala.Gameplay.Upgrades
 {
     /// <summary>Levels from <see cref="Level"/> upwards need the player to have reached <see cref="RequiredStage"/>.</summary>
     [Serializable]
