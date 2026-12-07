@@ -31,6 +31,7 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <tr><td>2026-12-07</td><td>Epic 01: Bootstrap and scene loading</td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: Event Bus, scene installers, main menu</td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: Local JSON save system</td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: Settings (volume, vibration)</td></tr>
 </table>
 </section>
 
@@ -96,11 +97,23 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <li><b>Files:</b> <code>Core/Save/*</code>, <code>App/AppServices</code>, <code>App/AppRoot</code>, <code>Packages/manifest.json</code>, <code>Tests/EditMode/{SaveService,FileSaveStorage}Tests</code></li>
 </ul>
 </article>
+
+<article id="d006">
+<h3>D006 · 2026-12-07 · Epic 01: Settings (volume, vibration)</h3>
+<ul>
+<li><b>Decision:</b> <code>ISettingsService</code> in Core holds separate music and SFX volumes (0–1) plus vibration on/off. Defaults come from the <code>SettingsConfig</code> asset, which <code>AppConfig</code> references. It's saved under the <code>settings</code> key.</li>
+<li><b>Behaviour:</b> volumes are clamped and NaN is rejected. Stored values that are out of range or NaN get repaired on load. <code>Changed</code> fires only when a value actually changes.</li>
+<li><b>Persistence:</b> changes mark the settings dirty, and <code>Save()</code> writes only when dirty, so dragging a slider doesn't write every frame. <code>Bootstrapper</code> calls <code>AppRoot.HandleAppSuspending()</code> on <code>OnApplicationPause(true)</code> and <code>OnApplicationQuit</code>, because mobile OSes can kill a backgrounded app without warning. This is the first save-on-pause hook.</li>
+<li><b>C# event rather than the Event Bus:</b> the consumers (Audio, haptics) will have <code>ISettingsService</code> injected anyway, and a direct event keeps that dependency explicit.</li>
+<li><b>Out of scope:</b> applying volume and vibration (comes with the Audio and haptics systems) and a settings screen.</li>
+<li><b>Files:</b> <code>Core/Settings/*</code>, <code>ScriptableObjects/Settings/SettingsConfig</code>, <code>App/{AppConfig,AppServices,AppRoot,Bootstrapper}</code>, <code>Tests/EditMode/SettingsServiceTests</code></li>
+</ul>
+</article>
 </section>
 
 <section id="current">
 <h2>Current System Overview</h2>
-<p>Runtime flow: <code>Bootstrap</code> → <code>Bootstrapper</code> → <code>AppRoot</code> → <code>MainMenu</code> (Play) → <code>Game</code> (empty). <code>AppServices</code>: <code>ISceneLoader</code>, <code>IEventBus</code>, <code>ISaveService</code>. Scene objects receive services through <code>ISceneInstaller</code>.</p>
+<p>Runtime flow: <code>Bootstrap</code> → <code>Bootstrapper</code> → <code>AppRoot</code> → <code>MainMenu</code> (Play) → <code>Game</code> (empty). <code>AppServices</code>: <code>ISceneLoader</code>, <code>IEventBus</code>, <code>ISaveService</code>, <code>ISettingsService</code>. Pending data is saved when the app pauses or quits. Scene objects receive services through <code>ISceneInstaller</code>.</p>
 </section>
 
 <section id="debt">
@@ -111,7 +124,7 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 
 <section id="future">
 <h2>Future Planned Changes</h2>
-<ul><li>Epic 01 remaining: Settings, Time, Audio, Input, Debug Console.</li></ul>
+<ul><li>Epic 01 remaining: Time, Audio, Input, Debug Console.</li></ul>
 </section>
 </body>
 </html>

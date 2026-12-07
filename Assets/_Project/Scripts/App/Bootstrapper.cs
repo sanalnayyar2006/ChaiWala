@@ -31,6 +31,19 @@ namespace ChaiWala.App
             }
         }
 
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+            {
+                _appRoot?.HandleAppSuspending();
+            }
+        }
+
+        private void OnApplicationQuit()
+        {
+            _appRoot?.HandleAppSuspending();
+        }
+
         private void OnDestroy()
         {
             _appRoot?.Dispose();

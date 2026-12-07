@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: AppConfig
   m_EditorClassIdentifier: ChaiWala.App::ChaiWala.App.AppConfig
   _startupScene: {fileID: 11400000, guid: 95b94255b24894e588c6f82196e5830f, type: 2}
+  _settingsConfig: {fileID: 11400000, guid: e3db4fd35bbb4bc7addcbdb77e7c9caf, type: 2}
