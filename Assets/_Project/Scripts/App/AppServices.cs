@@ -1,5 +1,6 @@
 using System;
 using ChaiWala.Core.Audio;
+using ChaiWala.Core.Clock;
 using ChaiWala.Core.Events;
 using ChaiWala.Core.Haptics;
 using ChaiWala.Core.Save;
@@ -17,8 +18,10 @@ namespace ChaiWala.App
             ISaveService saveService,
             ISettingsService settingsService,
             IAudioService audioService,
-            IHapticsService hapticsService)
+            IHapticsService hapticsService,
+            IGameClock gameClock)
         {
+            GameClock = gameClock ?? throw new ArgumentNullException(nameof(gameClock));
             HapticsService = hapticsService ?? throw new ArgumentNullException(nameof(hapticsService));
             AudioService = audioService ?? throw new ArgumentNullException(nameof(audioService));
             SceneLoader = sceneLoader ?? throw new ArgumentNullException(nameof(sceneLoader));
@@ -38,5 +41,7 @@ namespace ChaiWala.App
         public IAudioService AudioService { get; }
 
         public IHapticsService HapticsService { get; }
+
+        public IGameClock GameClock { get; }
     }
 }

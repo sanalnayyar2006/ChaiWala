@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using ChaiWala.App.Scenes;
 using ChaiWala.Core.Audio;
+using ChaiWala.Core.Clock;
 using ChaiWala.Core.Events;
 using ChaiWala.Core.Haptics;
 using ChaiWala.Core.Haptics.Platforms;
@@ -23,6 +24,7 @@ namespace ChaiWala.App
         private readonly AppServices _services;
         private readonly SceneInstallerRunner _sceneInstallerRunner;
         private readonly AudioService _audioService;
+        private readonly GameClock _gameClock;
 
         /// <param name="persistentRoot">Transform that survives scene loads; owns runtime objects such as audio sources.</param>
         public AppRoot(AppConfig config, Transform persistentRoot)
@@ -39,15 +41,22 @@ namespace ChaiWala.App
             var settingsService = new SettingsService(saveService, _config.SettingsConfig);
             _audioService = new AudioService(settingsService, persistentRoot);
             var hapticsService = new HapticsService(settingsService, HapticsDriverFactory.CreateForCurrentPlatform());
+            _gameClock = new GameClock(_config.TimeConfig);
 
             _services = new AppServices(
-                new SceneLoader(), new EventBus(), saveService, settingsService, _audioService, hapticsService);
+                new SceneLoader(), new EventBus(), saveService, settingsService, _audioService, hapticsService, _gameClock);
             _sceneInstallerRunner = new SceneInstallerRunner(_services);
         }
 
         public Awaitable StartAsync()
         {
             return _services.SceneLoader.LoadAsync(_config.StartupScene);
+        }
+
+        /// <summary>Advances per-frame services. Called once per frame by the bootstrapper.</summary>
+        public void Tick(float deltaSeconds)
+        {
+            _gameClock.Tick(deltaSeconds);
         }
 
         /// <summary>

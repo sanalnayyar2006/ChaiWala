@@ -31,6 +31,11 @@ namespace ChaiWala.App
             }
         }
 
+        private void Update()
+        {
+            _appRoot?.Tick(Time.deltaTime);
+        }
+
         private void OnApplicationPause(bool paused)
         {
             if (paused)

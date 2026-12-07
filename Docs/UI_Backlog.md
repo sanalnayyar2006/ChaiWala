@@ -25,6 +25,13 @@ The UI stack is uGUI + TextMeshPro on a portrait 1080×1920 canvas (see D004 in 
   - The Settings button (see above)
 - **Added:** 2026-12-07 (D004)
 
+### Day and clock display (game HUD)
+- **Service:** `IGameClock` (`Scripts/Core/Clock/`)
+- **Shows:** the day number (`Day`) and the in-game time (`TimeOfDayHours`, e.g. 8:30). It could also show a day progress bar (`DayProgress`).
+- **Reacts to:** `DayStarted` and `DayEnded`, e.g. a "Day 3" banner.
+- **Open question:** decide where and how it appears when the Game scene HUD is designed (Epic 03).
+- **Added:** 2026-12-07 (D009)
+
 ## Done
 
 _(nothing yet)_
