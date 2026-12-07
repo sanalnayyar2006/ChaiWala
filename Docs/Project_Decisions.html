@@ -47,12 +47,12 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <h2>Project Overview</h2>
 <table>
 <tr><th>Game</th><td>A 2D desi idle tycoon: start with one chai stall and grow it into an empire. Portrait orientation. "ChaiWala" is a working codeword; the final title isn't decided.</td></tr>
-<tr><th>Platforms</th><td>Android and iOS only. No desktop builds for now.</td></tr>
+<tr><th>Platforms</th><td>Android and iOS only; desktop builds are out of scope for now.</td></tr>
 <tr><th>Engine</th><td>Unity 6000.6.10f1, URP 2D, C#. Input System only. uGUI + TextMeshPro.</td></tr>
 <tr><th>Identity</th><td>Company: Arcavon. Package id: <code>com.arcavon.chaiwala</code> (provisional).</td></tr>
 <tr><th>Version control</th><td>GitHub, <code>sanalnayyar2006/ChaiWala</code>, branch <code>main</code>. Feature and milestone commits only, in the form "Area: plain description".</td></tr>
 <tr><th>Design docs</th><td><code>Docs/GDD/</code>. Coding standards: <code>Docs/CodingStandards.md</code>. Screens still owed: <code>Docs/UI_Backlog.md</code>.</td></tr>
-<tr><th>Ground rules</th><td>One system at a time, production-ready. No unrequested features and no guessed gameplay. SOLID and composition over inheritance. No magic strings or hardcoded values; tuning lives in ScriptableObjects. No singletons. Visuals are basic blocks until art arrives.</td></tr>
+<tr><th>Ground rules</th><td>One system at a time, production-ready, building only requested features and never guessing gameplay. SOLID and composition over inheritance. Tuning lives in ScriptableObjects rather than magic strings or hardcoded values, and singletons are avoided. Visuals are basic blocks until art arrives.</td></tr>
 </table>
 </section>
 
@@ -70,7 +70,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <tr><td>2026-12-07</td><td>Epic 01: haptics (light, medium, heavy)</td><td><a href="#d008">D008</a></td><td><code>925c1d1</code></td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: game clock (active play only)</td><td><a href="#d009">D009</a></td><td><code>07a8493</code></td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: tap input foundation</td><td><a href="#d010">D010</a></td><td><code>a9c5bea</code></td></tr>
-<tr><td>2026-12-07</td><td>Epic 01 closed (Debug Console skipped). Epic 02: data-layer rules and content foundation</td><td><a href="#d011">D011</a></td><td>(this commit)</td></tr>
+<tr><td>2026-12-07</td><td>Epic 01 closed (Debug Console skipped). Epic 02: data-layer rules and content foundation</td><td><a href="#d011">D011</a></td><td><code>4b85c75</code></td></tr>
 </table>
 </section>
 
@@ -155,7 +155,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 </ul></dd>
 <dt>Reasoning</dt><dd>Systems need to communicate without referencing each other, and scene objects need services without static access. The play helper prevents "works only from Bootstrap" bugs.</dd>
 <dt>Alternatives</dt><dd>A static event bus or C# static events (rejected: global state that's hard to test). UI Toolkit (rejected for now: less proven for animated mobile game UI). An assembly-level <code>[PrebuildSetup]</code> for the tests (tried and failed: the Test Framework only scans assemblies whose compiled output references <code>UnityEditor.TestRunner</code>).</dd>
-<dt>Trade-offs</dt><dd>PlayMode tests must inherit <code>BootstrapPlayModeTest</code>, whose class-level <code>[PrebuildSetup]</code> clears the redirect. The editor restores it when Edit Mode returns. No events are defined yet; they're added as systems need them. TMP Essential Resources sit in <code>Assets/TextMesh Pro</code>, outside <code>_Project</code>, because they're third-party.</dd>
+<dt>Trade-offs</dt><dd>PlayMode tests must inherit <code>BootstrapPlayModeTest</code>, whose class-level <code>[PrebuildSetup]</code> clears the redirect. The editor restores it when Edit Mode returns. Events get defined as systems need them; none exist yet. TMP Essential Resources sit in <code>Assets/TextMesh Pro</code>, outside <code>_Project</code>, because they're third-party.</dd>
 <dt>Files</dt><dd><code>Core/Events/*</code>, <code>App/AppServices</code>, <code>App/Scenes/{ISceneInstaller,SceneInstallerRunner,MainMenuInstaller}</code>, <code>UI/MainMenu/*</code>, <code>Editor/PlayModeStartScene</code>, <code>Scenes/MainMenu.unity</code>, <code>Scene_MainMenu</code>, <code>Tests/EditMode/EventBusTests</code>, <code>Tests/PlayMode/{MainMenuTests,BootstrapPlayModeTest,PlayModeStartSceneOverride,PlayModeTestUtility}</code></dd>
 <dt>Future</dt><dd>Main menu art, final logo and a Settings button (UI backlog).</dd>
 <dt>Related</dt><dd>D003 (supersedes its "no scene injection yet" trade-off), D006 (settings consumers)</dd>
