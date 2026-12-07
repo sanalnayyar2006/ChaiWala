@@ -31,7 +31,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <header>
 <h1>ChaiWala (codeword): Project Decisions</h1>
 <p>The engineering journal: why each decision was made, what it cost, and where the project stands. Entries are appended and never deleted. A decision that no longer holds is marked <strong>Superseded</strong> and points to the entry that replaced it.</p>
-<p><b>Last updated:</b> 2026-12-07 · <b>Phase:</b> Epic 02 (Data Layer) complete. Next: Epic 03 (First Playable)</p>
+<p><b>Last updated:</b> 2026-12-08 · <b>Latest commit:</b> <code>0d94678</code> · <b>Phase:</b> Epics 01–02 complete (Debug Console deferred). Stage 1 content authored. Starting Epic 03 (First Playable)</p>
 <nav aria-label="Sections"><ul>
 <li><a href="#overview">Project Overview</a></li>
 <li><a href="#timeline">Architecture Timeline</a></li>
@@ -75,7 +75,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <tr><td>2026-12-07</td><td>Epic 02: Stage, Equipment, upgrade curve and stat effects</td><td><a href="#d013">D013</a></td><td><code>4c5c2f0</code></td></tr>
 <tr><td>2026-12-07</td><td>Epic 02 complete: Employee data, shared level progression</td><td><a href="#d014">D014</a></td><td><code>2171e84</code></td></tr>
 <tr><td>2026-12-07</td><td>Stage 1 starter content, upgrade rules, BrewTime stat</td><td><a href="#d015">D015</a></td><td><code>9eab1d8</code></td></tr>
-<tr><td>2026-12-08</td><td>Tooling: run tests in the open Unity editor</td><td><a href="#d016">D016</a></td><td>See git log</td></tr>
+<tr><td>2026-12-08</td><td>Tooling: run tests in the open Unity editor</td><td><a href="#d016">D016</a></td><td><code>0d94678</code></td></tr>
 </table>
 </section>
 
@@ -473,7 +473,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <tr><td><code>ChaiWala.Gameplay</code></td><td>Game rules (empty so far)</td><td>Core</td></tr>
 <tr><td><code>ChaiWala.UI</code></td><td>Views and presenters</td><td>Core, Gameplay, UnityEngine.UI</td></tr>
 <tr><td><code>ChaiWala.App</code></td><td>Composition root and scene installers</td><td>Core, Gameplay, UI</td></tr>
-<tr><td><code>ChaiWala.Editor</code></td><td>Play helper, Android manifest hook</td><td>Editor only</td></tr>
+<tr><td><code>ChaiWala.Editor</code></td><td>Play helper, Android manifest hook, content catalog builder, test bridge</td><td>Editor only</td></tr>
 <tr><td><code>ChaiWala.Tests.EditMode</code> / <code>.PlayMode</code></td><td>Automated tests</td><td>Test Framework and the assemblies under test</td></tr>
 </table>
 
@@ -510,6 +510,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <tr><td>Git LFS not set up</td><td>Git LFS isn't installed, and there are no large binaries yet.</td><td>Before the first art or audio import</td><td><a href="#d001">D001</a></td></tr>
 <tr><td>Final title and package id not decided</td><td>Codeword in use</td><td>Before the first store upload</td><td><a href="#d002">D002</a></td></tr>
 <tr><td>Haptics not tested on a device</td><td>Editor and compile checks only</td><td>The first device build</td><td><a href="#d008">D008</a></td></tr>
+<tr><td>Test bridge's unsaved-scene (<code>busy</code>) check not exercised</td><td>Testing it would mean editing the user's open scene</td><td>The first time it triggers naturally</td><td><a href="#d016">D016</a></td></tr>
 <tr><td>Day progress not saved</td><td>No gameplay save flow yet</td><td>Gameplay save and resume</td><td><a href="#d009">D009</a></td></tr>
 <tr><td>Tap input relies on <code>Camera.main</code>, first collider wins</td><td>Accepted for the first version, until the UX pass</td><td>The tap UX pass</td><td><a href="#d010">D010</a></td></tr>
 <tr><td>UI screens owed (settings, menu polish, HUD, tap feedback)</td><td>UI deferred by decision</td><td>The UI pass (see <code>Docs/UI_Backlog.md</code>)</td><td>D004, D006, D009, D010</td></tr>
@@ -521,10 +522,11 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <ul>
 <li><b>Epic 01 (deferred):</b> Debug Console, once gameplay exists.</li>
 <li><b>Epic 02:</b> complete. Stage 1 content authored (D015).</li>
-<li><b>Epic 03:</b> Core gameplay loop: day phases, tappable gameplay objects, Game scene HUD.</li>
+<li><b>Epic 03 (next):</b> First Playable: customer spawning, queue, order generation, brewing, serving, coin rewards, basic HUD, end-of-day summary. It uses the Stage 1 content (D015).</li>
+<li><b>Epic 04:</b> Economy and upgrades. Enforce the upgrade rules (next tier needs max level, no refunds, D015).</li>
 <li><b>Epic 05:</b> Idle and offline income, offline time tracking.</li>
 <li><b>Epic 07:</b> Cloud save.</li>
-<li><b>Cross-cutting:</b> the UI pass, the tap UX pass, device verification for haptics, and Git LFS.</li>
+<li><b>Cross-cutting:</b> the UI pass, the tap UX pass, device verification for haptics, Git LFS, and Stage 2 content.</li>
 </ul>
 </section>
 </main>
