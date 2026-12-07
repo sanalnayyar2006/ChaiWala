@@ -1,4 +1,4 @@
-# Chai Wala: Coding Standards
+# ChaiWala (codeword): Coding Standards
 
 ## Assemblies and dependencies
 
