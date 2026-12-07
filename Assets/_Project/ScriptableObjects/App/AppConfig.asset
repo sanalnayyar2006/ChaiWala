@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f27fab5ceb9b0441f9f76e6d78932068, type: 3}
   m_Name: AppConfig
   m_EditorClassIdentifier: ChaiWala.App::ChaiWala.App.AppConfig
-  _startupScene: {fileID: 11400000, guid: 1b7a53fe358bb497a84f0e0ae523df6b, type: 2}
+  _startupScene: {fileID: 11400000, guid: 95b94255b24894e588c6f82196e5830f, type: 2}

@@ -1,7 +1,7 @@
 {
     "name": "ChaiWala.Tests.PlayMode",
     "rootNamespace": "ChaiWala.Tests.PlayMode",
-    "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "ChaiWala.Core", "ChaiWala.Gameplay", "ChaiWala.UI", "ChaiWala.App"],
+    "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "ChaiWala.Core", "ChaiWala.Gameplay", "ChaiWala.UI", "ChaiWala.App", "UnityEngine.UI"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Bootstrap.unity
     guid: 62fadd597a7bd4868917e4bf2541f0e0
   - enabled: 1
+    path: Assets/_Project/Scenes/MainMenu.unity
+    guid: 28c4a4b8a6d984bbf921d14feb494382
+  - enabled: 1
     path: Assets/_Project/Scenes/Game.unity
     guid: 1faf85de324ee47dabab3fcfc9cd653a
   m_configObjects:

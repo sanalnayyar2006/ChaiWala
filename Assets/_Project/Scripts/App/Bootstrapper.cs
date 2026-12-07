@@ -30,5 +30,10 @@ namespace ChaiWala.App
                 Debug.LogException(exception, this);
             }
         }
+
+        private void OnDestroy()
+        {
+            _appRoot?.Dispose();
+        }
     }
 }

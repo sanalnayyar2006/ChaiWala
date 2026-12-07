@@ -29,6 +29,7 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <tr><td>2026-12-07</td><td>Epic 00: project setup (fresh start)</td></tr>
 <tr><td>2026-12-07</td><td>Mobile-only scope; codeword naming</td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: Bootstrap and scene loading</td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: Event Bus, scene installers, main menu</td></tr>
 </table>
 </section>
 
@@ -69,11 +70,23 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <li><b>Files:</b> <code>Scripts/App/*</code>, <code>Scripts/Core/SceneManagement/*</code>, <code>Scenes/Bootstrap|Game.unity</code>, <code>ScriptableObjects/App/AppConfig</code>, <code>ScriptableObjects/Scenes/Scene_Game</code>, <code>Tests/*</code></li>
 </ul>
 </article>
+
+<article id="d004">
+<h3>D004 · 2026-12-07 · Epic 01: Event Bus, scene installers, main menu, play helper</h3>
+<ul>
+<li><b>Event Bus:</b> <code>IEventBus</code>/<code>EventBus</code> in Core is an instance owned by <code>AppRoot</code>, not a static class. Payloads are <code>struct</code>s implementing <code>IEvent</code>, so publishing allocates nothing. Handler arrays are copy-on-write, so subscribing or unsubscribing mid-publish is safe. A throwing handler is logged and the rest still run. <code>Subscribe</code> returns an <code>IDisposable</code>. Main thread only. No events are defined yet.</li>
+<li><b>Scene injection:</b> <code>SceneInstallerRunner</code> hooks <code>SceneManager.sceneLoaded</code> and calls <code>ISceneInstaller.Install(AppServices)</code> on components on the scene's root objects, before <code>Start</code>. Installers live in the App assembly and pass each object only what it needs. Rejected: a service locator or static access (hides dependencies) and DI frameworks (an unneeded dependency). This supersedes the "no scene injection yet" trade-off in D003.</li>
+<li><b>Main menu:</b> flow is Bootstrap → MainMenu → Game. <code>MainMenuView</code> (UI) only exposes <code>PlayClicked</code>. <code>MainMenuPresenter</code> (plain C#) loads Game and disables the button while loading. The visuals are basic blocks.</li>
+<li><b>UI stack:</b> uGUI with TextMeshPro. Portrait canvas, 1080×1920 reference, match 0.5. <code>InputSystemUIInputModule</code> (Input System only). TMP Essential Resources sit in <code>Assets/TextMesh Pro</code> (third-party, outside <code>_Project</code>). Rejected for now: UI Toolkit, which is less proven for animated mobile game UI.</li>
+<li><b>Play helper:</b> the Editor-only assembly <code>ChaiWala.Editor</code> sets <code>playModeStartScene</code> to the first enabled build scene. PlayMode tests inherit <code>BootstrapPlayModeTest</code>, whose <code>[PrebuildSetup]</code> clears the redirect. The editor restores it when Edit Mode returns. An assembly-level attribute was tried and failed: the Test Framework only scans assemblies whose compiled output references <code>UnityEditor.TestRunner</code>.</li>
+<li><b>Files:</b> <code>Core/Events/*</code>, <code>App/AppServices</code>, <code>App/Scenes/*</code>, <code>UI/MainMenu/*</code>, <code>Editor/*</code>, <code>Scenes/MainMenu.unity</code>, <code>Scene_MainMenu</code>, <code>Tests/*</code></li>
+</ul>
+</article>
 </section>
 
 <section id="current">
 <h2>Current System Overview</h2>
-<p>Runtime flow: <code>Bootstrap</code> scene → <code>Bootstrapper</code> → <code>AppRoot</code> → <code>SceneLoader</code> → <code>Game</code> scene (empty, camera only). Services: <code>ISceneLoader</code>.</p>
+<p>Runtime flow: <code>Bootstrap</code> → <code>Bootstrapper</code> → <code>AppRoot</code> → <code>MainMenu</code> (Play) → <code>Game</code> (empty). <code>AppServices</code>: <code>ISceneLoader</code>, <code>IEventBus</code>. Scene objects receive services through <code>ISceneInstaller</code>.</p>
 </section>
 
 <section id="debt">
@@ -84,7 +97,7 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 
 <section id="future">
 <h2>Future Planned Changes</h2>
-<ul><li>Epic 01 remaining: Event Bus, Save, Audio, Settings, Time, Input, Debug Console.</li></ul>
+<ul><li>Epic 01 remaining: Save, Settings, Time, Audio, Input, Debug Console.</li></ul>
 </section>
 </body>
 </html>
