@@ -2,6 +2,7 @@ using ChaiWala.Core.Clock;
 using ChaiWala.Core.Interaction;
 using ChaiWala.Core.SceneManagement;
 using ChaiWala.Core.Settings;
+using ChaiWala.Gameplay.Content;
 using UnityEngine;
 
 namespace ChaiWala.App
@@ -13,6 +14,7 @@ namespace ChaiWala.App
         [SerializeField] private SettingsConfig _settingsConfig;
         [SerializeField] private TimeConfig _timeConfig;
         [SerializeField] private TapConfig _tapConfig;
+        [SerializeField] private ContentCatalog _contentCatalog;
 
         public SceneDefinition StartupScene => _startupScene;
 
@@ -21,5 +23,7 @@ namespace ChaiWala.App
         public TimeConfig TimeConfig => _timeConfig;
 
         public TapConfig TapConfig => _tapConfig;
+
+        public ContentCatalog ContentCatalog => _contentCatalog;
     }
 }

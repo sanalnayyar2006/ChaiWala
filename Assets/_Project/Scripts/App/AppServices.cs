@@ -7,6 +7,7 @@ using ChaiWala.Core.Interaction;
 using ChaiWala.Core.Save;
 using ChaiWala.Core.SceneManagement;
 using ChaiWala.Core.Settings;
+using ChaiWala.Gameplay.Content;
 
 namespace ChaiWala.App
 {
@@ -21,8 +22,10 @@ namespace ChaiWala.App
             IAudioService audioService,
             IHapticsService hapticsService,
             IGameClock gameClock,
-            ITapInputService tapInput)
+            ITapInputService tapInput,
+            IContentDatabase content)
         {
+            Content = content ?? throw new ArgumentNullException(nameof(content));
             TapInput = tapInput ?? throw new ArgumentNullException(nameof(tapInput));
             GameClock = gameClock ?? throw new ArgumentNullException(nameof(gameClock));
             HapticsService = hapticsService ?? throw new ArgumentNullException(nameof(hapticsService));
@@ -48,5 +51,7 @@ namespace ChaiWala.App
         public IGameClock GameClock { get; }
 
         public ITapInputService TapInput { get; }
+
+        public IContentDatabase Content { get; }
     }
 }

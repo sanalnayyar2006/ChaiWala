@@ -16,3 +16,4 @@ MonoBehaviour:
   _settingsConfig: {fileID: 11400000, guid: e3db4fd35bbb4bc7addcbdb77e7c9caf, type: 2}
   _timeConfig: {fileID: 11400000, guid: 8a7dd790d3904189a8ed8c61602f5e5f, type: 2}
   _tapConfig: {fileID: 11400000, guid: 8a518aeed051455baa0bd89c9082cf33, type: 2}
+  _contentCatalog: {fileID: 11400000, guid: ad8462193ba44907ab095c809e68c033, type: 2}

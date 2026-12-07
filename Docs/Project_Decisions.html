@@ -31,7 +31,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <header>
 <h1>ChaiWala (codeword): Project Decisions</h1>
 <p>The engineering journal: why each decision was made, what it cost, and where the project stands. Entries are appended and never deleted. A decision that no longer holds is marked <strong>Superseded</strong> and points to the entry that replaced it.</p>
-<p><b>Last updated:</b> 2026-12-07 · <b>Latest commit:</b> <code>a9c5bea</code> · <b>Phase:</b> Epic 01 (Core Systems), 8 of 9 systems done</p>
+<p><b>Last updated:</b> 2026-12-07 · <b>Phase:</b> Epic 02 (Data Layer), content foundation done</p>
 <nav aria-label="Sections"><ul>
 <li><a href="#overview">Project Overview</a></li>
 <li><a href="#timeline">Architecture Timeline</a></li>
@@ -70,6 +70,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <tr><td>2026-12-07</td><td>Epic 01: haptics (light, medium, heavy)</td><td><a href="#d008">D008</a></td><td><code>925c1d1</code></td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: game clock (active play only)</td><td><a href="#d009">D009</a></td><td><code>07a8493</code></td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: tap input foundation</td><td><a href="#d010">D010</a></td><td><code>a9c5bea</code></td></tr>
+<tr><td>2026-12-07</td><td>Epic 01 closed (Debug Console skipped). Epic 02: data-layer rules and content foundation</td><td><a href="#d011">D011</a></td><td>(this commit)</td></tr>
 </table>
 </section>
 
@@ -294,6 +295,37 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <dt>Related</dt><dd>D007 and D008 (feedback), Epic 03 tappable gameplay objects</dd>
 </dl>
 </article>
+
+<article id="d011">
+<h3>D011 · Epic 02: Data-layer rules and content foundation <span class="status">Active</span></h3>
+<dl>
+<dt>Date</dt><dd>2026-12-07</dd>
+<dt>Decision</dt><dd><ul>
+<li><b>Epic 01 closed:</b> the Debug Console was skipped (user's choice) until gameplay exists.</li>
+<li><b>Data rules (user's choices):</b>
+  <ul>
+  <li>Data covers the 1.0 launch only (Stages 1–2 and the core loop).</li>
+  <li>Coins and prices are whole numbers (<code>long</code>).</li>
+  <li>Upgrade prices come from a formula (base × growth<sup>level</sup>).</li>
+  <li>Recipes carry a Sweetness/Spice/Milk profile, and customer types carry preferences for it.</li>
+  </ul></li>
+<li><b>Content foundation:</b>
+  <ul>
+  <li><code>ContentDefinition</code> is the abstract ScriptableObject base, with a permanent <code>Id</code> (<code>[a-z0-9_]</code>, max 64 characters).</li>
+  <li><code>ContentCatalog</code> lists all shipped content and is referenced from <code>AppConfig</code>.</li>
+  <li><code>ContentValidator</code> reports empty entries, bad ids and duplicate ids (unique across all types).</li>
+  <li><code>IContentDatabase</code>/<code>ContentDatabase</code> provides <code>TryGet&lt;T&gt;(id)</code> and <code>GetAll&lt;T&gt;()</code>, cached per type. It's built once in <code>AppRoot</code>, and construction fails with <code>ContentValidationException</code> if the catalog is invalid.</li>
+  </ul></li>
+<li><b>Editor:</b> the <code>ChaiWala ▸ Content ▸ Rebuild Catalog</code> menu fills the catalog with every content asset, sorted by id.</li>
+</ul></dd>
+<dt>Reasoning</dt><dd>Saves must refer to content by a stable id, not an asset path or name. New content is added as an asset plus a catalog rebuild, with no code change, which meets the Epic 02 definition of done. Failing fast keeps broken content out of gameplay.</dd>
+<dt>Alternatives</dt><dd>Addressables or Resources loading (rejected for now: the content is small, and direct references are simplest). Unity asset GUIDs as ids (rejected: unreadable in saves and lost if an asset is recreated). <code>double</code> or a big-number library for coins (rejected by the user).</dd>
+<dt>Trade-offs</dt><dd>The catalog must be rebuilt after content is added. <code>ShippedContentTests</code> fails if any content asset is missing from it or invalid. All content loads with <code>AppConfig</code>, which is fine at launch scale. The Editor assembly now references Gameplay.</dd>
+<dt>Files</dt><dd><code>Gameplay/Content/*</code>, <code>Editor/Content/ContentCatalogBuilder</code>, <code>ScriptableObjects/Content/ContentCatalog</code>, <code>App/{AppConfig,AppRoot,AppServices}</code>, <code>Tests/EditMode/{ContentIdRules,ContentValidator,ContentDatabase,ShippedContent}Tests</code> plus test fixtures</dd>
+<dt>Future</dt><dd>The data types (Economy, Recipe, Customer, Equipment, Upgrade, Employee, Stage) build on <code>ContentDefinition</code>. Type-specific validation (such as broken references) gets added with the first type that needs it.</dd>
+<dt>Related</dt><dd>D005 (saves will store content ids), Epic 03 (gameplay reads content)</dd>
+</dl>
+</article>
 </section>
 
 <section id="current">
@@ -323,6 +355,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <tr><td><code>IHapticsService</code></td><td><span class="status">Done</span> <span class="status debt">not tested on a device</span></td><td>None</td><td><a href="#d008">D008</a></td></tr>
 <tr><td><code>IGameClock</code></td><td><span class="status">Done</span> (no HUD)</td><td><code>TimeConfig</code></td><td><a href="#d009">D009</a></td></tr>
 <tr><td><code>ITapInputService</code></td><td><span class="status">Foundation</span></td><td><code>TapConfig</code></td><td><a href="#d010">D010</a></td></tr>
+<tr><td><code>IContentDatabase</code></td><td><span class="status">Done</span> (no content yet)</td><td><code>ContentCatalog</code></td><td><a href="#d011">D011</a></td></tr>
 </table>
 
 <h3>Scenes (build order)</h3>
@@ -334,7 +367,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 </table>
 
 <h3>Tests</h3>
-<p>76 automated tests, all passing at <code>a9c5bea</code>: 74 EditMode and 2 PlayMode. They run headless with <code>Unity -batchmode -runTests</code> (Unity must be closed on the project).</p>
+<p>101 automated tests, all passing: 99 EditMode and 2 PlayMode. They run headless with <code>Unity -batchmode -runTests</code> (Unity must be closed on the project).</p>
 </section>
 
 <section id="debt">
@@ -353,8 +386,8 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <section id="future">
 <h2>Future Planned Changes</h2>
 <ul>
-<li><b>Epic 01 (remaining):</b> Debug Console, waiting on the user's decision to build it now or after gameplay exists.</li>
-<li><b>Epic 02:</b> Data layer.</li>
+<li><b>Epic 01 (deferred):</b> Debug Console, once gameplay exists.</li>
+<li><b>Epic 02 (in progress):</b> data types: Economy, Recipe, Customer, Equipment, Upgrade, Employee, Stage.</li>
 <li><b>Epic 03:</b> Core gameplay loop: day phases, tappable gameplay objects, Game scene HUD.</li>
 <li><b>Epic 05:</b> Idle and offline income, offline time tracking.</li>
 <li><b>Epic 07:</b> Cloud save.</li>
