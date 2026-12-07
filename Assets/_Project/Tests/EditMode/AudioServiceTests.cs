@@ -1,7 +1,6 @@
 using System;
 using System.Text.RegularExpressions;
 using ChaiWala.Core.Audio;
-using ChaiWala.Core.Settings;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -11,39 +10,7 @@ namespace ChaiWala.Tests.EditMode
 {
     public sealed class AudioServiceTests
     {
-        private sealed class FakeSettings : ISettingsService
-        {
-            public float MusicVolume { get; private set; } = 1f;
-            public float SfxVolume { get; private set; } = 1f;
-            public bool VibrationEnabled { get; private set; } = true;
-            public event Action Changed;
-
-            public int SubscriberCount => Changed?.GetInvocationList().Length ?? 0;
-
-            public void SetMusicVolume(float volume)
-            {
-                MusicVolume = volume;
-                Changed?.Invoke();
-            }
-
-            public void SetSfxVolume(float volume)
-            {
-                SfxVolume = volume;
-                Changed?.Invoke();
-            }
-
-            public void SetVibrationEnabled(bool enabled)
-            {
-                VibrationEnabled = enabled;
-                Changed?.Invoke();
-            }
-
-            public void Save()
-            {
-            }
-        }
-
-        private FakeSettings _settings;
+        private FakeSettingsService _settings;
         private GameObject _host;
         private AudioClip _clip;
         private AudioService _service;
@@ -51,7 +18,7 @@ namespace ChaiWala.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            _settings = new FakeSettings();
+            _settings = new FakeSettingsService();
             _host = new GameObject("Host");
             _clip = AudioClip.Create("TestClip", 4410, 1, 44100, false);
             _service = new AudioService(_settings, _host.transform);

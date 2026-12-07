@@ -14,7 +14,7 @@ The UI stack is uGUI + TextMeshPro on a portrait 1080×1920 canvas (see D004 in 
   - Vibration toggle → `SetVibrationEnabled`
 - **Entry point:** a Settings button on the main menu. Decide later whether it's also reachable during gameplay.
 - **On close:** call `ISettingsService.Save()`. Saving on app pause or quit is already handled.
-- **Note:** the volume sliders take effect live, because `AudioService` listens to `Changed`. The vibration toggle has no effect until the Haptics system exists.
+- **Note:** the volume sliders take effect live, because `AudioService` listens to `Changed`. The vibration toggle takes effect immediately, because `HapticsService` checks the setting on every pulse. A light pulse when vibration is switched on would confirm the change to the player.
 - **Added:** 2026-12-07 (D006)
 
 ### Main menu polish

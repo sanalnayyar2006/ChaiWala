@@ -33,6 +33,7 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <tr><td>2026-12-07</td><td>Epic 01: Local JSON save system</td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: Settings (volume, vibration)</td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: Audio service</td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: Haptics</td></tr>
 </table>
 </section>
 
@@ -122,22 +123,35 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <li><b>Files:</b> <code>Core/Audio/*</code>, <code>App/{AppRoot,AppServices,Bootstrapper}</code>, <code>Tests/EditMode/{AudioService,AppRoot}Tests</code></li>
 </ul>
 </article>
+
+<article id="d008">
+<h3>D008 · 2026-12-07 · Epic 01: Haptics (light/medium/heavy)</h3>
+<ul>
+<li><b>Decision (user chose):</b> three-level haptics rather than <code>Handheld.Vibrate</code> (a single ~400ms buzz, too strong for taps). <code>IHapticsService.Play(HapticStrength)</code> respects <code>ISettingsService.VibrationEnabled</code> and delegates to an <code>IHapticsDriver</code> picked by <code>HapticsDriverFactory</code>.</li>
+<li><b>Android:</b> JNI to <code>Vibrator</code>. API 29+ uses <code>VibrationEffect.createPredefined</code> (TICK, CLICK, HEAVY_CLICK). API 26–28 uses <code>createOneShot</code> (10/20/40 ms). The driver disables itself after the first native failure. JNI bypasses Unity's automatic permission detection, so an Editor <code>IPostGenerateGradleAndroidProject</code> hook adds <code>VIBRATE</code> to the unityLibrary manifest.</li>
+<li><b>iOS:</b> <code>Plugins/iOS/ChaiWalaHaptics.mm</code> wraps <code>UIImpactFeedbackGenerator</code> (light, medium, heavy), with cached generators and <code>prepare</code> after each pulse for low latency.</li>
+<li><b>Editor:</b> <code>NullHapticsDriver</code>.</li>
+<li><b>Verification:</b> unit tests cover the service, the factory and the manifest edit. The player scripts compile for both Android and iOS. Device behaviour is <b>not yet verified</b> and needs a test on a real phone.</li>
+<li><b>Files:</b> <code>Core/Haptics/**</code>, <code>Plugins/iOS/ChaiWalaHaptics.mm</code>, <code>Editor/Android/*</code>, <code>App/{AppRoot,AppServices}</code>, <code>Tests/EditMode/{HapticsService,AndroidManifestPermissions}Tests</code>, <code>FakeSettingsService</code></li>
+</ul>
+</article>
 </section>
 
 <section id="current">
 <h2>Current System Overview</h2>
-<p>Runtime flow: <code>Bootstrap</code> → <code>Bootstrapper</code> → <code>AppRoot</code> → <code>MainMenu</code> (Play) → <code>Game</code> (empty). <code>AppServices</code>: <code>ISceneLoader</code>, <code>IEventBus</code>, <code>ISaveService</code>, <code>ISettingsService</code>, <code>IAudioService</code>. Pending data is saved when the app pauses or quits. Scene objects receive services through <code>ISceneInstaller</code>.</p>
+<p>Runtime flow: <code>Bootstrap</code> → <code>Bootstrapper</code> → <code>AppRoot</code> → <code>MainMenu</code> (Play) → <code>Game</code> (empty). <code>AppServices</code>: <code>ISceneLoader</code>, <code>IEventBus</code>, <code>ISaveService</code>, <code>ISettingsService</code>, <code>IAudioService</code>, <code>IHapticsService</code>. Pending data is saved when the app pauses or quits. Scene objects receive services through <code>ISceneInstaller</code>.</p>
 </section>
 
 <section id="debt">
 <h2>Known Technical Debt</h2>
 <ul><li>Git LFS is not set up. It's needed before large binary assets are committed.</li>
-<li>Final title and package id still to be decided.</li></ul>
+<li>Final title and package id still to be decided.</li>
+<li>Haptics haven't been verified on a real Android or iOS device yet (D008).</li></ul>
 </section>
 
 <section id="future">
 <h2>Future Planned Changes</h2>
-<ul><li>Epic 01 remaining: Haptics (vibration), Time, Input, Debug Console.</li></ul>
+<ul><li>Epic 01 remaining: Time, Input, Debug Console.</li></ul>
 </section>
 </body>
 </html>

@@ -3,6 +3,8 @@ using System.IO;
 using ChaiWala.App.Scenes;
 using ChaiWala.Core.Audio;
 using ChaiWala.Core.Events;
+using ChaiWala.Core.Haptics;
+using ChaiWala.Core.Haptics.Platforms;
 using ChaiWala.Core.Save;
 using ChaiWala.Core.SceneManagement;
 using ChaiWala.Core.Settings;
@@ -36,8 +38,10 @@ namespace ChaiWala.App
                 new JsonSaveSerializer());
             var settingsService = new SettingsService(saveService, _config.SettingsConfig);
             _audioService = new AudioService(settingsService, persistentRoot);
+            var hapticsService = new HapticsService(settingsService, HapticsDriverFactory.CreateForCurrentPlatform());
 
-            _services = new AppServices(new SceneLoader(), new EventBus(), saveService, settingsService, _audioService);
+            _services = new AppServices(
+                new SceneLoader(), new EventBus(), saveService, settingsService, _audioService, hapticsService);
             _sceneInstallerRunner = new SceneInstallerRunner(_services);
         }
 
