@@ -6,6 +6,7 @@ using ChaiWala.Core.Clock;
 using ChaiWala.Core.Events;
 using ChaiWala.Core.Haptics;
 using ChaiWala.Core.Haptics.Platforms;
+using ChaiWala.Core.Interaction;
 using ChaiWala.Core.Save;
 using ChaiWala.Core.SceneManagement;
 using ChaiWala.Core.Settings;
@@ -25,6 +26,7 @@ namespace ChaiWala.App
         private readonly SceneInstallerRunner _sceneInstallerRunner;
         private readonly AudioService _audioService;
         private readonly GameClock _gameClock;
+        private readonly TapInputService _tapInput;
 
         /// <param name="persistentRoot">Transform that survives scene loads; owns runtime objects such as audio sources.</param>
         public AppRoot(AppConfig config, Transform persistentRoot)
@@ -42,9 +44,17 @@ namespace ChaiWala.App
             _audioService = new AudioService(settingsService, persistentRoot);
             var hapticsService = new HapticsService(settingsService, HapticsDriverFactory.CreateForCurrentPlatform());
             _gameClock = new GameClock(_config.TimeConfig);
+            _tapInput = new TapInputService(_config.TapConfig);
 
             _services = new AppServices(
-                new SceneLoader(), new EventBus(), saveService, settingsService, _audioService, hapticsService, _gameClock);
+                new SceneLoader(),
+                new EventBus(),
+                saveService,
+                settingsService,
+                _audioService,
+                hapticsService,
+                _gameClock,
+                _tapInput);
             _sceneInstallerRunner = new SceneInstallerRunner(_services);
         }
 
@@ -56,6 +66,7 @@ namespace ChaiWala.App
         /// <summary>Advances per-frame services. Called once per frame by the bootstrapper.</summary>
         public void Tick(float deltaSeconds)
         {
+            _tapInput.Tick(deltaSeconds);
             _gameClock.Tick(deltaSeconds);
         }
 

@@ -32,6 +32,16 @@ The UI stack is uGUI + TextMeshPro on a portrait 1080×1920 canvas (see D004 in 
 - **Open question:** decide where and how it appears when the Game scene HUD is designed (Epic 03).
 - **Added:** 2026-12-07 (D009)
 
+### Tap UX pass
+- **Service:** `ITapInputService` (`Scripts/Core/Interaction/`)
+- **Current state:** works as a basic foundation. It detects taps on objects with a `Collider2D` and an `ITappable` component, and ignores taps that start on UI.
+- **To decide:**
+  - Tap feedback: sound, haptic and visual pop on every tap. The global `Tapped` event already exists for this.
+  - Which object wins when several overlap (sorting order?).
+  - Hold or drag gestures, if gameplay needs them.
+  - Tuning `TapConfig`: 0.35 s and 2% of screen height for now.
+- **Added:** 2026-12-07 (D010)
+
 ## Done
 
 _(nothing yet)_

@@ -35,6 +35,7 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <tr><td>2026-12-07</td><td>Epic 01: Audio service</td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: Haptics</td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: Game clock</td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: Tap input</td></tr>
 </table>
 </section>
 
@@ -147,11 +148,30 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <li><b>Files:</b> <code>Core/Clock/*</code>, <code>ScriptableObjects/Clock/TimeConfig</code>, <code>App/{AppConfig,AppRoot,AppServices,Bootstrapper}</code>, <code>Tests/EditMode/GameClockTests</code></li>
 </ul>
 </article>
+
+<article id="d010">
+<h3>D010 · 2026-12-07 · Epic 01: Tap input (foundation)</h3>
+<ul>
+<li><b>Decision:</b> a minimal tap layer for world objects. The user will refine the UX later. It lives in <code>Core/Interaction</code> (named to avoid clashing with <code>UnityEngine.Input</code>). Core now references <code>Unity.InputSystem</code> and <code>UnityEngine.UI</code> (for EventSystem).</li>
+<li><b>Design:</b>
+  <ul>
+  <li><code>TapInputService</code> polls <code>Pointer.current</code> (touch or mouse) in <code>Tick</code>. Polling instead of action callbacks avoids the Input System warning about checking UI from callbacks.</li>
+  <li><code>TapDetector</code> (pure logic) accepts a tap if it lasts ≤ <code>MaxTapDuration</code> and moves ≤ <code>MaxTapMovement</code> × screen height, which is resolution independent.</li>
+  <li>A gesture that starts over UI is cancelled, checked with an <code>EventSystem.RaycastAll</code> using a reused list.</li>
+  <li><code>TapTargetResolver</code> uses <code>Physics2D.OverlapPoint</code> plus <code>GetComponentInParent&lt;ITappable&gt;</code>.</li>
+  <li>The target gets <code>OnTapped(TapContext)</code>, then the global <code>Tapped</code> event fires, including for taps on empty space.</li>
+  <li><code>IsEnabled</code> blocks input.</li>
+  </ul></li>
+<li><b>Config:</b> <code>TapConfig</code> asset (0.35 s, 2% of screen height).</li>
+<li><b>Trade-offs:</b> it uses <code>Camera.main</code> (scenes must tag their camera MainCamera). The first overlapping collider wins, with no sorting-order priority. Primary pointer only. No drag or hold gestures. All of this is left for the UX pass.</li>
+<li><b>Files:</b> <code>Core/Interaction/*</code>, <code>ScriptableObjects/Interaction/TapConfig</code>, <code>Core/ChaiWala.Core.asmdef</code>, <code>App/{AppConfig,AppRoot,AppServices}</code>, <code>Tests/EditMode/{TapDetector,TapTargetResolver}Tests</code></li>
+</ul>
+</article>
 </section>
 
 <section id="current">
 <h2>Current System Overview</h2>
-<p>Runtime flow: <code>Bootstrap</code> → <code>Bootstrapper</code> → <code>AppRoot</code> → <code>MainMenu</code> (Play) → <code>Game</code> (empty). <code>AppServices</code>: <code>ISceneLoader</code>, <code>IEventBus</code>, <code>ISaveService</code>, <code>ISettingsService</code>, <code>IAudioService</code>, <code>IHapticsService</code>, <code>IGameClock</code> (ticked every frame). Pending data is saved when the app pauses or quits. Scene objects receive services through <code>ISceneInstaller</code>.</p>
+<p>Runtime flow: <code>Bootstrap</code> → <code>Bootstrapper</code> → <code>AppRoot</code> → <code>MainMenu</code> (Play) → <code>Game</code> (empty). <code>AppServices</code>: <code>ISceneLoader</code>, <code>IEventBus</code>, <code>ISaveService</code>, <code>ISettingsService</code>, <code>IAudioService</code>, <code>IHapticsService</code>, <code>IGameClock</code>, <code>ITapInputService</code> (both ticked every frame). Pending data is saved when the app pauses or quits. Scene objects receive services through <code>ISceneInstaller</code>.</p>
 </section>
 
 <section id="debt">
@@ -163,7 +183,7 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 
 <section id="future">
 <h2>Future Planned Changes</h2>
-<ul><li>Epic 01 remaining: Input, Debug Console.</li></ul>
+<ul><li>Epic 01 remaining: Debug Console. Later: tap UX pass (overlap priority, hold/drag, feedback).</li></ul>
 </section>
 </body>
 </html>
