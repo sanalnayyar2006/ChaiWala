@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace ChaiWala.Gameplay.Stats
 {
-    /// <summary>One effect: a stat, how it changes, and by how much (e.g. BrewSpeed × 1.2).</summary>
+    /// <summary>One effect: a stat, how it changes, and by how much (e.g. BrewTime × 1.2).</summary>
     [Serializable]
     public struct StatModifier
     {

@@ -12,4 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7ace86411bbf4f06a97df7b37f5f0495, type: 3}
   m_Name: ContentCatalog
   m_EditorClassIdentifier: ChaiWala.Gameplay::ChaiWala.Gameplay.Content.ContentCatalog
-  _definitions: []
+  _definitions:
+  - {fileID: 11400000, guid: 1a39a5abbca84caeadbd17acd6e8fab1, type: 2}
+  - {fileID: 11400000, guid: 9c4369617bd74d0cbd2c9926e1a7ad12, type: 2}
+  - {fileID: 11400000, guid: d2a069d0e8844b2db8c2969e3c620bae, type: 2}
+  - {fileID: 11400000, guid: b263db851e8649d4a1cf6e32369c6181, type: 2}
+  - {fileID: 11400000, guid: 3251bdb443984a13be34644aa4fcd059, type: 2}
+  - {fileID: 11400000, guid: cc9f973c9e854897b990d1c95a8297f0, type: 2}
+  - {fileID: 11400000, guid: 33457c81e44f42d08e06696d1e76276c, type: 2}
+  - {fileID: 11400000, guid: 74761680d5ac4f759c2f9f012968648d, type: 2}

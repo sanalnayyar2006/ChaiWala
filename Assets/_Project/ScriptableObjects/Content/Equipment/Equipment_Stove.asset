@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6aa6f1a00e494a0d8a9c1678e91f6b3c, type: 3}
+  m_Name: Equipment_Stove
+  m_EditorClassIdentifier: ChaiWala.Gameplay::ChaiWala.Gameplay.Equipment.EquipmentDefinition
+  _id: stove
+  _displayName: Stove
+  _tiers:
+  - _displayName: Gas Stove
+    _requiredStage: {fileID: 11400000, guid: b263db851e8649d4a1cf6e32369c6181, type: 2}
+    _unlockCost: 0
+    _progression:
+      _levels:
+        _baseCost: 50
+        _growth: 1.15
+        _maxLevel: 6
+      _levelGates: []
+      _baseEffects: []
+      _perLevelEffects:
+      - _stat: 0
+        _operation: 1
+        _value: 0.75

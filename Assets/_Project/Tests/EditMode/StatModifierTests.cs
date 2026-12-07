@@ -16,7 +16,7 @@ namespace ChaiWala.Tests.EditMode
         [Test]
         public void ValidModifiers_HaveNoErrors()
         {
-            CollectionAssert.IsEmpty(Errors(new StatModifier(StatType.BrewSpeed, StatOperation.Multiply, 1.2f)));
+            CollectionAssert.IsEmpty(Errors(new StatModifier(StatType.BrewTime, StatOperation.Multiply, 1.2f)));
             CollectionAssert.IsEmpty(Errors(new StatModifier(StatType.Seats, StatOperation.Add, -1f)));
         }
 
@@ -24,7 +24,7 @@ namespace ChaiWala.Tests.EditMode
         [TestCase(-1f)]
         public void NonPositiveMultiplier_IsReported(float value)
         {
-            Assert.AreEqual(1, Errors(new StatModifier(StatType.BrewSpeed, StatOperation.Multiply, value)).Count);
+            Assert.AreEqual(1, Errors(new StatModifier(StatType.BrewTime, StatOperation.Multiply, value)).Count);
         }
 
         [TestCase(float.NaN)]

@@ -6,8 +6,8 @@ namespace ChaiWala.Gameplay.Stats
     /// </summary>
     public enum StatType
     {
-        /// <summary>How fast drinks brew (stove, kettle).</summary>
-        BrewSpeed = 0,
+        /// <summary>Seconds a drink takes to brew; lower is faster (stove). Multiply below 1 to speed up.</summary>
+        BrewTime = 0,
 
         /// <summary>Orders that can brew at the same time (double burner).</summary>
         BrewSlots = 1,

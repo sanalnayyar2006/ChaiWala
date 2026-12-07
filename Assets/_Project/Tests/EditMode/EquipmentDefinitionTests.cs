@@ -26,8 +26,8 @@ namespace ChaiWala.Tests.EditMode
             SetTier(0, "Kettle", _stage1, 0);
             SetTier(1, "Deg", _stage2, 500);
             SetGate(0, 0, 6, _stage2);
-            SetEffect(0, "_baseEffects", StatType.BrewSpeed, StatOperation.Multiply, 1f);
-            SetEffect(0, "_perLevelEffects", StatType.BrewSpeed, StatOperation.Multiply, 1.05f);
+            SetEffect(0, "_baseEffects", StatType.BrewTime, StatOperation.Multiply, 1f);
+            SetEffect(0, "_perLevelEffects", StatType.BrewTime, StatOperation.Multiply, 1.05f);
         }
 
         [TearDown]
@@ -91,7 +91,7 @@ namespace ChaiWala.Tests.EditMode
             Assert.AreSame(_stage1, first.RequiredStage);
             Assert.AreEqual(60, first.Progression.Levels.CostToReach(3));
             Assert.AreSame(_stage2, first.Progression.LevelGates[0].RequiredStage);
-            Assert.AreEqual(StatType.BrewSpeed, first.Progression.PerLevelEffects[0].Stat);
+            Assert.AreEqual(StatType.BrewTime, first.Progression.PerLevelEffects[0].Stat);
             Assert.AreEqual(500, _kettle.Tiers[1].UnlockCost);
         }
 

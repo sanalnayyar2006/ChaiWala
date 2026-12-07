@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: EconomyConfig
   m_EditorClassIdentifier: ChaiWala.Gameplay::ChaiWala.Gameplay.Economy.EconomyConfig
   _startingCoins: 200
-  _idleBaseCoinsPerHour: 0
+  _idleBaseCoinsPerHour: 50
   _idleCapHours: 8
