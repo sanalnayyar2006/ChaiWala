@@ -1,6 +1,7 @@
 using System.Linq;
 using ChaiWala.App;
 using ChaiWala.Editor.Content;
+using ChaiWala.Gameplay;
 using ChaiWala.Gameplay.Content;
 using NUnit.Framework;
 using UnityEditor;
@@ -38,7 +39,7 @@ namespace ChaiWala.Tests.EditMode
         [Test]
         public void ShippedCatalog_IsValid()
         {
-            var errors = ContentValidator.Validate(LoadShippedCatalog());
+            var errors = ContentValidator.Validate(LoadShippedCatalog(), ContentRules.CreateDefault());
 
             Assert.IsEmpty(errors, string.Join("\n", errors));
         }

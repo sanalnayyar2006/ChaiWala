@@ -17,6 +17,8 @@ namespace ChaiWala.Tests.EditMode
             _content = new ContentTestUtility();
             _recipe = _content.Create<RecipeDefinition>("cutting_chai");
             _customer = _content.Create<CustomerDefinition>("office_wallah");
+            var stage = _content.Create<ChaiWala.Gameplay.Progression.StageDefinition>("stage_1");
+            SerializedTestUtility.Set(_customer, "_requiredStage", p => p.objectReferenceValue = stage);
             SerializedTestUtility.Set(_customer, "_displayName", p => p.stringValue = "Office Wallah");
             SerializedTestUtility.Set(_customer, "_patienceSeconds", p => p.floatValue = 10f);
             SerializedTestUtility.SetFlavour(_customer, "_preferredFlavour", 0.4f, 0.3f, 0.5f);
@@ -90,6 +92,13 @@ namespace ChaiWala.Tests.EditMode
         public void PreferredFlavourOutOfRange_IsReported()
         {
             SerializedTestUtility.SetFlavour(_customer, "_preferredFlavour", -0.1f, 0.3f, 0.5f);
+            Assert.AreEqual(1, Errors().Count);
+        }
+
+        [Test]
+        public void MissingStage_IsReported()
+        {
+            SerializedTestUtility.Set(_customer, "_requiredStage", p => p.objectReferenceValue = null);
             Assert.AreEqual(1, Errors().Count);
         }
 

@@ -1,0 +1,30 @@
+namespace ChaiWala.Gameplay.Stats
+{
+    /// <summary>
+    /// Gameplay stats that equipment and other content can modify, taken from the GDD equipment lines.
+    /// Values are serialized as numbers: append new stats with a new value, never reorder or reuse one.
+    /// </summary>
+    public enum StatType
+    {
+        /// <summary>How fast drinks brew (stove, kettle).</summary>
+        BrewSpeed = 0,
+
+        /// <summary>Orders that can brew at the same time (double burner).</summary>
+        BrewSlots = 1,
+
+        /// <summary>Cups made per brew (deg, dispenser).</summary>
+        BatchSize = 2,
+
+        /// <summary>Customers who can sit at once (seating).</summary>
+        Seats = 3,
+
+        /// <summary>How many walk-in customers arrive (signage).</summary>
+        WalkInRate = 4,
+
+        /// <summary>Coins earned per sale (branded cups).</summary>
+        SalePrice = 5,
+
+        /// <summary>Reputation gained from happy customers (kulhad authenticity).</summary>
+        ReputationGain = 6,
+    }
+}

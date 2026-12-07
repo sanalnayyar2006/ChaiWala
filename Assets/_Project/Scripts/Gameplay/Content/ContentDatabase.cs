@@ -13,11 +13,11 @@ namespace ChaiWala.Gameplay.Content
         private readonly Dictionary<string, ContentDefinition> _byId = new();
         private readonly Dictionary<Type, object> _byType = new();
 
-        public ContentDatabase(ContentCatalog catalog)
+        public ContentDatabase(ContentCatalog catalog, IReadOnlyList<IContentRule> rules)
         {
             _catalog = catalog != null ? catalog : throw new ArgumentNullException(nameof(catalog));
 
-            var errors = ContentValidator.Validate(catalog);
+            var errors = ContentValidator.Validate(catalog, rules);
             if (errors.Count > 0)
             {
                 throw new ContentValidationException(errors);

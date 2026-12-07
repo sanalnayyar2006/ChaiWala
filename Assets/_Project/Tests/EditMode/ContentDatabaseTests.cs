@@ -6,6 +6,7 @@ namespace ChaiWala.Tests.EditMode
 {
     public sealed class ContentDatabaseTests
     {
+        private static readonly IContentRule[] NoRules = Array.Empty<IContentRule>();
         private ContentTestUtility _content;
 
         [SetUp]
@@ -17,7 +18,7 @@ namespace ChaiWala.Tests.EditMode
         [Test]
         public void NullCatalog_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => new ContentDatabase(null));
+            Assert.Throws<ArgumentNullException>(() => new ContentDatabase(null, NoRules));
         }
 
         [Test]
@@ -28,7 +29,7 @@ namespace ChaiWala.Tests.EditMode
                 _content.Create<TestContent>("dup"),
                 _content.Create<TestContent>("Bad Id"));
 
-            var exception = Assert.Throws<ContentValidationException>(() => new ContentDatabase(catalog));
+            var exception = Assert.Throws<ContentValidationException>(() => new ContentDatabase(catalog, NoRules));
             Assert.AreEqual(2, exception.Errors.Count);
         }
 
@@ -36,7 +37,7 @@ namespace ChaiWala.Tests.EditMode
         public void TryGet_KnownIdAndType_ReturnsDefinition()
         {
             var chai = _content.Create<TestContent>("masala_chai");
-            var database = new ContentDatabase(_content.CreateCatalog(chai));
+            var database = new ContentDatabase(_content.CreateCatalog(chai), NoRules);
 
             Assert.IsTrue(database.TryGet<TestContent>("masala_chai", out var found));
             Assert.AreSame(chai, found);
@@ -46,7 +47,7 @@ namespace ChaiWala.Tests.EditMode
         public void TryGet_BaseType_ReturnsDefinition()
         {
             var chai = _content.Create<TestContent>("masala_chai");
-            var database = new ContentDatabase(_content.CreateCatalog(chai));
+            var database = new ContentDatabase(_content.CreateCatalog(chai), NoRules);
 
             Assert.IsTrue(database.TryGet<ContentDefinition>("masala_chai", out var found));
             Assert.AreSame(chai, found);
@@ -55,7 +56,7 @@ namespace ChaiWala.Tests.EditMode
         [Test]
         public void TryGet_WrongType_ReturnsFalse()
         {
-            var database = new ContentDatabase(_content.CreateCatalog(_content.Create<TestContent>("masala_chai")));
+            var database = new ContentDatabase(_content.CreateCatalog(_content.Create<TestContent>("masala_chai")), NoRules);
 
             Assert.IsFalse(database.TryGet<OtherTestContent>("masala_chai", out var found));
             Assert.IsNull(found);
@@ -65,7 +66,7 @@ namespace ChaiWala.Tests.EditMode
         [TestCase(null)]
         public void TryGet_UnknownId_ReturnsFalse(string id)
         {
-            var database = new ContentDatabase(_content.CreateCatalog(_content.Create<TestContent>("masala_chai")));
+            var database = new ContentDatabase(_content.CreateCatalog(_content.Create<TestContent>("masala_chai")), NoRules);
 
             Assert.IsFalse(database.TryGet<TestContent>(id, out _));
         }
@@ -76,7 +77,7 @@ namespace ChaiWala.Tests.EditMode
             var first = _content.Create<TestContent>("b_first");
             var other = _content.Create<OtherTestContent>("samosa");
             var second = _content.Create<TestContent>("a_second");
-            var database = new ContentDatabase(_content.CreateCatalog(first, other, second));
+            var database = new ContentDatabase(_content.CreateCatalog(first, other, second), NoRules);
 
             CollectionAssert.AreEqual(new[] { first, second }, database.GetAll<TestContent>());
             CollectionAssert.AreEqual(new[] { other }, database.GetAll<OtherTestContent>());

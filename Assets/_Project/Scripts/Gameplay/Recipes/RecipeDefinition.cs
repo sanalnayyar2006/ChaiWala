@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ChaiWala.Gameplay.Content;
+using ChaiWala.Gameplay.Progression;
 using UnityEngine;
 
 namespace ChaiWala.Gameplay.Recipes
@@ -9,11 +10,14 @@ namespace ChaiWala.Gameplay.Recipes
     public sealed class RecipeDefinition : ContentDefinition
     {
         [SerializeField] private string _displayName;
+        [SerializeField, Tooltip("Stage at which this becomes available.")] private StageDefinition _requiredStage;
         [SerializeField, Min(1), Tooltip("Coins earned per cup.")] private long _price = 1;
         [SerializeField, Min(0.01f), Tooltip("Seconds to brew one cup.")] private float _brewSeconds = 1f;
         [SerializeField] private FlavourProfile _flavour;
 
         public string DisplayName => _displayName;
+
+        public StageDefinition RequiredStage => _requiredStage;
 
         public long Price => _price;
 
@@ -26,6 +30,11 @@ namespace ChaiWala.Gameplay.Recipes
             if (string.IsNullOrWhiteSpace(_displayName))
             {
                 errors.Add("display name is empty.");
+            }
+
+            if (_requiredStage == null)
+            {
+                errors.Add("required stage is not set.");
             }
 
             if (_price <= 0)

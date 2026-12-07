@@ -2,11 +2,19 @@ using System.Collections.Generic;
 
 namespace ChaiWala.Gameplay.Content
 {
-    /// <summary>Checks a <see cref="ContentCatalog"/> for missing entries, bad ids and duplicate ids.</summary>
+    /// <summary>
+    /// Checks a <see cref="ContentCatalog"/> for missing entries, bad ids, duplicate ids, each
+    /// definition's own errors, and catalog-wide <see cref="IContentRule"/>s.
+    /// </summary>
     public static class ContentValidator
     {
-        public static IReadOnlyList<string> Validate(ContentCatalog catalog)
+        public static IReadOnlyList<string> Validate(ContentCatalog catalog, IReadOnlyList<IContentRule> rules)
         {
+            if (rules == null)
+            {
+                throw new System.ArgumentNullException(nameof(rules));
+            }
+
             var errors = new List<string>();
             if (catalog == null)
             {
@@ -39,6 +47,11 @@ namespace ChaiWala.Gameplay.Content
 
                 ownersById.Add(definition.Id, definition.name);
                 AddDefinitionErrors(definition, errors);
+            }
+
+            foreach (var rule in rules)
+            {
+                rule.Check(definitions, errors);
             }
 
             return errors;

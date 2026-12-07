@@ -14,6 +14,8 @@ namespace ChaiWala.Tests.EditMode
         {
             _content = new ContentTestUtility();
             _recipe = _content.Create<RecipeDefinition>("masala_chai");
+            var stage = _content.Create<ChaiWala.Gameplay.Progression.StageDefinition>("stage_1");
+            SerializedTestUtility.Set(_recipe, "_requiredStage", p => p.objectReferenceValue = stage);
             SerializedTestUtility.Set(_recipe, "_displayName", p => p.stringValue = "Masala Chai");
             SerializedTestUtility.Set(_recipe, "_price", p => p.longValue = 20);
             SerializedTestUtility.Set(_recipe, "_brewSeconds", p => p.floatValue = 3f);
@@ -38,6 +40,13 @@ namespace ChaiWala.Tests.EditMode
             Assert.AreEqual(20, _recipe.Price);
             Assert.AreEqual(3f, _recipe.BrewSeconds);
             Assert.AreEqual(0.8f, _recipe.Flavour.Spice);
+        }
+
+        [Test]
+        public void MissingStage_IsReported()
+        {
+            SerializedTestUtility.Set(_recipe, "_requiredStage", p => p.objectReferenceValue = null);
+            Assert.AreEqual(1, Errors().Count);
         }
 
         [Test]

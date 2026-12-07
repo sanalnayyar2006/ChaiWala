@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ChaiWala.Gameplay.Content;
+using ChaiWala.Gameplay.Progression;
 using ChaiWala.Gameplay.Recipes;
 using UnityEngine;
 
@@ -10,6 +11,7 @@ namespace ChaiWala.Gameplay.Customers
     public sealed class CustomerDefinition : ContentDefinition
     {
         [SerializeField] private string _displayName;
+        [SerializeField, Tooltip("Stage at which this becomes available.")] private StageDefinition _requiredStage;
         [SerializeField, Min(0.01f), Tooltip("Seconds they wait for their order before leaving.")]
         private float _patienceSeconds = 1f;
         [SerializeField, Tooltip("The taste this customer type likes best.")]
@@ -20,6 +22,8 @@ namespace ChaiWala.Gameplay.Customers
         private long _tip;
 
         public string DisplayName => _displayName;
+
+        public StageDefinition RequiredStage => _requiredStage;
 
         public float PatienceSeconds => _patienceSeconds;
 
@@ -34,6 +38,11 @@ namespace ChaiWala.Gameplay.Customers
             if (string.IsNullOrWhiteSpace(_displayName))
             {
                 errors.Add("display name is empty.");
+            }
+
+            if (_requiredStage == null)
+            {
+                errors.Add("required stage is not set.");
             }
 
             if (!(_patienceSeconds > 0f))

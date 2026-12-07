@@ -10,6 +10,7 @@ using ChaiWala.Core.Interaction;
 using ChaiWala.Core.Save;
 using ChaiWala.Core.SceneManagement;
 using ChaiWala.Core.Settings;
+using ChaiWala.Gameplay;
 using ChaiWala.Gameplay.Content;
 using UnityEngine;
 
@@ -38,7 +39,7 @@ namespace ChaiWala.App
                 throw new ArgumentNullException(nameof(persistentRoot));
             }
 
-            var content = new ContentDatabase(_config.ContentCatalog);
+            var content = new ContentDatabase(_config.ContentCatalog, ContentRules.CreateDefault());
             var saveService = new SaveService(
                 new FileSaveStorage(Path.Combine(Application.persistentDataPath, SaveFolderName)),
                 new JsonSaveSerializer());
