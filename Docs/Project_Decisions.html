@@ -28,6 +28,7 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <tr><th>Date</th><th>Milestone</th></tr>
 <tr><td>2026-12-07</td><td>Epic 00: project setup (fresh start)</td></tr>
 <tr><td>2026-12-07</td><td>Mobile-only scope; codeword naming</td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: Bootstrap and scene loading</td></tr>
 </table>
 </section>
 
@@ -55,11 +56,24 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <li><b>Future:</b> Settle the final title and package id before the first Play Console or App Store Connect upload.</li>
 </ul>
 </article>
+
+<article id="d003">
+<h3>D003 · 2026-12-07 · Epic 01: Bootstrap and scene loading</h3>
+<ul>
+<li><b>Decision:</b> Add a <code>ChaiWala.App</code> assembly as the composition root, referencing Core, Gameplay and UI. The flow is <code>Bootstrapper</code> (MonoBehaviour, Bootstrap scene at build index 0, DontDestroyOnLoad) → <code>AppRoot</code> (plain C#, builds services through constructor injection) → <code>SceneLoader</code> → startup scene from <code>AppConfig</code>.</li>
+<li><b>Scenes as data:</b> a <code>SceneDefinition</code> ScriptableObject wraps a SceneAsset and syncs its name in the editor, so there are no scene strings in code. <code>SceneLoader</code> rejects null or unassigned scenes, overlapping loads, and scenes missing from build settings.</li>
+<li><b>Alternatives:</b> VContainer or Zenject (rejected for now as an unneeded dependency), and a service locator or singletons (rejected because they hide dependencies).</li>
+<li><b>Trade-offs:</b> pressing Play directly in <code>Game</code> skips Bootstrap. Scene objects have no way to receive services yet. That gets added when the first scene system needs one.</li>
+<li><b>Packages:</b> the manifest was resolved to the full template (engine modules, patch versions). Unity's auto-added navigation, analytics, multiplayer center, purchasing, XR input helpers and collab-proxy were removed.</li>
+<li><b>Tests:</b> EditMode (loader validation, AppRoot guard) and PlayMode (Bootstrap loads the startup scene). All pass.</li>
+<li><b>Files:</b> <code>Scripts/App/*</code>, <code>Scripts/Core/SceneManagement/*</code>, <code>Scenes/Bootstrap|Game.unity</code>, <code>ScriptableObjects/App/AppConfig</code>, <code>ScriptableObjects/Scenes/Scene_Game</code>, <code>Tests/*</code></li>
+</ul>
+</article>
 </section>
 
 <section id="current">
 <h2>Current System Overview</h2>
-<p>No runtime systems yet. The assemblies are empty and the build has no scenes.</p>
+<p>Runtime flow: <code>Bootstrap</code> scene → <code>Bootstrapper</code> → <code>AppRoot</code> → <code>SceneLoader</code> → <code>Game</code> scene (empty, camera only). Services: <code>ISceneLoader</code>.</p>
 </section>
 
 <section id="debt">
@@ -70,7 +84,7 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 
 <section id="future">
 <h2>Future Planned Changes</h2>
-<ul><li>Epic 01: Core Framework (Bootstrap, scene loading, events, save, audio, settings).</li></ul>
+<ul><li>Epic 01 remaining: Event Bus, Save, Audio, Settings, Time, Input, Debug Console.</li></ul>
 </section>
 </body>
 </html>

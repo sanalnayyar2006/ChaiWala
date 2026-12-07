@@ -1,0 +1,14 @@
+{
+    "name": "ChaiWala.App",
+    "rootNamespace": "ChaiWala.App",
+    "references": ["ChaiWala.Core", "ChaiWala.Gameplay", "ChaiWala.UI"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
