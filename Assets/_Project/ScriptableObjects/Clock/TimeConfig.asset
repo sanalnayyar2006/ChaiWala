@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: TimeConfig
   m_EditorClassIdentifier: ChaiWala.Core::ChaiWala.Core.Clock.TimeConfig
   _dayStartHour: 8
-  _dayEndHour: 19
-  _activeSecondsPerDay: 480
+  _dayEndHour: 10
+  _activeSecondsPerDay: 150

@@ -26,6 +26,17 @@ namespace ChaiWala.Tests.EditMode
         }
 
         [Test]
+        public void ShippedRushConfig_IsAssignedAndValid()
+        {
+            var rush = LoadAppConfig().RushConfig;
+            Assert.IsNotNull(rush, "AppConfig has no rush config assigned.");
+
+            var errors = new System.Collections.Generic.List<string>();
+            rush.CollectErrors(errors);
+            Assert.IsEmpty(errors, string.Join("\n", errors));
+        }
+
+        [Test]
         public void ShippedEconomyConfig_IsAssignedAndValid()
         {
             var economy = LoadAppConfig().EconomyConfig;

@@ -8,6 +8,7 @@ using ChaiWala.Core.Save;
 using ChaiWala.Core.SceneManagement;
 using ChaiWala.Core.Settings;
 using ChaiWala.Gameplay.Content;
+using ChaiWala.Gameplay.Economy;
 
 namespace ChaiWala.App
 {
@@ -23,8 +24,10 @@ namespace ChaiWala.App
             IHapticsService hapticsService,
             IGameClock gameClock,
             ITapInputService tapInput,
-            IContentDatabase content)
+            IContentDatabase content,
+            ICoinWallet wallet)
         {
+            Wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             Content = content ?? throw new ArgumentNullException(nameof(content));
             TapInput = tapInput ?? throw new ArgumentNullException(nameof(tapInput));
             GameClock = gameClock ?? throw new ArgumentNullException(nameof(gameClock));
@@ -53,5 +56,7 @@ namespace ChaiWala.App
         public ITapInputService TapInput { get; }
 
         public IContentDatabase Content { get; }
+
+        public ICoinWallet Wallet { get; }
     }
 }

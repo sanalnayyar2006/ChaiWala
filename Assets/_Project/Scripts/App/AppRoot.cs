@@ -12,6 +12,7 @@ using ChaiWala.Core.SceneManagement;
 using ChaiWala.Core.Settings;
 using ChaiWala.Gameplay;
 using ChaiWala.Gameplay.Content;
+using ChaiWala.Gameplay.Economy;
 using UnityEngine;
 
 namespace ChaiWala.App
@@ -58,7 +59,8 @@ namespace ChaiWala.App
                 hapticsService,
                 _gameClock,
                 _tapInput,
-                content);
+                content,
+                new CoinWallet(_config.EconomyConfig.StartingCoins));
             _sceneInstallerRunner = new SceneInstallerRunner(_services);
         }
 

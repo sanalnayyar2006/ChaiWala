@@ -18,3 +18,4 @@ MonoBehaviour:
   _tapConfig: {fileID: 11400000, guid: 8a518aeed051455baa0bd89c9082cf33, type: 2}
   _contentCatalog: {fileID: 11400000, guid: ad8462193ba44907ab095c809e68c033, type: 2}
   _economyConfig: {fileID: 11400000, guid: 30b3b003bf3b4b6e9072c9dc1f59696e, type: 2}
+  _rushConfig: {fileID: 11400000, guid: 0ff85d3382ba48ed8d2b89923b962c5b, type: 2}

@@ -37,6 +37,8 @@ namespace ChaiWala.Tests.EditMode
             return catalog;
         }
 
+        public void Track(Object created) => _created.Add(created);
+
         public void DestroyAll()
         {
             foreach (var created in _created)

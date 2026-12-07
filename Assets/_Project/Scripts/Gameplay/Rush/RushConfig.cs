@@ -1,0 +1,49 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ChaiWala.Gameplay.Rush
+{
+    /// <summary>Tuning for a rush: arrivals, queue size and the chai wala's walking speed.</summary>
+    [CreateAssetMenu(fileName = "RushConfig", menuName = "ChaiWala/Gameplay/Rush Config")]
+    public sealed class RushConfig : ScriptableObject
+    {
+        [SerializeField, Min(1), Tooltip("Customers who arrive during one rush.")] private int _customersPerRush = 12;
+        [SerializeField, Min(0f), Tooltip("Shortest gap between arrivals, in seconds.")] private float _minArrivalGapSeconds = 6f;
+        [SerializeField, Min(0f), Tooltip("Longest gap between arrivals, in seconds.")] private float _maxArrivalGapSeconds = 14f;
+        [SerializeField, Min(1), Tooltip("Customers who can wait in line; arrivals beyond this walk away.")] private int _queueCapacity = 3;
+        [SerializeField, Min(0.01f), Tooltip("Chai wala walking speed, in world units per second.")] private float _walkSpeed = 6f;
+
+        public int CustomersPerRush => _customersPerRush;
+
+        public float MinArrivalGapSeconds => _minArrivalGapSeconds;
+
+        public float MaxArrivalGapSeconds => _maxArrivalGapSeconds;
+
+        public int QueueCapacity => _queueCapacity;
+
+        public float WalkSpeed => _walkSpeed;
+
+        public void CollectErrors(ICollection<string> errors)
+        {
+            if (_customersPerRush < 1)
+            {
+                errors.Add($"customers per rush must be 1 or more (is {_customersPerRush}).");
+            }
+
+            if (!(_minArrivalGapSeconds >= 0f) || !(_maxArrivalGapSeconds >= _minArrivalGapSeconds))
+            {
+                errors.Add($"arrival gaps must satisfy 0 <= min <= max (are {_minArrivalGapSeconds} and {_maxArrivalGapSeconds}).");
+            }
+
+            if (_queueCapacity < 1)
+            {
+                errors.Add($"queue capacity must be 1 or more (is {_queueCapacity}).");
+            }
+
+            if (!(_walkSpeed > 0f) || float.IsInfinity(_walkSpeed))
+            {
+                errors.Add($"walk speed must be above 0 (is {_walkSpeed}).");
+            }
+        }
+    }
+}
