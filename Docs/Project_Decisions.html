@@ -74,7 +74,8 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <tr><td>2026-12-07</td><td>Epic 02: Economy, Recipe and Customer data</td><td><a href="#d012">D012</a></td><td><code>7c26712</code></td></tr>
 <tr><td>2026-12-07</td><td>Epic 02: Stage, Equipment, upgrade curve and stat effects</td><td><a href="#d013">D013</a></td><td><code>4c5c2f0</code></td></tr>
 <tr><td>2026-12-07</td><td>Epic 02 complete: Employee data, shared level progression</td><td><a href="#d014">D014</a></td><td><code>2171e84</code></td></tr>
-<tr><td>2026-12-07</td><td>Stage 1 starter content, upgrade rules, BrewTime stat</td><td><a href="#d015">D015</a></td><td>See git log</td></tr>
+<tr><td>2026-12-07</td><td>Stage 1 starter content, upgrade rules, BrewTime stat</td><td><a href="#d015">D015</a></td><td><code>9eab1d8</code></td></tr>
+<tr><td>2026-12-08</td><td>Tooling: run tests in the open Unity editor</td><td><a href="#d016">D016</a></td><td>See git log</td></tr>
 </table>
 </section>
 
@@ -431,6 +432,33 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 <dt>Related</dt><dd>D012–D014, Epic 03</dd>
 </dl>
 </article>
+
+<article id="d016">
+<h3>D016 · Tooling: test bridge for the open editor <span class="status">Active</span></h3>
+<dl>
+<dt>Date</dt><dd>2026-12-08</dd>
+<dt>Decision</dt><dd><ul>
+<li><b>The problem:</b> batch-mode tests can't run while the project is open, and the user doesn't want to restart Unity for each check. The user chose an in-editor bridge.</li>
+<li><b><code>TestBridge</code></b> (Editor only, <code>[InitializeOnLoad]</code>) polls once a second for <code>Logs/TestBridge/request.txt</code>. It then:
+  <ul>
+  <li>refreshes assets</li>
+  <li>waits for compilation and reports compile errors</li>
+  <li>runs EditMode, then PlayMode, through <code>TestRunnerApi</code></li>
+  <li>writes <code>result.json</code></li>
+  </ul></li>
+<li><b>Domain reloads:</b> state lives in <code>SessionState</code>, and callbacks are registered statically so they come back after each reload.</li>
+<li><b>Safety:</b> the bridge refuses to run (status <code>busy</code>) in Play Mode or with unsaved scene changes. It's disabled in batch mode.</li>
+<li><b><code>Tools/run-tests.sh</code></b> uses the bridge when Unity is open on this project and batch mode otherwise. It prints the same summary either way and exits with 0 (passed), 1 (failed) or 2 (couldn't run).</li>
+</ul></dd>
+<dt>Reasoning</dt><dd>Tests stay automatic without interrupting the user's editor session.</dd>
+<dt>Alternatives</dt><dd>A shadow copy of the project for batch runs (rejected by the user: extra disk space and syncing). A Unity MCP server package (rejected: an extra dependency). Running tests by hand (rejected: slow feedback).</dd>
+<dt>Trade-offs</dt><dd>Tests run in the user's editor, which looks busy for about 30–60 s, and PlayMode briefly enters Play Mode. The Editor assembly now references the Test Runner assemblies.</dd>
+<dt>Files</dt><dd><code>Editor/Testing/{TestBridge,TestBridgeCallbacks,TestBridgeResult,TestBridgePaths}</code>, <code>Editor/ChaiWala.Editor.asmdef</code>, <code>Tools/run-tests.sh</code>, <code>Docs/CodingStandards.md</code></dd>
+<dt>Future</dt><dd>Filtering a run to a single test or assembly, if it's needed.</dd>
+<dt>Related</dt><dd>D004 (play helper and PlayMode test base)</dd>
+</dl>
+<p><b>Verified:</b> with Unity closed, the batch route passes 158 EditMode and 2 PlayMode tests. With Unity open, the bridge passes the same 160, and a deliberate compile error is reported with its file and line.</p>
+</article>
 </section>
 
 <section id="current">
@@ -472,7 +500,7 @@ footer{margin:3rem 0 1rem;color:#595959;font-size:.85rem}
 </table>
 
 <h3>Tests</h3>
-<p>160 automated tests, all passing: 158 EditMode and 2 PlayMode. They run headless with <code>Unity -batchmode -runTests</code> (Unity must be closed on the project).</p>
+<p>160 automated tests, all passing: 158 EditMode and 2 PlayMode. They run with <code>Tools/run-tests.sh</code>, in the open editor or in batch mode (D016).</p>
 </section>
 
 <section id="debt">

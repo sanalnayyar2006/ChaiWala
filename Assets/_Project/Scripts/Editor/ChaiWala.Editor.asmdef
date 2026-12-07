@@ -2,7 +2,9 @@
     "name": "ChaiWala.Editor",
     "rootNamespace": "ChaiWala.Editor",
     "references": [
-        "ChaiWala.Gameplay"
+        "ChaiWala.Gameplay",
+        "UnityEditor.TestRunner",
+        "UnityEngine.TestRunner"
     ],
     "includePlatforms": [
         "Editor"
