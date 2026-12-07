@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using ChaiWala.App.Scenes;
+using ChaiWala.Core.Audio;
 using ChaiWala.Core.Events;
 using ChaiWala.Core.Save;
 using ChaiWala.Core.SceneManagement;
@@ -19,17 +20,24 @@ namespace ChaiWala.App
         private readonly AppConfig _config;
         private readonly AppServices _services;
         private readonly SceneInstallerRunner _sceneInstallerRunner;
+        private readonly AudioService _audioService;
 
-        public AppRoot(AppConfig config)
+        /// <param name="persistentRoot">Transform that survives scene loads; owns runtime objects such as audio sources.</param>
+        public AppRoot(AppConfig config, Transform persistentRoot)
         {
             _config = config != null ? config : throw new ArgumentNullException(nameof(config));
+            if (persistentRoot == null)
+            {
+                throw new ArgumentNullException(nameof(persistentRoot));
+            }
 
             var saveService = new SaveService(
                 new FileSaveStorage(Path.Combine(Application.persistentDataPath, SaveFolderName)),
                 new JsonSaveSerializer());
             var settingsService = new SettingsService(saveService, _config.SettingsConfig);
+            _audioService = new AudioService(settingsService, persistentRoot);
 
-            _services = new AppServices(new SceneLoader(), new EventBus(), saveService, settingsService);
+            _services = new AppServices(new SceneLoader(), new EventBus(), saveService, settingsService, _audioService);
             _sceneInstallerRunner = new SceneInstallerRunner(_services);
         }
 
@@ -57,6 +65,7 @@ namespace ChaiWala.App
         public void Dispose()
         {
             _sceneInstallerRunner.Dispose();
+            _audioService.Dispose();
         }
     }
 }

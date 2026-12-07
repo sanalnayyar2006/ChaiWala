@@ -16,7 +16,7 @@ namespace ChaiWala.App
         private void Awake()
         {
             DontDestroyOnLoad(gameObject);
-            _appRoot = new AppRoot(_config);
+            _appRoot = new AppRoot(_config, transform);
         }
 
         private async void Start()

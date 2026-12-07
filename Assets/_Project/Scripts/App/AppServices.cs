@@ -1,4 +1,5 @@
 using System;
+using ChaiWala.Core.Audio;
 using ChaiWala.Core.Events;
 using ChaiWala.Core.Save;
 using ChaiWala.Core.SceneManagement;
@@ -13,8 +14,10 @@ namespace ChaiWala.App
             ISceneLoader sceneLoader,
             IEventBus eventBus,
             ISaveService saveService,
-            ISettingsService settingsService)
+            ISettingsService settingsService,
+            IAudioService audioService)
         {
+            AudioService = audioService ?? throw new ArgumentNullException(nameof(audioService));
             SceneLoader = sceneLoader ?? throw new ArgumentNullException(nameof(sceneLoader));
             EventBus = eventBus ?? throw new ArgumentNullException(nameof(eventBus));
             SaveService = saveService ?? throw new ArgumentNullException(nameof(saveService));
@@ -28,5 +31,7 @@ namespace ChaiWala.App
         public ISaveService SaveService { get; }
 
         public ISettingsService SettingsService { get; }
+
+        public IAudioService AudioService { get; }
     }
 }

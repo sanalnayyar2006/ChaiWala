@@ -32,6 +32,7 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <tr><td>2026-12-07</td><td>Epic 01: Event Bus, scene installers, main menu</td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: Local JSON save system</td></tr>
 <tr><td>2026-12-07</td><td>Epic 01: Settings (volume, vibration)</td></tr>
+<tr><td>2026-12-07</td><td>Epic 01: Audio service</td></tr>
 </table>
 </section>
 
@@ -109,11 +110,23 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 <li><b>Files:</b> <code>Core/Settings/*</code>, <code>ScriptableObjects/Settings/SettingsConfig</code>, <code>App/{AppConfig,AppServices,AppRoot,Bootstrapper}</code>, <code>Tests/EditMode/SettingsServiceTests</code></li>
 </ul>
 </article>
+
+<article id="d007">
+<h3>D007 · 2026-12-07 · Epic 01: Audio service</h3>
+<ul>
+<li><b>Decision:</b> <code>IAudioService</code> in Core provides <code>PlayMusic</code>, <code>StopMusic</code> and <code>PlaySfx</code>. Sounds are <code>AudioCue</code> ScriptableObjects (clip plus per-cue volume), so code holds no clip paths.</li>
+<li><b>Implementation:</b> two 2D <code>AudioSource</code>s on an "Audio" child of the persistent Bootstrapper, passed in as <code>AppRoot(config, persistentRoot)</code>. Music loops, with volume = cue volume × music setting. SFX use <code>PlayOneShot</code> (overlap allowed), with source volume = SFX setting and the cue volume applied per shot. The service subscribes to <code>ISettingsService.Changed</code>, so volume changes apply live. Requesting the track that's already playing doesn't restart it.</li>
+<li><b>Errors:</b> a null cue throws (programmer error). A cue with no clip logs a warning and stays silent (content gap).</li>
+<li><b>Rejected:</b> an AudioMixer for now. There's no scripting API to create mixer groups, and source volumes are enough. Revisit if ducking or effects are needed. An SFX source pool was also rejected, because <code>PlayOneShot</code> already allows overlap.</li>
+<li><b>Out of scope:</b> audio assets (none exist yet), pitch variation, and haptics. The vibration setting still needs a small haptics service, added to the remaining Epic 01 list.</li>
+<li><b>Files:</b> <code>Core/Audio/*</code>, <code>App/{AppRoot,AppServices,Bootstrapper}</code>, <code>Tests/EditMode/{AudioService,AppRoot}Tests</code></li>
+</ul>
+</article>
 </section>
 
 <section id="current">
 <h2>Current System Overview</h2>
-<p>Runtime flow: <code>Bootstrap</code> → <code>Bootstrapper</code> → <code>AppRoot</code> → <code>MainMenu</code> (Play) → <code>Game</code> (empty). <code>AppServices</code>: <code>ISceneLoader</code>, <code>IEventBus</code>, <code>ISaveService</code>, <code>ISettingsService</code>. Pending data is saved when the app pauses or quits. Scene objects receive services through <code>ISceneInstaller</code>.</p>
+<p>Runtime flow: <code>Bootstrap</code> → <code>Bootstrapper</code> → <code>AppRoot</code> → <code>MainMenu</code> (Play) → <code>Game</code> (empty). <code>AppServices</code>: <code>ISceneLoader</code>, <code>IEventBus</code>, <code>ISaveService</code>, <code>ISettingsService</code>, <code>IAudioService</code>. Pending data is saved when the app pauses or quits. Scene objects receive services through <code>ISceneInstaller</code>.</p>
 </section>
 
 <section id="debt">
@@ -124,7 +137,7 @@ th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;m
 
 <section id="future">
 <h2>Future Planned Changes</h2>
-<ul><li>Epic 01 remaining: Time, Audio, Input, Debug Console.</li></ul>
+<ul><li>Epic 01 remaining: Haptics (vibration), Time, Input, Debug Console.</li></ul>
 </section>
 </body>
 </html>
