@@ -1,0 +1,14 @@
+{
+    "name": "ChaiWala.Gameplay",
+    "rootNamespace": "ChaiWala.Gameplay",
+    "references": ["ChaiWala.Core"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

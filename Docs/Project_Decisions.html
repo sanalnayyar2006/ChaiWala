@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chai Wala: Project Decisions</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#222}
+h1{color:#a0441c}h2{border-bottom:2px solid #e8b04b;padding-bottom:.2rem;margin-top:2rem}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:.35rem .5rem;text-align:left;vertical-align:top}
+th{background:#faf3e3}article{border-left:4px solid #e8b04b;padding:.2rem 1rem;margin:1rem 0;background:#fffdf8}
+.superseded{opacity:.6;border-color:#999}code{background:#f3f3f3;padding:0 .2rem}
+</style>
+</head>
+<body>
+<header>
+<h1>Chai Wala: Project Decisions</h1>
+<p>Engineering journal. Append new entries and never delete old ones. Mark obsolete decisions <strong>Superseded</strong>.</p>
+</header>
+
+<section id="overview">
+<h2>Project Overview</h2>
+<p>A 2D portrait idle tycoon for mobile (Android first). Unity 6000.6.10f1, URP 2D, C#. The package id is <code>com.arcavon.chaiwala</code>. The design docs are in <code>Docs/GDD/</code>.</p>
+</section>
+
+<section id="timeline">
+<h2>Architecture Timeline</h2>
+<table>
+<tr><th>Date</th><th>Milestone</th></tr>
+<tr><td>2026-12-07</td><td>Epic 00: project setup (fresh start)</td></tr>
+</table>
+</section>
+
+<section id="log">
+<h2>Decision Log</h2>
+
+<article id="d001">
+<h3>D001 · 2026-12-07 · Epic 00: Project Setup</h3>
+<ul>
+<li><b>Decision:</b> Restart from a clean Unity 2D URP template. Remove the template tutorial (<code>Welcome</code>, <code>iet-framework</code>), Visual Scripting and <code>SampleScene</code>. Put all project content under <code>Assets/_Project/</code>.</li>
+<li><b>Assemblies:</b> <code>ChaiWala.Core</code> ← <code>ChaiWala.Gameplay</code> ← <code>ChaiWala.UI</code>, plus EditMode and PlayMode test assemblies. Dependencies run one way only, enforced by the compiler.</li>
+<li><b>Settings:</b> Portrait only, Linear color space, Force Text serialization, Visible Meta Files, Android on IL2CPP and ARM64.</li>
+<li><b>Reasoning:</b> The previous project was corrupted and lost. Assembly boundaries stop dependency drift early and keep compile times down.</li>
+<li><b>Trade-offs:</b> Staying on Unity 6000.6.10f1 rather than 6.3 LTS until it causes a problem. Git LFS is not set up yet because it isn't installed.</li>
+<li><b>Files:</b> <code>.gitignore</code>, <code>.gitattributes</code>, <code>Assets/_Project/**</code>, <code>ProjectSettings/*</code>, <code>Packages/manifest.json</code>, <code>Docs/CodingStandards.md</code></li>
+<li><b>Future:</b> Enable Git LFS before large art and audio arrive. Epic 01 adds the Bootstrap scene and the first scene in build settings.</li>
+</ul>
+</article>
+</section>
+
+<section id="current">
+<h2>Current System Overview</h2>
+<p>No runtime systems yet. The assemblies are empty and the build has no scenes.</p>
+</section>
+
+<section id="debt">
+<h2>Known Technical Debt</h2>
+<ul><li>Git LFS is not set up. It's needed before large binary assets are committed.</li></ul>
+</section>
+
+<section id="future">
+<h2>Future Planned Changes</h2>
+<ul><li>Epic 01: Core Framework (Bootstrap, scene loading, events, save, audio, settings).</li></ul>
+</section>
+</body>
+</html>
