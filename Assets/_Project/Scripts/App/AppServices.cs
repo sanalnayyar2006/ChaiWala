@@ -9,6 +9,7 @@ using ChaiWala.Core.SceneManagement;
 using ChaiWala.Core.Settings;
 using ChaiWala.Gameplay.Content;
 using ChaiWala.Gameplay.Economy;
+using ChaiWala.Gameplay.Rush;
 
 namespace ChaiWala.App
 {
@@ -25,8 +26,10 @@ namespace ChaiWala.App
             IGameClock gameClock,
             ITapInputService tapInput,
             IContentDatabase content,
-            ICoinWallet wallet)
+            ICoinWallet wallet,
+            RushConfig rushConfig)
         {
+            RushConfig = rushConfig != null ? rushConfig : throw new ArgumentNullException(nameof(rushConfig));
             Wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             Content = content ?? throw new ArgumentNullException(nameof(content));
             TapInput = tapInput ?? throw new ArgumentNullException(nameof(tapInput));
@@ -58,5 +61,7 @@ namespace ChaiWala.App
         public IContentDatabase Content { get; }
 
         public ICoinWallet Wallet { get; }
+
+        public RushConfig RushConfig { get; }
     }
 }

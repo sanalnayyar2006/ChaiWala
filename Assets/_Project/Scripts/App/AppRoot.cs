@@ -60,7 +60,8 @@ namespace ChaiWala.App
                 _gameClock,
                 _tapInput,
                 content,
-                new CoinWallet(_config.EconomyConfig.StartingCoins));
+                new CoinWallet(_config.EconomyConfig.StartingCoins),
+                _config.RushConfig);
             _sceneInstallerRunner = new SceneInstallerRunner(_services);
         }
 

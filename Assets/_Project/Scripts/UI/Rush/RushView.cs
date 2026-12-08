@@ -1,0 +1,45 @@
+using System;
+using ChaiWala.Gameplay.Rush;
+using UnityEngine;
+
+namespace ChaiWala.UI.Rush
+{
+    /// <summary>The stall in the world: stove, chai wala, queue slots and the points he walks between.</summary>
+    [DisallowMultipleComponent]
+    public sealed class RushView : MonoBehaviour
+    {
+        [SerializeField] private StoveView _stove;
+        [SerializeField] private ChaiWalaView _chaiWala;
+        [Tooltip("Front of the line first. Needs at least as many slots as the queue capacity.")]
+        [SerializeField] private CustomerSlotView[] _customerSlots = Array.Empty<CustomerSlotView>();
+        [SerializeField] private Transform _startPoint;
+        [SerializeField] private Transform _counterPoint;
+        [SerializeField] private Transform _stovePoint;
+
+        public ServiceLayout CreateLayout()
+        {
+            return new ServiceLayout(_startPoint.position, _counterPoint.position, _stovePoint.position);
+        }
+
+        public void Bind(RushSession session)
+        {
+            if (session == null)
+            {
+                throw new ArgumentNullException(nameof(session));
+            }
+
+            if (_customerSlots.Length < session.Queue.Capacity)
+            {
+                throw new InvalidOperationException(
+                    $"{name} has {_customerSlots.Length} customer slots but the queue holds {session.Queue.Capacity}.");
+            }
+
+            _stove.Bind(session);
+            _chaiWala.Bind(session);
+            for (var index = 0; index < _customerSlots.Length; index++)
+            {
+                _customerSlots[index].Bind(session, index);
+            }
+        }
+    }
+}

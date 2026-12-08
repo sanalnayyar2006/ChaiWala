@@ -1,0 +1,52 @@
+using System;
+using ChaiWala.Core.Clock;
+using ChaiWala.Gameplay.Economy;
+
+namespace ChaiWala.UI.Hud
+{
+    /// <summary>Keeps the <see cref="HudView"/> in sync with the wallet and the clock.</summary>
+    public sealed class HudPresenter : IDisposable
+    {
+        private readonly HudView _view;
+        private readonly ICoinWallet _wallet;
+        private readonly IGameClock _clock;
+        private int _shownMinutes = -1;
+
+        public HudPresenter(HudView view, ICoinWallet wallet, IGameClock clock)
+        {
+            _view = view != null ? view : throw new ArgumentNullException(nameof(view));
+            _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
+            _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+
+            _wallet.Changed += OnCoinsChanged;
+            _clock.DayStarted += OnDayStarted;
+            OnCoinsChanged(_wallet.Balance);
+            OnDayStarted(_clock.Day);
+            Tick();
+        }
+
+        /// <summary>Call every frame; the view only changes when the shown minute does.</summary>
+        public void Tick()
+        {
+            var minutes = ClockTime.ToTotalMinutes(_clock.TimeOfDayHours);
+            if (minutes == _shownMinutes)
+            {
+                return;
+            }
+
+            _shownMinutes = minutes;
+            ClockTime.Split(minutes, out var hour, out var minute);
+            _view.SetTime(hour, minute);
+        }
+
+        public void Dispose()
+        {
+            _wallet.Changed -= OnCoinsChanged;
+            _clock.DayStarted -= OnDayStarted;
+        }
+
+        private void OnCoinsChanged(long balance) => _view.SetCoins(balance);
+
+        private void OnDayStarted(int day) => _view.SetDay(day);
+    }
+}

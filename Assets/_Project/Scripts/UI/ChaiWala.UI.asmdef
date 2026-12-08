@@ -1,7 +1,7 @@
 {
     "name": "ChaiWala.UI",
     "rootNamespace": "ChaiWala.UI",
-    "references": ["ChaiWala.Core", "ChaiWala.Gameplay", "UnityEngine.UI"],
+    "references": ["ChaiWala.Core", "ChaiWala.Gameplay", "UnityEngine.UI", "Unity.TextMeshPro"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

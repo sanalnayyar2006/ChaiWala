@@ -54,3 +54,42 @@ Everything below this line still needs documenting.
 - Stove and kettle effects aren't applied yet (Epic 04).
 - About 30 s of the rush may be empty after the last arrival. That's a tuning knob in `RushConfig`/`TimeConfig`.
 - Next: deliverable 2 (Game scene visuals, tapping, HUD, summary screen), then deliverable 3 (save and resume).
+
+---
+
+## 2026-12-08 · Epic 03, deliverable 2 of 3: playable Game scene
+
+**Built:**
+- **Game scene** (`Scenes/Game.unity`), using placeholder blocks (`Art/Placeholder/Square.png`, a white sprite tinted per object):
+  - The stove sits at the top left, with the counter in the middle.
+  - The chai wala walks between the counter and the stove.
+  - The 3 queue slots stack on the right, front slot first.
+  - The HUD bar at the top shows coins, the clock and the day.
+  - The end-of-day summary panel has a **Next day** button.
+- **World views** (`UI/Rush`):
+  - `RushView` holds the walk points (`StartPoint`, `CounterPoint` and `StovePoint` are scene transforms, so they can be moved in the editor).
+  - `CustomerSlotView` (×3) is bound to `Queue.Customers[i]`. It shows the customer's name, their order ("?" until it's taken) and a patience bar (shown only while waiting). It forwards taps.
+  - `StoveView` shows the colour by state (empty, brewing or ready), the recipe name and a brew bar. It forwards taps.
+  - `ChaiWalaView` follows `Character.Position`.
+  - `UI/Common/ProgressBarView` is a sprite fill bar with a colour gradient.
+- **HUD** (`UI/Hud`): `HudView` and `HudPresenter`. Coins update on `Wallet.Changed`, the day on `DayStarted`, and the clock only when the minute changes. `ClockTime` is the hours-to-minutes helper.
+- **Summary** (`UI/Summary/DaySummaryView`): day title, served, lost ("left waiting"), missed ("walked past"), coins earned, and **Next day**.
+- **Day loop** (`UI/Game/GamePresenter`): creates a fresh `RushSession` each day, binds the views, ticks it, shows the summary on `Finished`, and starts the next day on the button.
+- **`App/Scenes/GameInstaller`** composes everything from `AppServices`. Play starts at the lowest stage number until save/resume exists.
+- **`AppServices.RushConfig`** was added, passed in from `AppConfig`.
+- **Text and colours** are serialized fields on the views (formats such as `Day {0}` and the state colours), so nothing is hardcoded in logic.
+- **Assemblies:** UI and the test assemblies now reference `Unity.TextMeshPro`.
+
+**Decisions:**
+- **Layout:** approved by the user as proposed (stove top left, counter middle, queue on the right, HUD on top, summary panel with Next day).
+- **World labels:** each one is a tiny world-space canvas with TMP, so it reuses uGUI text. There's no `GraphicRaycaster` on them, so world taps aren't blocked.
+- **Queue slots:** fixed views bound by index, with no spawning or pooling. When the front customer leaves, the others shift forward instantly (no walk animation yet).
+
+**Tests:** 203 EditMode (new: `ClockTimeTests`, `HudPresenterTests`) and 3 PlayMode (new: `GameSceneTests`, which loads the real scene and checks that day 1 starts with a customer shown). All passing.
+
+**Open or deferred:**
+- Tap feedback (sound, haptics, pop) is still the Tap UX backlog item.
+- Customers have no walk-in or walk-out animation.
+- There's no pause button or way back to the menu.
+- Coins, day and stage aren't saved yet; that's deliverable 3.
+- UI_Backlog: the HUD item is now partly built (coins, clock, day). Update it in the docs session.
