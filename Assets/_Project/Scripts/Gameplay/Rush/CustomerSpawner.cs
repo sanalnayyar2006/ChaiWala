@@ -62,7 +62,18 @@ namespace ChaiWala.Gameplay.Rush
             }
         }
 
+        internal float SecondsUntilNext => _secondsUntilNext;
+
+        internal bool IsStopped => _stopped;
+
         public void Stop() => _stopped = true;
+
+        internal void Restore(int spawnedCount, float secondsUntilNext, bool stopped)
+        {
+            SpawnedCount = Math.Clamp(spawnedCount, 0, _config.CustomersPerRush);
+            _secondsUntilNext = Math.Max(0f, secondsUntilNext);
+            _stopped = stopped;
+        }
 
         private Customer CreateCustomer()
         {

@@ -53,6 +53,21 @@ namespace ChaiWala.Core.Clock
             DayStarted?.Invoke(Day);
         }
 
+        public void Restore(int day, float timeOfDayHours, bool isDayActive)
+        {
+            if (day < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(day), day, "Day cannot be negative.");
+            }
+
+            var active = isDayActive && day > 0;
+            Day = day;
+            IsDayActive = active;
+            TimeOfDayHours = !active
+                ? (day == 0 ? _startHour : _endHour)
+                : float.IsNaN(timeOfDayHours) ? _startHour : Math.Clamp(timeOfDayHours, _startHour, _endHour);
+        }
+
         public void Pause()
         {
             IsPaused = true;

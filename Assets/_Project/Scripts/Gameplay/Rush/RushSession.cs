@@ -2,8 +2,12 @@ using System;
 using System.Collections.Generic;
 using ChaiWala.Core.Clock;
 using ChaiWala.Core.Randomness;
+using ChaiWala.Gameplay.Content;
 using ChaiWala.Gameplay.Customers;
 using ChaiWala.Gameplay.Economy;
+using ChaiWala.Gameplay.Recipes;
+using ChaiWala.Gameplay.Rush.Snapshots;
+using UnityEngine;
 
 namespace ChaiWala.Gameplay.Rush
 {
@@ -89,6 +93,111 @@ namespace ChaiWala.Gameplay.Rush
             Phase = RushPhase.Open;
         }
 
+        /// <summary>
+        /// Continues a saved rush instead of <see cref="Start"/>. The clock must already be restored
+        /// to the saved day and time; it is resumed if the rush was still open. Saved customers or
+        /// recipes that no longer exist in content are dropped.
+        /// </summary>
+        public void Resume(RushSnapshot snapshot, IContentDatabase content)
+        {
+            if (snapshot == null)
+            {
+                throw new ArgumentNullException(nameof(snapshot));
+            }
+
+            if (content == null)
+            {
+                throw new ArgumentNullException(nameof(content));
+            }
+
+            if (Phase != RushPhase.NotStarted)
+            {
+                throw new InvalidOperationException($"Rush is already {Phase}.");
+            }
+
+            if (snapshot.Phase is not (RushPhase.Open or RushPhase.Closing))
+            {
+                throw new ArgumentException($"Only an open or closing rush can resume, not {snapshot.Phase}.", nameof(snapshot));
+            }
+
+            var savedCustomers = RestoreQueue(snapshot.Queue, content);
+            RestoreStove(snapshot.Stove ?? new StoveSnapshot(), content);
+            RestoreCharacter(snapshot.Character ?? new CharacterSnapshot());
+            RestoreService(snapshot.Service ?? new ServiceSnapshot(), savedCustomers);
+            _spawner.Restore(snapshot.SpawnedCount, snapshot.SecondsUntilNextArrival, snapshot.SpawnerStopped);
+            _served = Math.Max(0, snapshot.Served);
+            _lost = Math.Max(0, snapshot.Lost);
+            _missed = Math.Max(0, snapshot.Missed);
+            _coinsEarned = Math.Max(0L, snapshot.CoinsEarned);
+
+            _clock.DayEnded += OnDayEnded;
+            _day = _clock.Day;
+            Phase = RushPhase.Open;
+            if (snapshot.Phase == RushPhase.Open && _clock.IsDayActive)
+            {
+                _clock.Resume();
+            }
+            else
+            {
+                BeginClosing();
+            }
+        }
+
+        /// <returns>The rush's current state, or null if it is not running (not started or finished).</returns>
+        public RushSnapshot CaptureSnapshot()
+        {
+            if (Phase is not (RushPhase.Open or RushPhase.Closing))
+            {
+                return null;
+            }
+
+            var snapshot = new RushSnapshot
+            {
+                Phase = Phase,
+                Served = _served,
+                Lost = _lost,
+                Missed = _missed,
+                CoinsEarned = _coinsEarned,
+                SpawnedCount = _spawner.SpawnedCount,
+                SecondsUntilNextArrival = _spawner.SecondsUntilNext,
+                SpawnerStopped = _spawner.IsStopped,
+                Stove = new StoveSnapshot
+                {
+                    State = Stove.State,
+                    RecipeId = Stove.Recipe != null ? Stove.Recipe.Id : null,
+                    ElapsedSeconds = Stove.ElapsedSeconds,
+                },
+                Character = new CharacterSnapshot
+                {
+                    X = Character.Position.x,
+                    Y = Character.Position.y,
+                    TargetX = Character.Target.x,
+                    TargetY = Character.Target.y,
+                    IsWalking = Character.IsWalking,
+                },
+                Service = new ServiceSnapshot
+                {
+                    Step = Service.Step,
+                    CurrentCustomerIndex = IndexInQueue(Service.CurrentCustomer),
+                    PendingTap = Service.Pending,
+                    PendingCustomerIndex = IndexInQueue(Service.PendingCustomer),
+                },
+            };
+
+            foreach (var customer in Queue.Customers)
+            {
+                snapshot.Queue.Add(new CustomerSnapshot
+                {
+                    CustomerId = customer.Definition.Id,
+                    OrderId = customer.Order.Id,
+                    State = customer.State,
+                    PatienceRemaining = customer.PatienceRemaining,
+                });
+            }
+
+            return snapshot;
+        }
+
         public void Tick(float deltaSeconds)
         {
             if (Phase == RushPhase.Open)
@@ -158,9 +267,102 @@ namespace ChaiWala.Gameplay.Rush
                 return;
             }
 
+            BeginClosing();
+        }
+
+        private void BeginClosing()
+        {
             _spawner.Stop();
             Queue.DismissWaiting();
             Phase = RushPhase.Closing;
+        }
+
+        private int IndexInQueue(Customer customer)
+        {
+            if (customer == null)
+            {
+                return ServiceSnapshot.NoCustomer;
+            }
+
+            var customers = Queue.Customers;
+            for (var index = 0; index < customers.Count; index++)
+            {
+                if (customers[index] == customer)
+                {
+                    return index;
+                }
+            }
+
+            return ServiceSnapshot.NoCustomer;
+        }
+
+        /// <returns>Restored customers by their saved queue index; null where one could not be restored.</returns>
+        private Customer[] RestoreQueue(IReadOnlyList<CustomerSnapshot> saved, IContentDatabase content)
+        {
+            saved ??= Array.Empty<CustomerSnapshot>();
+            var byIndex = new Customer[saved.Count];
+            var restored = new List<Customer>(saved.Count);
+            for (var index = 0; index < saved.Count; index++)
+            {
+                var entry = saved[index];
+                if (entry == null
+                    || entry.State is not (CustomerState.Waiting or CustomerState.OrderTaken)
+                    || !TryGet(content, entry.CustomerId, out CustomerDefinition definition)
+                    || !TryGet(content, entry.OrderId, out RecipeDefinition order))
+                {
+                    continue;
+                }
+
+                var customer = new Customer(definition, order, entry.State, entry.PatienceRemaining);
+                byIndex[index] = customer;
+                restored.Add(customer);
+            }
+
+            Queue.Restore(restored);
+            return byIndex;
+        }
+
+        private void RestoreStove(StoveSnapshot saved, IContentDatabase content)
+        {
+            TryGet(content, saved.RecipeId, out RecipeDefinition recipe);
+            Stove.Restore(saved.State, recipe, saved.ElapsedSeconds);
+        }
+
+        private void RestoreCharacter(CharacterSnapshot saved)
+        {
+            Character.Restore(new Vector2(saved.X, saved.Y), new Vector2(saved.TargetX, saved.TargetY), saved.IsWalking);
+        }
+
+        private void RestoreService(ServiceSnapshot saved, Customer[] savedCustomers)
+        {
+            var current = InQueue(savedCustomers, saved.CurrentCustomerIndex);
+            var step = saved.Step;
+            if (step != ServiceStep.Idle && current == null)
+            {
+                // The order's customer is gone (left before the order was taken, or removed from content):
+                // nothing can be served, so the stove must not keep a cup nobody can collect.
+                step = ServiceStep.Idle;
+                Stove.Restore(StoveState.Empty, null, 0f);
+            }
+
+            Service.Restore(step, current, saved.PendingTap, InQueue(savedCustomers, saved.PendingCustomerIndex));
+        }
+
+        private Customer InQueue(Customer[] savedCustomers, int index)
+        {
+            if (index < 0 || index >= savedCustomers.Length)
+            {
+                return null;
+            }
+
+            var customer = savedCustomers[index];
+            return customer != null && IndexInQueue(customer) != ServiceSnapshot.NoCustomer ? customer : null;
+        }
+
+        private static bool TryGet<T>(IContentDatabase content, string id, out T definition) where T : ContentDefinition
+        {
+            definition = null;
+            return !string.IsNullOrEmpty(id) && content.TryGet(id, out definition);
         }
     }
 }

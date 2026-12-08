@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using ChaiWala.App;
 using ChaiWala.UI.Hud;
 using ChaiWala.UI.Rush;
@@ -16,6 +17,32 @@ namespace ChaiWala.Tests.PlayMode
         private const string GameSceneName = "Game";
         private const string VisualsChildName = "Visuals";
         private const string SummaryPanelChildName = "Panel";
+        private const string ProgressSaveFile = "saves/progress.json";
+
+        private string _progressPath;
+        private string _backupPath;
+
+        /// <summary>Moves any real progress save aside so the test starts a new game, and puts it back after.</summary>
+        [SetUp]
+        public void SetAsideProgress()
+        {
+            _progressPath = Path.Combine(Application.persistentDataPath, ProgressSaveFile);
+            _backupPath = _progressPath + ".testbackup";
+            if (File.Exists(_progressPath))
+            {
+                File.Move(_progressPath, _backupPath);
+            }
+        }
+
+        [TearDown]
+        public void RestoreProgress()
+        {
+            if (File.Exists(_backupPath))
+            {
+                File.Copy(_backupPath, _progressPath, overwrite: true);
+                File.Delete(_backupPath);
+            }
+        }
 
         [UnityTest]
         public IEnumerator EnteringGame_StartsDayOneRush()

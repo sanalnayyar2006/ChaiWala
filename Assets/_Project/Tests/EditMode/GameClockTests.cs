@@ -31,6 +31,50 @@ namespace ChaiWala.Tests.EditMode
         }
 
         [Test]
+        public void Restore_InactiveDay_NextDayFollowsIt()
+        {
+            _clock.Restore(4, 12f, isDayActive: false);
+
+            Assert.AreEqual(4, _clock.Day);
+            Assert.IsFalse(_clock.IsDayActive);
+            _clock.StartNextDay();
+            Assert.AreEqual(5, _clock.Day);
+            Assert.AreEqual(StartHour, _clock.TimeOfDayHours);
+        }
+
+        [Test]
+        public void Restore_ActiveDay_ContinuesFromSavedTimeWithoutEvents()
+        {
+            var events = 0;
+            _clock.DayStarted += _ => events++;
+            _clock.DayEnded += _ => events++;
+
+            _clock.Restore(2, 9.5f, isDayActive: true);
+
+            Assert.AreEqual(0, events);
+            Assert.IsTrue(_clock.IsDayActive);
+            Assert.AreEqual(9.5f, _clock.TimeOfDayHours, Tolerance);
+            _clock.Tick(5f);
+            Assert.AreEqual(10f, _clock.TimeOfDayHours, Tolerance);
+        }
+
+        [Test]
+        public void Restore_ClampsTimeToTheDay()
+        {
+            _clock.Restore(1, EndHour + 5f, isDayActive: true);
+            Assert.AreEqual(EndHour, _clock.TimeOfDayHours, Tolerance);
+
+            _clock.Restore(1, float.NaN, isDayActive: true);
+            Assert.AreEqual(StartHour, _clock.TimeOfDayHours, Tolerance);
+        }
+
+        [Test]
+        public void Restore_NegativeDay_Throws()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => _clock.Restore(-1, StartHour, false));
+        }
+
+        [Test]
         public void InitialState_NoDayActive()
         {
             Assert.AreEqual(0, _clock.Day);

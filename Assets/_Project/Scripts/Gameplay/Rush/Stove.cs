@@ -22,7 +22,27 @@ namespace ChaiWala.Gameplay.Rush
         /// <summary>0..1 while brewing, 1 when ready.</summary>
         public float Progress => Recipe == null ? 0f : Math.Min(1f, _elapsedSeconds / Recipe.BrewSeconds);
 
+        internal float ElapsedSeconds => _elapsedSeconds;
+
         public event Action<RecipeDefinition> BrewFinished;
+
+        /// <summary>Puts the stove back into a saved state. A missing recipe leaves it empty.</summary>
+        internal void Restore(StoveState state, RecipeDefinition recipe, float elapsedSeconds)
+        {
+            if (state == StoveState.Empty || recipe == null)
+            {
+                Recipe = null;
+                _elapsedSeconds = 0f;
+                State = StoveState.Empty;
+                return;
+            }
+
+            Recipe = recipe;
+            State = state;
+            _elapsedSeconds = state == StoveState.Ready
+                ? recipe.BrewSeconds
+                : Math.Clamp(elapsedSeconds, 0f, recipe.BrewSeconds);
+        }
 
         public void Tick(float deltaSeconds)
         {

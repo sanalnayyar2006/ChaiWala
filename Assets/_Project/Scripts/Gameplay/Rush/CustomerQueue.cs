@@ -78,6 +78,21 @@ namespace ChaiWala.Gameplay.Rush
             }
         }
 
+        /// <summary>Replaces the line with saved customers, front first, without raising events.</summary>
+        internal void Restore(IEnumerable<Customer> customers)
+        {
+            _customers.Clear();
+            foreach (var customer in customers)
+            {
+                if (IsFull)
+                {
+                    break;
+                }
+
+                _customers.Add(customer ?? throw new ArgumentException("Customers cannot contain null.", nameof(customers)));
+            }
+        }
+
         internal void RemoveServed(Customer customer)
         {
             if (customer.State != CustomerState.Served || !_customers.Remove(customer))

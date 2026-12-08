@@ -4,11 +4,13 @@ using ChaiWala.Core.Clock;
 using ChaiWala.Core.Events;
 using ChaiWala.Core.Haptics;
 using ChaiWala.Core.Interaction;
+using ChaiWala.Core.Lifecycle;
 using ChaiWala.Core.Save;
 using ChaiWala.Core.SceneManagement;
 using ChaiWala.Core.Settings;
 using ChaiWala.Gameplay.Content;
 using ChaiWala.Gameplay.Economy;
+using ChaiWala.Gameplay.Progress;
 using ChaiWala.Gameplay.Rush;
 
 namespace ChaiWala.App
@@ -27,8 +29,12 @@ namespace ChaiWala.App
             ITapInputService tapInput,
             IContentDatabase content,
             ICoinWallet wallet,
-            RushConfig rushConfig)
+            RushConfig rushConfig,
+            IProgressService progress,
+            IAppLifecycle lifecycle)
         {
+            Progress = progress ?? throw new ArgumentNullException(nameof(progress));
+            Lifecycle = lifecycle ?? throw new ArgumentNullException(nameof(lifecycle));
             RushConfig = rushConfig != null ? rushConfig : throw new ArgumentNullException(nameof(rushConfig));
             Wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             Content = content ?? throw new ArgumentNullException(nameof(content));
@@ -63,5 +69,9 @@ namespace ChaiWala.App
         public ICoinWallet Wallet { get; }
 
         public RushConfig RushConfig { get; }
+
+        public IProgressService Progress { get; }
+
+        public IAppLifecycle Lifecycle { get; }
     }
 }

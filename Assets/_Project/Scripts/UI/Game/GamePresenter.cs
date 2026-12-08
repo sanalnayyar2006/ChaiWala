@@ -1,14 +1,20 @@
 using System;
+using ChaiWala.Core.Lifecycle;
+using ChaiWala.Gameplay.Content;
+using ChaiWala.Gameplay.Progress;
 using ChaiWala.Gameplay.Rush;
-using ChaiWala.UI.Summary;
+using ChaiWala.Gameplay.Rush.Snapshots;
 using ChaiWala.UI.Hud;
 using ChaiWala.UI.Rush;
+using ChaiWala.UI.Summary;
+using UnityEngine;
 
 namespace ChaiWala.UI.Game
 {
     /// <summary>
-    /// Runs the day loop on the Game scene: starts a rush, ticks it, shows the summary when it
-    /// finishes and starts the next day when the player asks.
+    /// Runs the day loop on the Game scene: resumes a saved rush or starts a new day, ticks it, saves
+    /// and shows the summary when it finishes, and starts the next day when the player asks. The rush
+    /// in progress is saved whenever the app is suspended.
     /// </summary>
     public sealed class GamePresenter : IDisposable
     {
@@ -16,28 +22,49 @@ namespace ChaiWala.UI.Game
         private readonly HudPresenter _hud;
         private readonly DaySummaryView _summaryView;
         private readonly Func<RushSession> _createSession;
+        private readonly IProgressService _progress;
+        private readonly IContentDatabase _content;
+        private readonly IAppLifecycle _lifecycle;
         private RushSession _session;
 
         /// <param name="createSession">Creates a fresh, unstarted rush for each day.</param>
-        public GamePresenter(RushView rushView, HudPresenter hud, DaySummaryView summaryView, Func<RushSession> createSession)
+        public GamePresenter(
+            RushView rushView,
+            HudPresenter hud,
+            DaySummaryView summaryView,
+            Func<RushSession> createSession,
+            IProgressService progress,
+            IContentDatabase content,
+            IAppLifecycle lifecycle)
         {
             _rushView = rushView != null ? rushView : throw new ArgumentNullException(nameof(rushView));
             _hud = hud ?? throw new ArgumentNullException(nameof(hud));
             _summaryView = summaryView != null ? summaryView : throw new ArgumentNullException(nameof(summaryView));
             _createSession = createSession ?? throw new ArgumentNullException(nameof(createSession));
+            _progress = progress ?? throw new ArgumentNullException(nameof(progress));
+            _content = content ?? throw new ArgumentNullException(nameof(content));
+            _lifecycle = lifecycle ?? throw new ArgumentNullException(nameof(lifecycle));
 
             _summaryView.NextDayClicked += StartDay;
+            _lifecycle.Suspending += OnSuspending;
+        }
+
+        /// <summary>Resumes the saved rush if there is one, otherwise starts the next day.</summary>
+        public void Begin()
+        {
+            var savedRush = _progress.TakePendingRush();
+            if (savedRush == null)
+            {
+                StartDay();
+                return;
+            }
+
+            OpenSession().Resume(savedRush, _content);
         }
 
         public void StartDay()
         {
-            EndSession();
-            _summaryView.Hide();
-
-            _session = _createSession();
-            _session.Finished += OnRushFinished;
-            _rushView.Bind(_session);
-            _session.Start();
+            OpenSession().Start();
         }
 
         public void Tick(float deltaSeconds)
@@ -49,11 +76,44 @@ namespace ChaiWala.UI.Game
         public void Dispose()
         {
             _summaryView.NextDayClicked -= StartDay;
+            _lifecycle.Suspending -= OnSuspending;
             EndSession();
             _hud.Dispose();
         }
 
-        private void OnRushFinished(DaySummary summary) => _summaryView.Show(summary);
+        private RushSession OpenSession()
+        {
+            EndSession();
+            _summaryView.Hide();
+
+            _session = _createSession();
+            _session.Finished += OnRushFinished;
+            _rushView.Bind(_session);
+            return _session;
+        }
+
+        private void OnRushFinished(DaySummary summary)
+        {
+            Save(null);
+            _summaryView.Show(summary);
+        }
+
+        private void OnSuspending()
+        {
+            Save(_session?.CaptureSnapshot());
+        }
+
+        private void Save(RushSnapshot rush)
+        {
+            try
+            {
+                _progress.Save(rush);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+            }
+        }
 
         private void EndSession()
         {

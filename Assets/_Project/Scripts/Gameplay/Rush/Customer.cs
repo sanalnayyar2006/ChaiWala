@@ -14,6 +14,14 @@ namespace ChaiWala.Gameplay.Rush
             PatienceRemaining = definition.PatienceSeconds;
         }
 
+        /// <summary>Recreates a saved customer. Patience is clamped to the customer type's range.</summary>
+        internal Customer(CustomerDefinition definition, RecipeDefinition order, CustomerState state, float patienceRemaining)
+            : this(definition, order)
+        {
+            State = state;
+            PatienceRemaining = Math.Clamp(patienceRemaining, 0f, definition.PatienceSeconds);
+        }
+
         public CustomerDefinition Definition { get; }
 
         public RecipeDefinition Order { get; }

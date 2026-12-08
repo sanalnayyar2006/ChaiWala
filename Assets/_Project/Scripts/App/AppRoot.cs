@@ -7,12 +7,14 @@ using ChaiWala.Core.Events;
 using ChaiWala.Core.Haptics;
 using ChaiWala.Core.Haptics.Platforms;
 using ChaiWala.Core.Interaction;
+using ChaiWala.Core.Lifecycle;
 using ChaiWala.Core.Save;
 using ChaiWala.Core.SceneManagement;
 using ChaiWala.Core.Settings;
 using ChaiWala.Gameplay;
 using ChaiWala.Gameplay.Content;
 using ChaiWala.Gameplay.Economy;
+using ChaiWala.Gameplay.Progress;
 using UnityEngine;
 
 namespace ChaiWala.App
@@ -30,6 +32,7 @@ namespace ChaiWala.App
         private readonly AudioService _audioService;
         private readonly GameClock _gameClock;
         private readonly TapInputService _tapInput;
+        private readonly AppLifecycle _lifecycle = new();
 
         /// <param name="persistentRoot">Transform that survives scene loads; owns runtime objects such as audio sources.</param>
         public AppRoot(AppConfig config, Transform persistentRoot)
@@ -48,6 +51,10 @@ namespace ChaiWala.App
             _audioService = new AudioService(settingsService, persistentRoot);
             var hapticsService = new HapticsService(settingsService, HapticsDriverFactory.CreateForCurrentPlatform());
             _gameClock = new GameClock(_config.TimeConfig);
+            var progressStore = new ProgressStore(saveService, content, _config.EconomyConfig);
+            var savedProgress = progressStore.Load();
+            var wallet = new CoinWallet(savedProgress.Coins);
+            var progress = new ProgressService(progressStore, savedProgress, wallet, _gameClock);
             _tapInput = new TapInputService(_config.TapConfig);
 
             _services = new AppServices(
@@ -60,8 +67,10 @@ namespace ChaiWala.App
                 _gameClock,
                 _tapInput,
                 content,
-                new CoinWallet(_config.EconomyConfig.StartingCoins),
-                _config.RushConfig);
+                wallet,
+                _config.RushConfig,
+                progress,
+                _lifecycle);
             _sceneInstallerRunner = new SceneInstallerRunner(_services);
         }
 
@@ -83,6 +92,7 @@ namespace ChaiWala.App
         /// </summary>
         public void HandleAppSuspending()
         {
+            _lifecycle.NotifySuspending();
             try
             {
                 _services.SettingsService.Save();

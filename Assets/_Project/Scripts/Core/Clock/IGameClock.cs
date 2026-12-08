@@ -29,6 +29,12 @@ namespace ChaiWala.Core.Clock
         /// <exception cref="InvalidOperationException">A day is already active.</exception>
         void StartNextDay();
 
+        /// <summary>
+        /// Puts the clock back to a saved day and time without raising events. The time is clamped to
+        /// the day's hours; an inactive day sits at its end, so <see cref="StartNextDay"/> starts day + 1.
+        /// </summary>
+        void Restore(int day, float timeOfDayHours, bool isDayActive);
+
         void Pause();
 
         void Resume();

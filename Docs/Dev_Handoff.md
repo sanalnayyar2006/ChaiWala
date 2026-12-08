@@ -9,17 +9,6 @@ A running log written during development sessions, so a separate documentation s
 
 ---
 
-## Docs are current up to here
-**As of 2026-12-08**, all docs cover:
-- Epics 00–02
-- Stage 1 content (D015)
-- the in-editor test bridge (D016)
-- the portfolio setup
-
-Everything below this line still needs documenting.
-
----
-
 ## 2026-12-08 · Epic 03, deliverable 1 of 3: rush logic (no visuals)
 
 **Built** (plain C#, tested). Code is in `Gameplay/Rush/*`, plus:
@@ -93,3 +82,61 @@ Everything below this line still needs documenting.
 - There's no pause button or way back to the menu.
 - Coins, day and stage aren't saved yet; that's deliverable 3.
 - UI_Backlog: the HUD item is now partly built (coins, clock, day). Update it in the docs session.
+
+---
+
+## Docs are current up to here
+**As of 2026-12-08**, all docs cover:
+- Epics 00–02
+- Stage 1 content (D015)
+- the in-editor test bridge (D016)
+- Epic 03 deliverable 1, rush logic (D017)
+- Epic 03 deliverable 2, playable Game scene (D018)
+- the portfolio, through Decision Log entry 19
+
+Everything below this line still needs documenting.
+
+---
+
+---
+
+## 2026-12-08 · Epic 03, deliverable 3 of 3: save and resume (mid-rush)
+
+**User's decision:** closing the app during a rush resumes it **exactly** where it stopped: the queue, patience, stove, the chai wala's position, the clock and the day's counters. The alternatives offered were "replay the day" (recommended) and "keep coins, replay the day".
+
+**Built:**
+- **`Gameplay/Progress`:**
+  - `ProgressData` (save key `progress`) holds coins, day, clock time, stage id, and a `RushSnapshot` when a rush is in progress.
+  - `ProgressStore` loads, repairs and writes the save. A new game uses `EconomyConfig.StartingCoins` and the lowest-numbered stage; an unknown stage id falls back to the first stage with a warning.
+  - `ProgressService` (`IProgressService`) restores the clock at startup. If the rush was still open, the clock stays **paused** until the Game scene resumes it, so time doesn't pass on the main menu. It hands out the pending rush once (`TakePendingRush`) and saves with `Save(rush)`.
+- **`Gameplay/Rush/Snapshots`:** `RushSnapshot`, `CustomerSnapshot`, `StoveSnapshot`, `CharacterSnapshot` and `ServiceSnapshot`.
+  - These are plain `[Preserve]` DTOs. Content is stored by id, and positions as floats rather than Unity types.
+- **`RushSession.CaptureSnapshot()` / `Resume(snapshot, content)`:**
+  - Each rush part has small internal `Restore` methods.
+  - Customers or recipes missing from content are dropped. If the customer for the order in progress is gone, the service resets to idle and the stove is emptied, so no uncollectable cup is left behind.
+- **`PendingTap`** is now a public enum, so the remembered tap is saved too.
+- **`IGameClock.Restore(day, time, active)`** puts the clock back without raising events. An inactive day sits at the end hour, so the next day is day + 1.
+- **`Core/Lifecycle`:** `IAppLifecycle.Suspending`, raised by `AppRoot` on app pause or quit. A failing listener doesn't stop the others.
+- **`AppRoot`:** the wallet now starts from the saved coins. `AppServices` gained `Progress` and `Lifecycle`.
+- **`GamePresenter`:**
+  - `Begin()` resumes the saved rush, or starts the next day.
+  - It saves (with no rush) when a day finishes, and saves the live snapshot on `Suspending`.
+  - Only the Game scene saves, so the main menu can never overwrite a pending rush.
+- **`GameInstaller`:** the stage now comes from `Progress.Stage`.
+
+**Behaviour to know:**
+- Exiting Play Mode in the editor counts as quitting, so the editor resumes mid-rush on the next Play. To reset, delete `<persistentDataPath>/saves/progress.json`. A reset option could be part of the Debug Console later.
+- If the app is killed while the summary is showing, the day was already saved as finished. The next launch starts the next day without showing that summary again.
+- The random sequence isn't saved, so arrivals after a resume differ from what would have come.
+
+**Tests:**
+- 220 EditMode, including new `RushSnapshotTests`, `ProgressServiceTests` and clock `Restore` tests, plus the `FakeSaveService` and `FakeContentDatabase` fakes.
+- 3 PlayMode. `GameSceneTests` moves any real progress save aside and restores it afterwards.
+- All passing.
+
+**Epic 03 (First Playable) is complete.**
+
+**Open or deferred:**
+- Offline idle earnings (`EconomyConfig` idle rate and cap) aren't applied yet.
+- There's no "new game" or reset option.
+- Next: Epic 04 (upgrades and effects).

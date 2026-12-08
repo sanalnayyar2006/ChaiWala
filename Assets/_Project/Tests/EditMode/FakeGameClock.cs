@@ -32,6 +32,13 @@ namespace ChaiWala.Tests.EditMode
             DayEnded?.Invoke(Day);
         }
 
+        public void Restore(int day, float timeOfDayHours, bool isDayActive)
+        {
+            Day = day;
+            TimeOfDayHours = timeOfDayHours;
+            IsDayActive = isDayActive;
+        }
+
         public void Pause() => IsPaused = true;
 
         public void Resume() => IsPaused = false;

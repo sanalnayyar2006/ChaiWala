@@ -26,6 +26,13 @@ namespace ChaiWala.Gameplay.Rush
 
         public bool IsWalking { get; private set; }
 
+        internal void Restore(Vector2 position, Vector2 target, bool isWalking)
+        {
+            Position = position;
+            Target = isWalking ? target : position;
+            IsWalking = isWalking;
+        }
+
         internal void WalkTo(Vector2 target)
         {
             Target = target;

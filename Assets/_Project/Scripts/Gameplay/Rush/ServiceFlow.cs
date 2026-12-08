@@ -21,6 +21,14 @@ namespace ChaiWala.Gameplay.Rush
         WalkingToServe,
     }
 
+    /// <summary>A tap remembered while the chai wala was busy, run when he is free.</summary>
+    public enum PendingTap
+    {
+        None,
+        Customer,
+        Stove,
+    }
+
     /// <summary>
     /// The chai wala's job: tap the front customer (walk over, take the order), tap the stove
     /// (walk over, brew), tap the stove when ready (take the cup, walk back, serve for price + tip).
@@ -29,13 +37,6 @@ namespace ChaiWala.Gameplay.Rush
     /// </summary>
     public sealed class ServiceFlow
     {
-        private enum PendingTap
-        {
-            None,
-            Customer,
-            Stove,
-        }
-
         private readonly ChaiWalaCharacter _character;
         private readonly Stove _stove;
         private readonly CustomerQueue _queue;
@@ -62,6 +63,24 @@ namespace ChaiWala.Gameplay.Rush
 
         /// <summary>Raised with the customer and the coins earned (price + tip).</summary>
         public event Action<Customer, long> Served;
+
+        internal PendingTap Pending => _pending;
+
+        internal Customer PendingCustomer => _pendingCustomer;
+
+        /// <summary>Puts the service back into a saved state. The character and stove are restored separately.</summary>
+        internal void Restore(ServiceStep step, Customer current, PendingTap pending, Customer pendingCustomer)
+        {
+            if (step != ServiceStep.Idle && current == null)
+            {
+                throw new ArgumentException($"Step {step} needs a current customer.", nameof(current));
+            }
+
+            Step = step;
+            CurrentCustomer = step == ServiceStep.Idle ? null : current;
+            _pending = pending == PendingTap.Customer && pendingCustomer == null ? PendingTap.None : pending;
+            _pendingCustomer = _pending == PendingTap.Customer ? pendingCustomer : null;
+        }
 
         public void TapCustomer(Customer customer)
         {

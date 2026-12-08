@@ -1,0 +1,23 @@
+using ChaiWala.Gameplay.Rush.Snapshots;
+using UnityEngine.Scripting;
+
+namespace ChaiWala.Gameplay.Progress
+{
+    /// <summary>The player's saved progress. Members are set by reflection on load, so they are preserved from IL2CPP stripping.</summary>
+    [Preserve]
+    public sealed class ProgressData
+    {
+        [Preserve] public long Coins { get; set; }
+
+        /// <summary>The clock's day: the day in progress if <see cref="Rush"/> is set, otherwise the last finished day (0 = none).</summary>
+        [Preserve] public int Day { get; set; }
+
+        /// <summary>In-game hour of the rush in progress; ignored when <see cref="Rush"/> is null.</summary>
+        [Preserve] public float TimeOfDayHours { get; set; }
+
+        [Preserve] public string StageId { get; set; }
+
+        /// <summary>The rush in progress when the game was saved, or null between days.</summary>
+        [Preserve] public RushSnapshot Rush { get; set; }
+    }
+}

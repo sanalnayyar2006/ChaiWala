@@ -1,7 +1,5 @@
-using System;
 using ChaiWala.Core.Randomness;
 using ChaiWala.Gameplay.Customers;
-using ChaiWala.Gameplay.Progression;
 using ChaiWala.Gameplay.Rush;
 using ChaiWala.UI.Game;
 using ChaiWala.UI.Hud;
@@ -23,8 +21,7 @@ namespace ChaiWala.App.Scenes
 
         public void Install(AppServices services)
         {
-            // Until save/resume exists, play starts at the first stage.
-            var stageNumber = FirstStageNumber(services);
+            var stageNumber = services.Progress.Stage.Number;
             var customers = services.Content.GetAll<CustomerDefinition>();
             var random = new SystemRandomSource();
             var layout = _rushView.CreateLayout();
@@ -41,8 +38,11 @@ namespace ChaiWala.App.Scenes
                     random,
                     customers,
                     stageNumber,
-                    layout));
-            _presenter.StartDay();
+                    layout),
+                services.Progress,
+                services.Content,
+                services.Lifecycle);
+            _presenter.Begin();
         }
 
         private void Update()
@@ -54,23 +54,6 @@ namespace ChaiWala.App.Scenes
         {
             _presenter?.Dispose();
             _presenter = null;
-        }
-
-        private static int FirstStageNumber(AppServices services)
-        {
-            var stages = services.Content.GetAll<StageDefinition>();
-            if (stages.Count == 0)
-            {
-                throw new InvalidOperationException("Content has no stages.");
-            }
-
-            var first = int.MaxValue;
-            foreach (var stage in stages)
-            {
-                first = Math.Min(first, stage.Number);
-            }
-
-            return first;
         }
     }
 }
