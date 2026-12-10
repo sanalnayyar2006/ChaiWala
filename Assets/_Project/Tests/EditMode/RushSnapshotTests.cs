@@ -13,7 +13,7 @@ namespace ChaiWala.Tests.EditMode
     public sealed class RushSnapshotTests
     {
         private const float Tolerance = 1e-4f;
-        private static readonly ServiceLayout Layout = new(Vector2.zero, Vector2.right, Vector2.left);
+        private static readonly ServiceLayout Layout = new(Vector2.zero, Vector2.right, Vector2.left, Vector2.up);
 
         private RushTestContent _content;
         private StageDefinition _stage;
@@ -92,7 +92,7 @@ namespace ChaiWala.Tests.EditMode
         }
 
         [Test]
-        public void Resume_CustomerMissingFromContent_DropsThemAndKeepsTheBatch()
+        public void Resume_CustomerMissingFromContent_DropsTheOrderAndItsBrew()
         {
             var snapshot = RoundTrip(CaptureMidBrew());
             using var resumed = Create(RestoredClock(open: true), new CoinWallet(0));
@@ -101,7 +101,39 @@ namespace ChaiWala.Tests.EditMode
 
             Assert.AreEqual(0, resumed.Queue.Customers.Count);
             Assert.AreEqual(ServiceStep.Idle, resumed.Service.Step);
-            Assert.AreEqual(StoveState.Brewing, resumed.Stove.State, "The batch can still serve a later order of that recipe.");
+            Assert.AreEqual(StoveState.Empty, resumed.Stove.State, "The cup belonged to the dropped order.");
+        }
+
+        [Test]
+        public void Resume_KeepsKettleAndFillInProgress()
+        {
+            using var session = Create(_clock, _wallet, kettleCapacity: 3);
+            session.Start();
+            session.Tick(0.01f);
+            Assert.IsTrue(session.TryStartFill(_recipe));
+            session.Tick(0.1f);
+            session.Tick(1f);
+            session.TapKettle();
+            session.Tick(0.1f);
+            Assert.AreEqual(1, session.Kettle.Cups);
+            Assert.IsTrue(session.TryStartFill(_recipe));
+            session.Tick(0.1f);
+            session.Tick(0.5f);
+            var snapshot = RoundTrip(session.CaptureSnapshot());
+
+            using var resumed = Create(RestoredClock(open: true), new CoinWallet(0), kettleCapacity: 3);
+            resumed.Resume(snapshot, new FakeContentDatabase(_stage, _recipe, _type));
+
+            Assert.AreEqual(1, resumed.Kettle.Cups);
+            Assert.AreSame(_recipe, resumed.Kettle.Recipe);
+            Assert.AreEqual(ServiceStep.Brewing, resumed.Service.Step);
+            Assert.AreSame(_recipe, resumed.Service.FillRecipe);
+            Assert.AreEqual(StoveState.Brewing, resumed.Stove.State);
+
+            resumed.Tick(0.6f);
+            resumed.TapKettle();
+            resumed.Tick(0.1f);
+            Assert.AreEqual(2, resumed.Kettle.Cups);
         }
 
         [Test]
@@ -150,7 +182,7 @@ namespace ChaiWala.Tests.EditMode
             return session.CaptureSnapshot();
         }
 
-        private RushSession Create(FakeGameClock clock, CoinWallet wallet)
+        private RushSession Create(FakeGameClock clock, CoinWallet wallet, int kettleCapacity = 1)
         {
             return new RushSession(
                 _content.Config(3, 0f, 0f, 3, walkSpeed: 100f),
@@ -160,7 +192,7 @@ namespace ChaiWala.Tests.EditMode
                 new[] { _type },
                 1,
                 Layout,
-                new FixedBrewRules());
+                new FixedBrewRules { KettleCapacity = kettleCapacity });
         }
 
         private static FakeGameClock RestoredClock(bool open)

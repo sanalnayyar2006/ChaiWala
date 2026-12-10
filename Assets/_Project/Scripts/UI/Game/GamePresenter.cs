@@ -4,6 +4,7 @@ using ChaiWala.Gameplay.Content;
 using ChaiWala.Gameplay.Progress;
 using ChaiWala.Gameplay.Rush;
 using ChaiWala.Gameplay.Rush.Snapshots;
+using ChaiWala.UI.Brewing;
 using ChaiWala.UI.Hud;
 using ChaiWala.UI.Rush;
 using ChaiWala.UI.Summary;
@@ -16,7 +17,7 @@ namespace ChaiWala.UI.Game
     /// Runs the day loop on the Game scene: resumes a saved rush or starts a new day, ticks it, saves
     /// and shows the summary when it finishes, and starts the next day when the player asks. The rush
     /// in progress is saved whenever the app is suspended or an upgrade is bought. The upgrade screen
-    /// opens from the HUD (the rush keeps running) or from the day summary.
+    /// opens from the HUD (the rush keeps running) or from the day summary. Kettle popups follow the current rush.
     /// </summary>
     public sealed class GamePresenter : IDisposable
     {
@@ -24,6 +25,7 @@ namespace ChaiWala.UI.Game
         private readonly HudPresenter _hud;
         private readonly DaySummaryView _summaryView;
         private readonly UpgradePresenter _upgrades;
+        private readonly KettlePresenter _kettle;
         private readonly Func<RushSession> _createSession;
         private readonly IProgressService _progress;
         private readonly IContentDatabase _content;
@@ -36,6 +38,7 @@ namespace ChaiWala.UI.Game
             HudPresenter hud,
             DaySummaryView summaryView,
             UpgradePresenter upgrades,
+            KettlePresenter kettle,
             Func<RushSession> createSession,
             IProgressService progress,
             IContentDatabase content,
@@ -45,6 +48,7 @@ namespace ChaiWala.UI.Game
             _hud = hud ?? throw new ArgumentNullException(nameof(hud));
             _summaryView = summaryView != null ? summaryView : throw new ArgumentNullException(nameof(summaryView));
             _upgrades = upgrades ?? throw new ArgumentNullException(nameof(upgrades));
+            _kettle = kettle ?? throw new ArgumentNullException(nameof(kettle));
             _createSession = createSession ?? throw new ArgumentNullException(nameof(createSession));
             _progress = progress ?? throw new ArgumentNullException(nameof(progress));
             _content = content ?? throw new ArgumentNullException(nameof(content));
@@ -90,6 +94,7 @@ namespace ChaiWala.UI.Game
             _upgrades.Purchased -= SaveProgress;
             _lifecycle.Suspending -= SaveProgress;
             EndSession();
+            _kettle.Dispose();
             _upgrades.Dispose();
             _hud.Dispose();
         }
@@ -102,11 +107,13 @@ namespace ChaiWala.UI.Game
             _session = _createSession();
             _session.Finished += OnRushFinished;
             _rushView.Bind(_session);
+            _kettle.Bind(_session);
             return _session;
         }
 
         private void OnRushFinished(DaySummary summary)
         {
+            _kettle.Unbind();
             Save(null);
             _summaryView.Show(summary);
         }
@@ -135,6 +142,7 @@ namespace ChaiWala.UI.Game
                 return;
             }
 
+            _kettle.Unbind();
             _session.Finished -= OnRushFinished;
             _session.Dispose();
             _session = null;

@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace ChaiWala.Tests.EditMode
 {
-    /// <summary>Layout: start (0,0), counter (2,0), stove (0,0). Walk speed 1 unit/s, brew 3 s.</summary>
+    /// <summary>Layout: start (0,0), counter (2,0), stove (0,0), kettle (0,2). Walk speed 1 unit/s, brew 3 s.</summary>
     public sealed class ServiceFlowTests
     {
         private RushTestContent _content;
@@ -15,6 +15,7 @@ namespace ChaiWala.Tests.EditMode
         private CustomerDefinition _type;
         private CustomerQueue _queue;
         private Stove _stove;
+        private Kettle _kettle;
         private ChaiWalaCharacter _character;
         private CoinWallet _wallet;
         private ServiceFlow _flow;
@@ -32,7 +33,15 @@ namespace ChaiWala.Tests.EditMode
             _character = new ChaiWalaCharacter(Vector2.zero, 1f);
             _wallet = new CoinWallet(0);
             _brewRules = new FixedBrewRules();
-            _flow = new ServiceFlow(_character, _stove, _queue, _wallet, new ServiceLayout(Vector2.zero, new Vector2(2f, 0f), Vector2.zero), _brewRules);
+            _kettle = new Kettle(_brewRules);
+            _flow = new ServiceFlow(
+                _character,
+                _stove,
+                _kettle,
+                _queue,
+                _wallet,
+                new ServiceLayout(Vector2.zero, new Vector2(2f, 0f), Vector2.zero, new Vector2(0f, 2f)),
+                _brewRules);
         }
 
         [TearDown]
@@ -83,42 +92,170 @@ namespace ChaiWala.Tests.EditMode
         }
 
         [Test]
-        public void LeftoverCup_ServesNextSameOrderWithoutBrewing()
+        public void OrderBrew_MakesOneCup_StoveEmptyAfterServing()
         {
-            _brewRules.CupsPerBrew = 2;
+            _brewRules.KettleCapacity = 5;
+
             ServeFront(Join());
-            Assert.AreEqual(StoveState.Ready, _stove.State);
-            Assert.AreEqual(1, _stove.Cups);
-            var second = Join();
 
-            _flow.TapCustomer(second);
-            Tick(2f);
-            _flow.TapStove();
-            Tick(2f);
-
-            Assert.AreEqual(ServiceStep.WalkingToServe, _flow.Step, "Took the waiting cup instead of brewing.");
             Assert.AreEqual(StoveState.Empty, _stove.State);
-            Tick(2f);
-            Assert.AreEqual(CustomerState.Served, second.State);
+            Assert.IsTrue(_kettle.IsEmpty);
         }
 
         [Test]
-        public void LeftoverOfOtherRecipe_IsThrownAwayAndANewBatchBrews()
+        public void StoveTap_WithoutOrder_AsksForFillRecipe()
         {
-            _brewRules.CupsPerBrew = 2;
-            ServeFront(Join());
-            var masala = _content.Recipe("masala", _content.Stage(1), 15, 3f);
-            var other = new Customer(_type, masala);
-            _queue.TryJoin(other);
+            var asked = 0;
+            _flow.FillRecipeRequested += () => asked++;
 
-            _flow.TapCustomer(other);
-            Tick(2f);
             _flow.TapStove();
+
+            Assert.AreEqual(1, asked);
+            Assert.AreEqual(ServiceStep.Idle, _flow.Step);
+        }
+
+        [Test]
+        public void StoveTap_WithoutOrder_KettleFull_DoesNotAsk()
+        {
+            Fill(_chai);
+            var asked = 0;
+            _flow.FillRecipeRequested += () => asked++;
+
+            _flow.TapStove();
+
+            Assert.AreEqual(0, asked);
+        }
+
+        [Test]
+        public void Fill_BrewsOneCup_ThenKettleTapPoursIt()
+        {
+            _brewRules.KettleCapacity = 3;
+
+            Assert.IsTrue(_flow.TryStartFill(_chai));
+            Assert.AreEqual(ServiceStep.WalkingToBrew, _flow.Step);
+            Tick(0.01f);
+            Assert.AreEqual(ServiceStep.Brewing, _flow.Step);
+            Assert.AreSame(_chai, _flow.FillRecipe);
+
+            _flow.TapKettle();
+            Assert.AreEqual(ServiceStep.Brewing, _flow.Step, "Still brewing: the tap waits.");
+            Tick(3f);
+            Assert.AreEqual(ServiceStep.WalkingToPour, _flow.Step, "Remembered kettle tap runs when the cup is ready.");
+            Assert.AreEqual(StoveState.Empty, _stove.State);
             Tick(2f);
+
+            Assert.AreEqual(ServiceStep.Idle, _flow.Step);
+            Assert.IsNull(_flow.FillRecipe);
+            Assert.AreEqual(1, _kettle.Cups);
+            Assert.AreSame(_chai, _kettle.Recipe);
+        }
+
+        [Test]
+        public void StoveTap_DuringFill_DoesNotPour()
+        {
+            _flow.TryStartFill(_chai);
+            Tick(0.01f);
+            Tick(3f);
+
+            _flow.TapStove();
 
             Assert.AreEqual(ServiceStep.Brewing, _flow.Step);
-            Assert.AreSame(masala, _stove.Recipe);
-            Assert.AreEqual(2, _stove.Cups);
+            Assert.AreEqual(StoveState.Ready, _stove.State);
+        }
+
+        [Test]
+        public void KettleCup_ServesMatchingOrderWithoutBrewing()
+        {
+            Fill(_chai);
+            var customer = Join();
+            _flow.TapCustomer(customer);
+            Tick(3f);
+
+            _flow.TapKettle();
+            Assert.AreEqual(ServiceStep.WalkingToKettle, _flow.Step);
+            Tick(3f);
+            Assert.AreEqual(ServiceStep.WalkingToServe, _flow.Step);
+            Assert.IsTrue(_kettle.IsEmpty);
+            Assert.AreEqual(StoveState.Empty, _stove.State);
+            Tick(3f);
+
+            Assert.AreEqual(CustomerState.Served, customer.State);
+            Assert.AreEqual(12, _wallet.Balance);
+        }
+
+        [Test]
+        public void KettleTap_WithOtherRecipeInside_IsIgnored()
+        {
+            var masala = _content.Recipe("masala", _content.Stage(1), 15, 3f);
+            Fill(masala);
+            var customer = Join();
+            _flow.TapCustomer(customer);
+            Tick(3f);
+
+            _flow.TapKettle();
+
+            Assert.AreEqual(ServiceStep.HoldingOrder, _flow.Step);
+        }
+
+        [Test]
+        public void TryStartFill_RefusesOtherRecipeOrFullKettle()
+        {
+            _brewRules.KettleCapacity = 2;
+            var masala = _content.Recipe("masala", _content.Stage(1), 15, 3f);
+            Fill(_chai);
+
+            Assert.IsFalse(_flow.TryStartFill(masala), "Holds a different recipe.");
+            Fill(_chai);
+            Assert.AreEqual(2, _kettle.Cups);
+            Assert.IsFalse(_flow.TryStartFill(_chai), "Full.");
+            Assert.AreEqual(ServiceStep.Idle, _flow.Step);
+        }
+
+        [Test]
+        public void TryStartFill_WhileHoldingOrder_IsRefused()
+        {
+            _flow.TapCustomer(Join());
+            Tick(2f);
+
+            Assert.IsFalse(_flow.TryStartFill(_chai));
+            Assert.AreEqual(ServiceStep.HoldingOrder, _flow.Step);
+        }
+
+        [Test]
+        public void KettleTap_WhenIdleWithCups_AsksToEmpty()
+        {
+            var asked = 0;
+            _flow.EmptyKettleRequested += () => asked++;
+            _flow.TapKettle();
+            Assert.AreEqual(0, asked, "Nothing to empty.");
+
+            Fill(_chai);
+            _flow.TapKettle();
+
+            Assert.AreEqual(1, asked);
+            Assert.IsTrue(_flow.TryEmptyKettle());
+            Assert.IsTrue(_kettle.IsEmpty);
+        }
+
+        [Test]
+        public void TryEmptyKettle_WhileBusy_IsRefused()
+        {
+            Fill(_chai);
+            _flow.TapCustomer(Join());
+
+            Assert.IsFalse(_flow.TryEmptyKettle());
+            Assert.AreEqual(1, _kettle.Cups);
+        }
+
+        /// <summary>Brews one cup of <paramref name="recipe"/> and pours it into the kettle; ends idle at the kettle.</summary>
+        private void Fill(RecipeDefinition recipe)
+        {
+            Assert.IsTrue(_flow.TryStartFill(recipe));
+            Tick(3f);
+            Tick(3f);
+            _flow.TapKettle();
+            Tick(3f);
+            Assert.AreEqual(ServiceStep.Idle, _flow.Step);
         }
 
         private void ServeFront(Customer customer)
@@ -140,13 +277,6 @@ namespace ChaiWala.Tests.EditMode
 
             _flow.TapCustomer(second);
 
-            Assert.AreEqual(ServiceStep.Idle, _flow.Step);
-        }
-
-        [Test]
-        public void StoveTap_WithoutOrder_IsIgnored()
-        {
-            _flow.TapStove();
             Assert.AreEqual(ServiceStep.Idle, _flow.Step);
         }
 

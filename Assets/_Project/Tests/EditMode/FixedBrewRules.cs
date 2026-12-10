@@ -3,10 +3,10 @@ using ChaiWala.Gameplay.Rush;
 
 namespace ChaiWala.Tests.EditMode
 {
-    /// <summary>Brews at each recipe's base time with a set number of cups.</summary>
+    /// <summary>Brews at each recipe's base time; the kettle holds a set number of cups.</summary>
     public sealed class FixedBrewRules : IBrewRules
     {
-        public int CupsPerBrew { get; set; } = 1;
+        public int KettleCapacity { get; set; } = 1;
 
         public float BrewSeconds(RecipeDefinition recipe) => recipe.BrewSeconds;
     }

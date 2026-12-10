@@ -1,6 +1,8 @@
 using System.Collections;
 using System.IO;
 using ChaiWala.App;
+using ChaiWala.Core.Interaction;
+using ChaiWala.UI.Brewing;
 using ChaiWala.UI.Hud;
 using ChaiWala.UI.Rush;
 using ChaiWala.UI.Summary;
@@ -20,34 +22,44 @@ namespace ChaiWala.Tests.PlayMode
         private const string SummaryPanelChildName = "Panel";
         private const string ProgressSaveFile = "saves/progress.json";
 
-        private string _progressPath;
-        private string _backupPath;
+        private const string BackupSuffix = ".bak";
+        private const string SetAsideSuffix = ".testbackup";
 
-        /// <summary>Moves any real progress save aside so the test starts a new game, and puts it back after.</summary>
+        private string[] _savePaths;
+
+        /// <summary>
+        /// Moves any real progress save and its backup aside so the test starts a new game (the game
+        /// loads the backup when the main file is missing), and puts them back after.
+        /// </summary>
         [SetUp]
         public void SetAsideProgress()
         {
-            _progressPath = Path.Combine(Application.persistentDataPath, ProgressSaveFile);
-            _backupPath = _progressPath + ".testbackup";
-            if (File.Exists(_progressPath))
+            var progressPath = Path.Combine(Application.persistentDataPath, ProgressSaveFile);
+            _savePaths = new[] { progressPath, progressPath + BackupSuffix };
+            foreach (var path in _savePaths)
             {
-                File.Move(_progressPath, _backupPath);
+                if (File.Exists(path))
+                {
+                    File.Move(path, path + SetAsideSuffix);
+                }
             }
         }
 
         [TearDown]
         public void RestoreProgress()
         {
-            // Remove anything the test saved (an upgrade purchase saves straight away).
-            if (File.Exists(_progressPath))
+            foreach (var path in _savePaths)
             {
-                File.Delete(_progressPath);
-            }
+                // Remove anything the test saved (an upgrade purchase saves straight away).
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
 
-            if (File.Exists(_backupPath))
-            {
-                File.Copy(_backupPath, _progressPath, overwrite: true);
-                File.Delete(_backupPath);
+                if (File.Exists(path + SetAsideSuffix))
+                {
+                    File.Move(path + SetAsideSuffix, path);
+                }
             }
         }
 
@@ -97,7 +109,36 @@ namespace ChaiWala.Tests.PlayMode
 
             Assert.AreEqual("Level 2/6", stoveRow.transform.Find("Level").GetComponent<TMP_Text>().text);
             Assert.AreNotEqual(coins, hud.transform.Find("Coins").GetComponent<TMP_Text>().text, "Coins were spent.");
-            Assert.IsTrue(File.Exists(_progressPath), "A purchase saves progress.");
+            Assert.IsTrue(File.Exists(_savePaths[0]), "A purchase saves progress.");
+        }
+
+        [UnityTest]
+        public IEnumerator StoveTap_WithoutOrder_OpensRecipePicker_AndStartsAKettleFill()
+        {
+            yield return EnterGame();
+
+            var picker = Object.FindAnyObjectByType<RecipePickerView>();
+            Assert.IsFalse(picker.IsOpen, "Picker starts hidden.");
+            var kettleLabel = GameObject.Find("Kettle").transform.Find("ContentsLabel").GetComponentInChildren<TMP_Text>();
+            Assert.AreEqual("Empty 0/1", kettleLabel.text);
+
+            Object.FindAnyObjectByType<StoveView>().OnTapped(default(TapContext));
+            Assert.IsTrue(picker.IsOpen, "Stove tap with no order asks for a recipe.");
+
+            var options = Object.FindObjectsByType<RecipeOptionView>(FindObjectsSortMode.None);
+            Assert.AreEqual(2, options.Length, "Stage 1 offers its two recipes (cutting, adrak).");
+            options[0].GetComponent<Button>().onClick.Invoke();
+            Assert.IsFalse(picker.IsOpen);
+
+            var stoveLabel = GameObject.Find("Stove").transform.Find("RecipeLabel").GetComponentInChildren<TMP_Text>();
+            var waited = 0f;
+            while (stoveLabel.text.Length == 0 && waited < 5f)
+            {
+                waited += Time.deltaTime;
+                yield return null;
+            }
+
+            Assert.IsNotEmpty(stoveLabel.text, "The chai wala walked to the stove and started brewing.");
         }
 
         private static IEnumerator EnterGame()

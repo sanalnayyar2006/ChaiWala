@@ -12,6 +12,9 @@ namespace ChaiWala.Gameplay.Rush.Snapshots
         /// <summary>Queue index of the customer being served, or <see cref="NoCustomer"/>.</summary>
         [Preserve] public int CurrentCustomerIndex { get; set; } = NoCustomer;
 
+        /// <summary>Recipe being brewed for the kettle, or null when no fill is in progress.</summary>
+        [Preserve] public string FillRecipeId { get; set; }
+
         [Preserve] public PendingTap PendingTap { get; set; }
 
         /// <summary>Queue index of the customer in a remembered tap, or <see cref="NoCustomer"/>.</summary>

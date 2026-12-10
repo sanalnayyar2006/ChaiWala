@@ -25,9 +25,9 @@ namespace ChaiWala.Gameplay.Rush
     }
 
     /// <summary>
-    /// One day's rush: starts the clock, spawns customers into the queue, runs the stove and the
-    /// chai wala's service, and reports a <see cref="DaySummary"/> when the rush is over and the
-    /// last order in progress is done. Call <see cref="Tick"/> every frame.
+    /// One day's rush: starts the clock, spawns customers into the queue, runs the stove, the kettle
+    /// and the chai wala's service, and reports a <see cref="DaySummary"/> when the rush is over and
+    /// the last job in progress is done. The kettle starts each day empty. Call <see cref="Tick"/> every frame.
     /// </summary>
     public sealed class RushSession : IDisposable
     {
@@ -57,8 +57,9 @@ namespace ChaiWala.Gameplay.Rush
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             Queue = new CustomerQueue(config.QueueCapacity);
             Stove = new Stove();
+            Kettle = new Kettle(brewRules);
             Character = new ChaiWalaCharacter(layout.Start, config.WalkSpeed);
-            Service = new ServiceFlow(Character, Stove, Queue, wallet, layout, brewRules);
+            Service = new ServiceFlow(Character, Stove, Kettle, Queue, wallet, layout, brewRules);
             _spawner = new CustomerSpawner(config, random, customers, stageNumber);
 
             _spawner.Spawned += OnSpawned;
@@ -71,6 +72,11 @@ namespace ChaiWala.Gameplay.Rush
         public CustomerQueue Queue { get; }
 
         public Stove Stove { get; }
+
+        public Kettle Kettle { get; }
+
+        /// <summary>Recipes ordered at this stage, offered when filling the kettle.</summary>
+        public IReadOnlyList<RecipeDefinition> FillRecipes => _spawner.Orders;
 
         public ChaiWalaCharacter Character { get; }
 
@@ -122,9 +128,10 @@ namespace ChaiWala.Gameplay.Rush
             }
 
             var savedCustomers = RestoreQueue(snapshot.Queue, content);
-            RestoreStove(snapshot.Stove ?? new StoveSnapshot(), content);
+            RestoreKettle(snapshot.Kettle ?? new KettleSnapshot(), content);
             RestoreCharacter(snapshot.Character ?? new CharacterSnapshot());
-            RestoreService(snapshot.Service ?? new ServiceSnapshot(), savedCustomers);
+            RestoreService(snapshot.Service ?? new ServiceSnapshot(), savedCustomers, content);
+            RestoreStove(snapshot.Stove ?? new StoveSnapshot(), content);
             _spawner.Restore(snapshot.SpawnedCount, snapshot.SecondsUntilNextArrival, snapshot.SpawnerStopped);
             _served = Math.Max(0, snapshot.Served);
             _lost = Math.Max(0, snapshot.Lost);
@@ -168,7 +175,11 @@ namespace ChaiWala.Gameplay.Rush
                     RecipeId = Stove.Recipe != null ? Stove.Recipe.Id : null,
                     ElapsedSeconds = Stove.ElapsedSeconds,
                     BrewSeconds = Stove.BrewSeconds,
-                    Cups = Stove.Cups,
+                },
+                Kettle = new KettleSnapshot
+                {
+                    RecipeId = Kettle.Recipe != null ? Kettle.Recipe.Id : null,
+                    Cups = Kettle.Cups,
                 },
                 Character = new CharacterSnapshot
                 {
@@ -182,6 +193,7 @@ namespace ChaiWala.Gameplay.Rush
                 {
                     Step = Service.Step,
                     CurrentCustomerIndex = IndexInQueue(Service.CurrentCustomer),
+                    FillRecipeId = Service.FillRecipe != null ? Service.FillRecipe.Id : null,
                     PendingTap = Service.Pending,
                     PendingCustomerIndex = IndexInQueue(Service.PendingCustomer),
                 },
@@ -236,6 +248,26 @@ namespace ChaiWala.Gameplay.Rush
             {
                 Service.TapStove();
             }
+        }
+
+        public void TapKettle()
+        {
+            if (Phase is RushPhase.Open or RushPhase.Closing)
+            {
+                Service.TapKettle();
+            }
+        }
+
+        /// <inheritdoc cref="ServiceFlow.TryStartFill"/>
+        public bool TryStartFill(RecipeDefinition recipe)
+        {
+            return Phase is RushPhase.Open or RushPhase.Closing && Service.TryStartFill(recipe);
+        }
+
+        /// <inheritdoc cref="ServiceFlow.TryEmptyKettle"/>
+        public bool TryEmptyKettle()
+        {
+            return Phase is RushPhase.Open or RushPhase.Closing && Service.TryEmptyKettle();
         }
 
         public void Dispose()
@@ -325,10 +357,23 @@ namespace ChaiWala.Gameplay.Rush
             return byIndex;
         }
 
+        /// <summary>Restore after the service: a brew only belongs on the stove while the service is brewing.</summary>
         private void RestoreStove(StoveSnapshot saved, IContentDatabase content)
         {
             TryGet(content, saved.RecipeId, out RecipeDefinition recipe);
-            Stove.Restore(saved.State, recipe, saved.ElapsedSeconds, saved.BrewSeconds, saved.Cups);
+            var state = Service.Step == ServiceStep.Brewing ? saved.State : StoveState.Empty;
+            Stove.Restore(state, recipe, saved.ElapsedSeconds, saved.BrewSeconds);
+            if (Service.Step == ServiceStep.Brewing && Stove.State == StoveState.Empty)
+            {
+                // The brewing recipe is gone from content: the job cannot finish, so drop it.
+                Service.Restore(ServiceStep.Idle, null, null, PendingTap.None, null);
+            }
+        }
+
+        private void RestoreKettle(KettleSnapshot saved, IContentDatabase content)
+        {
+            TryGet(content, saved.RecipeId, out RecipeDefinition recipe);
+            Kettle.Restore(recipe, saved.Cups);
         }
 
         private void RestoreCharacter(CharacterSnapshot saved)
@@ -336,18 +381,18 @@ namespace ChaiWala.Gameplay.Rush
             Character.Restore(new Vector2(saved.X, saved.Y), new Vector2(saved.TargetX, saved.TargetY), saved.IsWalking);
         }
 
-        private void RestoreService(ServiceSnapshot saved, Customer[] savedCustomers)
+        private void RestoreService(ServiceSnapshot saved, Customer[] savedCustomers, IContentDatabase content)
         {
             var current = InQueue(savedCustomers, saved.CurrentCustomerIndex);
+            TryGet(content, saved.FillRecipeId, out RecipeDefinition fill);
             var step = saved.Step;
-            if (step != ServiceStep.Idle && current == null)
+            if (!ServiceFlow.HasJobFor(step, current, fill))
             {
-                // The order's customer is gone (left before the order was taken, or removed from content).
-                // Any batch on the stove stays: its cups serve the next order of that recipe or get thrown away.
+                // The order's customer or the fill recipe is gone (left, or removed from content): drop the job.
                 step = ServiceStep.Idle;
             }
 
-            Service.Restore(step, current, saved.PendingTap, InQueue(savedCustomers, saved.PendingCustomerIndex));
+            Service.Restore(step, current, fill, saved.PendingTap, InQueue(savedCustomers, saved.PendingCustomerIndex));
         }
 
         private Customer InQueue(Customer[] savedCustomers, int index)

@@ -1,44 +1,58 @@
 using System;
 using ChaiWala.Gameplay.Economy;
+using ChaiWala.Gameplay.Recipes;
 
 namespace ChaiWala.Gameplay.Rush
 {
+    /// <summary>Values are saved as numbers: append new steps, never reorder.</summary>
     public enum ServiceStep
     {
-        /// <summary>No order in progress.</summary>
+        /// <summary>No order or kettle fill in progress.</summary>
         Idle,
 
         WalkingToTakeOrder,
 
-        /// <summary>Order taken; waiting for a stove tap.</summary>
+        /// <summary>Order taken; waiting for a stove or kettle tap.</summary>
         HoldingOrder,
 
+        /// <summary>Walking to the stove to brew the order or a kettle fill.</summary>
         WalkingToBrew,
 
-        /// <summary>At the stove while it brews or holds a ready cup.</summary>
+        /// <summary>At the stove while it brews or holds the ready cup.</summary>
         Brewing,
 
         WalkingToServe,
+
+        /// <summary>Walking to the kettle to take a stored cup for the order.</summary>
+        WalkingToKettle,
+
+        /// <summary>Carrying a freshly brewed cup to pour into the kettle.</summary>
+        WalkingToPour,
     }
 
-    /// <summary>A tap remembered while the chai wala was busy, run when he is free.</summary>
+    /// <summary>A tap remembered while the chai wala was busy, run when he is free. Saved as a number: append only.</summary>
     public enum PendingTap
     {
         None,
         Customer,
         Stove,
+        Kettle,
     }
 
     /// <summary>
-    /// The chai wala's job: tap the front customer (walk over, take the order), tap the stove
-    /// (walk over, brew), tap the stove when ready (take the cup, walk back, serve for price + tip).
-    /// One order at a time. A tap made while walking, or on a stove still brewing, is remembered
-    /// (one only) and retried when he arrives or the brew finishes.
+    /// The chai wala's job, one at a time. An order: tap the front customer (take the order), then
+    /// either tap the stove (brew one cup, tap again when ready) or tap the kettle if it holds that
+    /// recipe; he serves for price + tip. A kettle fill: tap the stove with no order (a recipe is
+    /// asked for through <see cref="FillRecipeRequested"/>), brew one cup, then tap the kettle to
+    /// pour it in. Tapping the kettle with nothing in hand asks to empty it through
+    /// <see cref="EmptyKettleRequested"/>. A tap made while walking, or while the stove is still
+    /// brewing, is remembered (one only) and retried when he arrives or the brew finishes.
     /// </summary>
     public sealed class ServiceFlow
     {
         private readonly ChaiWalaCharacter _character;
         private readonly Stove _stove;
+        private readonly Kettle _kettle;
         private readonly CustomerQueue _queue;
         private readonly ICoinWallet _wallet;
         private readonly ServiceLayout _layout;
@@ -46,13 +60,21 @@ namespace ChaiWala.Gameplay.Rush
         private PendingTap _pending;
         private Customer _pendingCustomer;
 
-        public ServiceFlow(ChaiWalaCharacter character, Stove stove, CustomerQueue queue, ICoinWallet wallet, ServiceLayout layout, IBrewRules brewRules)
+        public ServiceFlow(
+            ChaiWalaCharacter character,
+            Stove stove,
+            Kettle kettle,
+            CustomerQueue queue,
+            ICoinWallet wallet,
+            ServiceLayout layout,
+            IBrewRules brewRules)
         {
-            _brewRules = brewRules ?? throw new ArgumentNullException(nameof(brewRules));
             _character = character ?? throw new ArgumentNullException(nameof(character));
             _stove = stove ?? throw new ArgumentNullException(nameof(stove));
+            _kettle = kettle ?? throw new ArgumentNullException(nameof(kettle));
             _queue = queue ?? throw new ArgumentNullException(nameof(queue));
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
+            _brewRules = brewRules ?? throw new ArgumentNullException(nameof(brewRules));
             _layout = layout;
         }
 
@@ -61,25 +83,50 @@ namespace ChaiWala.Gameplay.Rush
         /// <summary>The customer whose order is in progress, if any.</summary>
         public Customer CurrentCustomer { get; private set; }
 
+        /// <summary>The recipe being brewed for the kettle, if a fill is in progress.</summary>
+        public RecipeDefinition FillRecipe { get; private set; }
+
         public bool IsBusy => Step != ServiceStep.Idle;
+
+        /// <summary>True when a kettle fill can start: free, standing still, and the kettle has room.</summary>
+        public bool CanStartFill => Step == ServiceStep.Idle && !_character.IsWalking && _kettle.Cups < _kettle.Capacity;
 
         /// <summary>Raised with the customer and the coins earned (price + tip).</summary>
         public event Action<Customer, long> Served;
+
+        /// <summary>The stove was tapped with no order in hand: pick a recipe and call <see cref="TryStartFill"/>.</summary>
+        public event Action FillRecipeRequested;
+
+        /// <summary>The kettle was tapped with nothing in hand while it holds cups: confirm and call <see cref="TryEmptyKettle"/>.</summary>
+        public event Action EmptyKettleRequested;
 
         internal PendingTap Pending => _pending;
 
         internal Customer PendingCustomer => _pendingCustomer;
 
-        /// <summary>Puts the service back into a saved state. The character and stove are restored separately.</summary>
-        internal void Restore(ServiceStep step, Customer current, PendingTap pending, Customer pendingCustomer)
+        /// <summary>True if <paramref name="step"/> has the job it needs: a customer for order steps, a fill recipe for pouring, either for brewing.</summary>
+        internal static bool HasJobFor(ServiceStep step, Customer current, RecipeDefinition fill)
         {
-            if (step != ServiceStep.Idle && current == null)
+            return step switch
             {
-                throw new ArgumentException($"Step {step} needs a current customer.", nameof(current));
+                ServiceStep.Idle => true,
+                ServiceStep.WalkingToBrew or ServiceStep.Brewing => (current != null) != (fill != null),
+                ServiceStep.WalkingToPour => current == null && fill != null,
+                _ => current != null && fill == null,
+            };
+        }
+
+        /// <summary>Puts the service back into a saved state. The character, stove and kettle are restored separately.</summary>
+        internal void Restore(ServiceStep step, Customer current, RecipeDefinition fill, PendingTap pending, Customer pendingCustomer)
+        {
+            if (!HasJobFor(step, current, fill))
+            {
+                throw new ArgumentException($"Step {step} does not match the saved order or kettle fill.", nameof(step));
             }
 
             Step = step;
             CurrentCustomer = step == ServiceStep.Idle ? null : current;
+            FillRecipe = step == ServiceStep.Idle ? null : fill;
             _pending = pending == PendingTap.Customer && pendingCustomer == null ? PendingTap.None : pending;
             _pendingCustomer = _pending == PendingTap.Customer ? pendingCustomer : null;
         }
@@ -112,22 +159,82 @@ namespace ChaiWala.Gameplay.Rush
                 return;
             }
 
-            if (Step == ServiceStep.HoldingOrder && _stove.State != StoveState.Brewing)
+            switch (Step)
             {
-                WalkTo(_layout.Stove, ServiceStep.WalkingToBrew);
+                case ServiceStep.Idle:
+                    if (CanStartFill)
+                    {
+                        FillRecipeRequested?.Invoke();
+                    }
+
+                    break;
+                case ServiceStep.HoldingOrder:
+                    if (_stove.State == StoveState.Empty)
+                    {
+                        WalkTo(_layout.Stove, ServiceStep.WalkingToBrew);
+                    }
+
+                    break;
+                case ServiceStep.Brewing when CurrentCustomer != null:
+                    TakeCupFromStove(_layout.Counter, ServiceStep.WalkingToServe, PendingTap.Stove);
+                    break;
             }
-            else if (Step == ServiceStep.Brewing)
+        }
+
+        public void TapKettle()
+        {
+            if (_character.IsWalking)
             {
-                if (_stove.State == StoveState.Ready)
-                {
-                    _stove.TakeCup();
-                    WalkTo(_layout.Counter, ServiceStep.WalkingToServe);
-                }
-                else
-                {
-                    Remember(PendingTap.Stove, null);
-                }
+                Remember(PendingTap.Kettle, null);
+                return;
             }
+
+            switch (Step)
+            {
+                case ServiceStep.Idle:
+                    if (!_kettle.IsEmpty)
+                    {
+                        EmptyKettleRequested?.Invoke();
+                    }
+
+                    break;
+                case ServiceStep.HoldingOrder:
+                    if (_kettle.HasCupOf(CurrentCustomer.Order))
+                    {
+                        WalkTo(_layout.Kettle, ServiceStep.WalkingToKettle);
+                    }
+
+                    break;
+                case ServiceStep.Brewing when FillRecipe != null:
+                    TakeCupFromStove(_layout.Kettle, ServiceStep.WalkingToPour, PendingTap.Kettle);
+                    break;
+            }
+        }
+
+        /// <summary>Starts brewing one cup of <paramref name="recipe"/> for the kettle.</summary>
+        /// <returns>False if a fill cannot start now or the kettle cannot take that recipe.</returns>
+        public bool TryStartFill(RecipeDefinition recipe)
+        {
+            if (!CanStartFill || !_kettle.CanPour(recipe) || _stove.State != StoveState.Empty)
+            {
+                return false;
+            }
+
+            FillRecipe = recipe;
+            WalkTo(_layout.Stove, ServiceStep.WalkingToBrew);
+            return true;
+        }
+
+        /// <returns>False if the chai wala is busy, so the kettle was left as it was.</returns>
+        public bool TryEmptyKettle()
+        {
+            if (Step != ServiceStep.Idle)
+            {
+                return false;
+            }
+
+            _kettle.Empty();
+            return true;
         }
 
         /// <summary>Call after ticking the stove.</summary>
@@ -138,7 +245,9 @@ namespace ChaiWala.Gameplay.Rush
                 OnArrived();
                 RunPending();
             }
-            else if (Step == ServiceStep.Brewing && _stove.State == StoveState.Ready && _pending == PendingTap.Stove)
+            else if (Step == ServiceStep.Brewing
+                     && _stove.State == StoveState.Ready
+                     && _pending is PendingTap.Stove or PendingTap.Kettle)
             {
                 RunPending();
             }
@@ -156,13 +265,32 @@ namespace ChaiWala.Gameplay.Rush
                     }
                     else
                     {
-                        CurrentCustomer = null;
-                        Step = ServiceStep.Idle;
+                        FinishJob();
                     }
 
                     break;
                 case ServiceStep.WalkingToBrew:
-                    BrewOrTakeLeftover();
+                    StartBrew();
+                    break;
+                case ServiceStep.WalkingToKettle:
+                    if (_kettle.HasCupOf(CurrentCustomer.Order))
+                    {
+                        _kettle.TakeCup();
+                        WalkTo(_layout.Counter, ServiceStep.WalkingToServe);
+                    }
+                    else
+                    {
+                        Step = ServiceStep.HoldingOrder;
+                    }
+
+                    break;
+                case ServiceStep.WalkingToPour:
+                    if (_kettle.CanPour(FillRecipe))
+                    {
+                        _kettle.Pour(FillRecipe);
+                    }
+
+                    FinishJob();
                     break;
                 case ServiceStep.WalkingToServe:
                     Serve();
@@ -170,24 +298,38 @@ namespace ChaiWala.Gameplay.Rush
             }
         }
 
-        /// <summary>A waiting cup of the same recipe is taken straight away; otherwise leftovers are thrown away and a new batch starts.</summary>
-        private void BrewOrTakeLeftover()
+        private void StartBrew()
         {
-            var order = CurrentCustomer.Order;
-            if (_stove.State == StoveState.Ready && _stove.Recipe == order)
+            var recipe = CurrentCustomer != null ? CurrentCustomer.Order : FillRecipe;
+            if (_stove.State != StoveState.Empty)
             {
-                _stove.TakeCup();
-                WalkTo(_layout.Counter, ServiceStep.WalkingToServe);
+                if (CurrentCustomer != null)
+                {
+                    Step = ServiceStep.HoldingOrder;
+                }
+                else
+                {
+                    FinishJob();
+                }
+
                 return;
             }
 
+            _stove.StartBrew(recipe, _brewRules.BrewSeconds(recipe));
+            Step = ServiceStep.Brewing;
+        }
+
+        private void TakeCupFromStove(UnityEngine.Vector2 destination, ServiceStep step, PendingTap retry)
+        {
             if (_stove.State == StoveState.Ready)
             {
-                _stove.Discard();
+                _stove.TakeCup();
+                WalkTo(destination, step);
             }
-
-            _stove.StartBrew(order, _brewRules.BrewSeconds(order), _brewRules.CupsPerBrew);
-            Step = ServiceStep.Brewing;
+            else
+            {
+                Remember(retry, null);
+            }
         }
 
         private void Serve()
@@ -197,9 +339,15 @@ namespace ChaiWala.Gameplay.Rush
             customer.Serve();
             _queue.RemoveServed(customer);
             _wallet.Add(coins);
-            CurrentCustomer = null;
-            Step = ServiceStep.Idle;
+            FinishJob();
             Served?.Invoke(customer, coins);
+        }
+
+        private void FinishJob()
+        {
+            CurrentCustomer = null;
+            FillRecipe = null;
+            Step = ServiceStep.Idle;
         }
 
         private void WalkTo(UnityEngine.Vector2 target, ServiceStep step)
@@ -226,13 +374,17 @@ namespace ChaiWala.Gameplay.Rush
             _pending = PendingTap.None;
             _pendingCustomer = null;
 
-            if (tap == PendingTap.Customer)
+            switch (tap)
             {
-                TapCustomer(customer);
-            }
-            else if (tap == PendingTap.Stove)
-            {
-                TapStove();
+                case PendingTap.Customer:
+                    TapCustomer(customer);
+                    break;
+                case PendingTap.Stove:
+                    TapStove();
+                    break;
+                case PendingTap.Kettle:
+                    TapKettle();
+                    break;
             }
         }
     }

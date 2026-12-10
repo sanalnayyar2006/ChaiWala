@@ -5,11 +5,12 @@ namespace ChaiWala.Gameplay.Rush
     /// <summary>World points the chai wala walks between, supplied by the scene.</summary>
     public readonly struct ServiceLayout
     {
-        public ServiceLayout(Vector2 start, Vector2 counter, Vector2 stove)
+        public ServiceLayout(Vector2 start, Vector2 counter, Vector2 stove, Vector2 kettle)
         {
             Start = start;
             Counter = counter;
             Stove = stove;
+            Kettle = kettle;
         }
 
         public Vector2 Start { get; }
@@ -18,5 +19,7 @@ namespace ChaiWala.Gameplay.Rush
         public Vector2 Counter { get; }
 
         public Vector2 Stove { get; }
+
+        public Vector2 Kettle { get; }
     }
 }

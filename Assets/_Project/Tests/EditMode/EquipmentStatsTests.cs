@@ -29,7 +29,7 @@ namespace ChaiWala.Tests.EditMode
                 .Build();
             var kettle = _content.Equipment("kettle")
                 .Tier("Kettle", _stage, 0, 1, 1f, 10)
-                .PerLevel(StatType.BatchSize, StatOperation.Add, 1f)
+                .PerLevel(StatType.KettleCapacity, StatOperation.Add, 1f)
                 .Build();
             var tandoor = _content.Equipment("tandoor")
                 .Tier("Tandoor", _stage, 50, 1, 1f, 2)
@@ -47,7 +47,7 @@ namespace ChaiWala.Tests.EditMode
         public void LevelOne_HasNoPerLevelEffect()
         {
             Assert.AreEqual(3f, _stats.Evaluate(StatType.BrewTime, 3f), Tolerance);
-            Assert.AreEqual(1f, _stats.Evaluate(StatType.BatchSize, 1f), Tolerance);
+            Assert.AreEqual(1f, _stats.Evaluate(StatType.KettleCapacity, 1f), Tolerance);
         }
 
         [Test]
@@ -65,7 +65,7 @@ namespace ChaiWala.Tests.EditMode
             _upgrades.TryBuy(_inventory.Lines[1]);
             _upgrades.TryBuy(_inventory.Lines[1]);
 
-            Assert.AreEqual(3f, _stats.Evaluate(StatType.BatchSize, 1f), Tolerance);
+            Assert.AreEqual(3f, _stats.Evaluate(StatType.KettleCapacity, 1f), Tolerance);
         }
 
         [Test]
@@ -87,7 +87,7 @@ namespace ChaiWala.Tests.EditMode
             _upgrades.TryBuy(_inventory.Lines[1]);
 
             Assert.AreEqual(3f, rules.BrewSeconds(recipe), Tolerance);
-            Assert.AreEqual(2, rules.CupsPerBrew);
+            Assert.AreEqual(2, rules.KettleCapacity);
         }
     }
 }

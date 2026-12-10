@@ -187,3 +187,50 @@ Everything below this line still needs documenting.
 - Rows don't describe the effect yet (for example "Brew time −25%").
 - There's no purchase feedback (sound, haptics, pop); that's the Tap UX and polish backlog.
 - Only Stage 1 content exists, so tier unlocks and stage gates are tested but not yet visible in game.
+
+---
+
+## Epic 04, deliverable 1 (rework): the kettle as storage
+
+**Why:** in playtesting, a Kettle upgrade made the stove brew two cups for every order. The user wants the stove to brew only what the customer ordered, and the kettle to be a store of ready cups that the player fills on purpose. The kettle batches described in the entry above are **superseded** by this.
+
+**Agreed rules:**
+- **The stove brews 1 cup per brew**, always. Batches and leftovers are gone.
+- **The kettle stores ready cups of one recipe.** Capacity is 1 + 1 per Kettle level (the line's max level is 10, so 10 cups). Capacity is read live, so an upgrade applies at once.
+- **Filling:**
+  1. With no order in hand, tap the stove. The **recipe picker** opens.
+  2. Pick a recipe. The chai wala walks to the stove and brews 1 cup.
+  3. When it's ready, tap the kettle. He carries the cup over and pours it in.
+  - The picker lists the recipes customers can order at this stage. Recipes the kettle can't take are greyed out (it holds a different recipe or it's full), and when the kettle is full the stove tap does nothing.
+- **Serving from the kettle:** holding an order, tap the kettle. If it holds that recipe, he takes a cup and serves it, and the stove stays free. A kettle with a different recipe ignores the tap.
+- **Emptying:** tap the kettle with nothing in hand while it holds cups. An **"Empty the kettle?"** confirm opens; Empty throws the cups away.
+- Taps made while he's walking or brewing are remembered (one only), including kettle taps.
+- **Assumption to confirm:** the kettle starts each day empty, since it's part of the day's rush.
+
+**Built:**
+- **`Gameplay/Rush`:**
+  - New `Kettle`: `Recipe`, `Cups`, a live `Capacity`, `CanPour`, `HasCupOf`, internal `Pour`/`TakeCup`/`Empty`/`Restore`, and a `Changed` event.
+  - `Stove` is back to a single cup (`StartBrew(recipe, seconds)`), with no `Cups` and no `Discard`.
+  - `IBrewRules.CupsPerBrew` is now `KettleCapacity`, and `RushConfig._cupsPerBrew` is now `_kettleCapacity` (1).
+  - `StatType.BatchSize` is renamed `KettleCapacity`. The value is still 2, so assets are unchanged.
+- **`ServiceFlow`:**
+  - Two new steps: `WalkingToKettle` (fetching a cup for an order) and `WalkingToPour` (carrying a filled cup). `PendingTap` gains `Kettle`. Both are appended, so saved numbers keep their meaning.
+  - `FillRecipe` holds the recipe of a fill in progress.
+  - Two new events: `FillRecipeRequested` and `EmptyKettleRequested`.
+  - New methods: `TapKettle`, `TryStartFill`, `TryEmptyKettle`, and `HasJobFor` for save validation.
+- **`RushSession`:** adds `Kettle`, `FillRecipes` (distinct orders from the spawner), `TapKettle`, `TryStartFill` and `TryEmptyKettle`.
+- **`ServiceLayout`:** adds a `Kettle` point.
+- **Save:**
+  - `RushSnapshot.Kettle` (recipe id and cups) and `ServiceSnapshot.FillRecipeId` are new. `StoveSnapshot.Cups` is removed.
+  - On resume, the stove's brew is restored only when the service is mid-brew. A job whose customer or recipe is gone is dropped, along with its cup.
+- **UI:**
+  - World: `KettleView`, which shows "Recipe n/capacity" or "Empty 0/capacity" and is tappable. It sits next to the stove, and `RushView` gains `_kettle` and `_kettlePoint`.
+  - Popups: the `UI/Brewing` folder holds `RecipePickerView` (options copied from a template, plus Cancel), `RecipeOptionView` and `KettlePresenter`. `UI/Common/ConfirmDialogView` is a reusable yes/no popup.
+  - The rush keeps running while either popup is open. `GamePresenter` binds the kettle popups to each rush and closes them when the rush ends.
+  - The stove label no longer shows "xN".
+
+**Tests:**
+- New: `KettleTests`, and in `ServiceFlowTests`: fill, serve from the kettle, picker and empty requests, and refusals.
+- New `RushSnapshotTests` case: resume with the kettle and a fill in progress.
+- New PlayMode test: a stove tap opens the picker and starts a fill.
+- PlayMode tests now also set aside `progress.json.bak`. The game loads the backup when the main file is missing, so a real save used to leak into tests.

@@ -12,8 +12,8 @@ namespace ChaiWala.Gameplay.Stats
         /// <summary>Orders that can brew at the same time (double burner).</summary>
         BrewSlots = 1,
 
-        /// <summary>Cups made per brew (deg, dispenser).</summary>
-        BatchSize = 2,
+        /// <summary>Ready cups the kettle line can store (kettle, deg, dispenser).</summary>
+        KettleCapacity = 2,
 
         /// <summary>Customers who can sit at once (seating).</summary>
         Seats = 3,

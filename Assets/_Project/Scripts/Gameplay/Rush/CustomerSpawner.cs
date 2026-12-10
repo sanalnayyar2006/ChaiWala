@@ -38,7 +38,12 @@ namespace ChaiWala.Gameplay.Rush
             {
                 throw new InvalidOperationException($"No customer with an unlocked order is available at stage {stageNumber}.");
             }
+
+            Orders = _candidates.SelectMany(candidate => candidate.Orders).Distinct().ToList();
         }
+
+        /// <summary>Every recipe an arriving customer can order, without repeats.</summary>
+        public IReadOnlyList<RecipeDefinition> Orders { get; }
 
         public int SpawnedCount { get; private set; }
 

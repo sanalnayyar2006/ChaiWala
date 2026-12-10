@@ -4,7 +4,7 @@ using ChaiWala.Gameplay.Stats;
 
 namespace ChaiWala.Gameplay.Rush
 {
-    /// <summary>Applies <see cref="StatType.BrewTime"/> and <see cref="StatType.BatchSize"/> to the recipe and rush config.</summary>
+    /// <summary>Applies <see cref="StatType.BrewTime"/> and <see cref="StatType.KettleCapacity"/> to the recipe and rush config.</summary>
     public sealed class BrewRules : IBrewRules
     {
         /// <summary>Shortest brew allowed, however many speed upgrades stack up.</summary>
@@ -22,11 +22,11 @@ namespace ChaiWala.Gameplay.Rush
             _config = config != null ? config : throw new ArgumentNullException(nameof(config));
         }
 
-        public int CupsPerBrew
+        public int KettleCapacity
         {
             get
             {
-                var cups = _stats.Evaluate(StatType.BatchSize, _config.CupsPerBrew);
+                var cups = _stats.Evaluate(StatType.KettleCapacity, _config.KettleCapacity);
                 return Math.Max(1, (int)Math.Floor(cups + CupRoundingTolerance));
             }
         }

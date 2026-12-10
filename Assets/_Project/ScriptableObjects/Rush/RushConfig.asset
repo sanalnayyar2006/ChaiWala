@@ -17,4 +17,4 @@ MonoBehaviour:
   _maxArrivalGapSeconds: 14
   _queueCapacity: 3
   _walkSpeed: 6
-  _cupsPerBrew: 1
+  _kettleCapacity: 1

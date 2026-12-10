@@ -1,6 +1,8 @@
 using ChaiWala.Core.Randomness;
 using ChaiWala.Gameplay.Customers;
 using ChaiWala.Gameplay.Rush;
+using ChaiWala.UI.Brewing;
+using ChaiWala.UI.Common;
 using ChaiWala.UI.Game;
 using ChaiWala.UI.Hud;
 using ChaiWala.UI.Rush;
@@ -18,6 +20,8 @@ namespace ChaiWala.App.Scenes
         [SerializeField] private HudView _hudView;
         [SerializeField] private DaySummaryView _summaryView;
         [SerializeField] private UpgradeScreenView _upgradeScreen;
+        [SerializeField] private RecipePickerView _recipePicker;
+        [SerializeField] private ConfirmDialogView _emptyKettleConfirm;
 
         private GamePresenter _presenter;
 
@@ -36,6 +40,7 @@ namespace ChaiWala.App.Scenes
                 hud,
                 _summaryView,
                 upgrades,
+                new KettlePresenter(_recipePicker, _emptyKettleConfirm),
                 () => new RushSession(
                     services.RushConfig,
                     services.GameClock,
