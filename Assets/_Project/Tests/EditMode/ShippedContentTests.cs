@@ -37,6 +37,17 @@ namespace ChaiWala.Tests.EditMode
         }
 
         [Test]
+        public void ShippedReputationConfig_IsAssignedAndValid()
+        {
+            var reputation = LoadAppConfig().ReputationConfig;
+            Assert.IsNotNull(reputation, "AppConfig has no reputation config assigned.");
+
+            var errors = new System.Collections.Generic.List<string>();
+            reputation.CollectErrors(errors);
+            Assert.IsEmpty(errors, string.Join("\n", errors));
+        }
+
+        [Test]
         public void ShippedEconomyConfig_IsAssignedAndValid()
         {
             var economy = LoadAppConfig().EconomyConfig;

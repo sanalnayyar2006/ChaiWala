@@ -234,3 +234,41 @@ Everything below this line still needs documenting.
 - New `RushSnapshotTests` case: resume with the kettle and a fill in progress.
 - New PlayMode test: a stove tap opens the picker and starts a fill.
 - PlayMode tests now also set aside `progress.json.bak`. The game loads the backup when the main file is missing, so a real save used to leak into tests.
+
+## Epic 04, deliverable 2: Reputation
+
+**Agreed rules:**
+- **Each customer gives a star rating:**
+
+  | Outcome | Stars |
+  |---|---|
+  | Served, patience left when the order was taken ≥ 0.66 | 5 |
+  | Served, 0.33 or more | 4 |
+  | Served, below 0.33 | 3 |
+  | Walked past (line full) | 2 |
+  | Left waiting (out of patience, or still waiting at closing) | 1 |
+
+- **Today's rating** is the average for the day. A day with no customers isn't recorded.
+- **Reputation** is the average of the last 7 recorded days. A new game starts at 3.0. Reputation updates once, at the end of the rush.
+- **Shown** in the HUD ("3.0 stars") and on the day summary (today's rating and the reputation change). The text says "stars" because LiberationSans SDF has no ★.
+- **No gameplay effects yet.** Stage gates come in deliverable 3 and the income multiplier in Epic 05.
+
+**Built:**
+- **`Gameplay/Reputation`:**
+  - `CustomerOutcome`.
+  - `ICustomerRating`.
+  - `ReputationConfig` (a ScriptableObject holding every threshold, star value, the window and the start value, plus `CollectErrors`), referenced from `AppConfig`.
+  - `IReputationService`/`ReputationService` (`Stars`, `Days`, `Changed`, `RecordDay`, and an internal `Restore` that filters invalid values).
+- **Rush:**
+  - `RushSession` rates customers on miss, leave and serve.
+  - `DaySummary` gains `Rating` and `RatedCustomers`.
+  - `RushSnapshot` gains `RatingSum` and `RatingCount`, so a resumed rush keeps today's ratings.
+- **Progress:** `ProgressData.ReputationDays` is saved and restored by `ProgressService`.
+- **UI:**
+  - The HUD has a reputation line.
+  - The day summary has rating and reputation lines.
+  - `GamePresenter` records the day, saves, then shows the summary with the before and after values.
+- **Tests:**
+  - New: `ReputationTests`.
+  - `RushSessionTests` covers the day rating, a slower serve, walked-past and left-waiting customers, and a day with no customers.
+  - Also covered: the snapshot round-trip, progress save and load, the HUD, the shipped config, and the PlayMode HUD text.

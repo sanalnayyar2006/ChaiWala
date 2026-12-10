@@ -26,6 +26,11 @@ namespace ChaiWala.Gameplay.Rush.Snapshots
 
         [Preserve] public bool SpawnerStopped { get; set; }
 
+        /// <summary>Total stars from customers rated so far today.</summary>
+        [Preserve] public float RatingSum { get; set; }
+
+        [Preserve] public int RatingCount { get; set; }
+
         /// <summary>Front of the line first.</summary>
         [Preserve] public List<CustomerSnapshot> Queue { get; set; } = new();
 

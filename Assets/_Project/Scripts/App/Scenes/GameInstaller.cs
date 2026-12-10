@@ -32,7 +32,7 @@ namespace ChaiWala.App.Scenes
             var random = new SystemRandomSource();
             var layout = _rushView.CreateLayout();
 
-            var hud = new HudPresenter(_hudView, services.Wallet, services.GameClock);
+            var hud = new HudPresenter(_hudView, services.Wallet, services.GameClock, services.Reputation);
             var upgrades = new UpgradePresenter(_upgradeScreen, services.Equipment, services.Upgrades, services.Wallet);
             var brewRules = new BrewRules(services.Stats, services.RushConfig);
             _presenter = new GamePresenter(
@@ -49,10 +49,12 @@ namespace ChaiWala.App.Scenes
                     customers,
                     stageNumber,
                     layout,
-                    brewRules),
+                    brewRules,
+                    services.CustomerRating),
                 services.Progress,
                 services.Content,
-                services.Lifecycle);
+                services.Lifecycle,
+                services.Reputation);
             _presenter.Begin();
         }
 

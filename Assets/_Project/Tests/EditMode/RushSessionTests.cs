@@ -36,7 +36,8 @@ namespace ChaiWala.Tests.EditMode
                 new[] { _type },
                 1,
                 new ServiceLayout(Vector2.zero, Vector2.right, Vector2.left, Vector2.up),
-                new FixedBrewRules());
+                new FixedBrewRules(),
+                _content.Reputation());
         }
 
         [Test]
@@ -94,6 +95,60 @@ namespace ChaiWala.Tests.EditMode
             Assert.AreEqual(0, summary.Value.Missed);
             Assert.AreEqual(12, summary.Value.CoinsEarned);
             Assert.AreEqual(212, _wallet.Balance);
+            Assert.AreEqual(3, summary.Value.RatedCustomers);
+            Assert.AreEqual((5f + 1f + 1f) / 3f, summary.Value.Rating, 1e-4f, "Quick serve 5, two left at closing 1 each.");
+        }
+
+        [Test]
+        public void SlowerServe_RatesLower()
+        {
+            using var session = Create(1, 0f, 3);
+            DaySummary? summary = null;
+            session.Finished += result => summary = result;
+            session.Start();
+            session.Tick(0.01f);
+            session.Tick(2f);
+
+            session.TapCustomer(session.Queue.Front);
+            session.Tick(0.1f);
+            session.TapStove();
+            session.Tick(0.1f);
+            session.Tick(1f);
+            session.TapStove();
+            session.Tick(0.1f);
+            _clock.EndDay();
+            session.Tick(0.01f);
+
+            Assert.AreEqual(1, summary.Value.RatedCustomers);
+            Assert.AreEqual(4f, summary.Value.Rating, 1e-4f, "About 58% patience left when the order was taken.");
+        }
+
+        [Test]
+        public void WalkedPastAndLeftWaiting_RateLowest()
+        {
+            using var session = Create(2, 0f, 1);
+            DaySummary? summary = null;
+            session.Finished += result => summary = result;
+            session.Start();
+            session.Tick(0.01f);
+            _clock.EndDay();
+            session.Tick(0.01f);
+
+            Assert.AreEqual(2, summary.Value.RatedCustomers);
+            Assert.AreEqual(1.5f, summary.Value.Rating, 1e-4f, "Walked past 2, dismissed at closing 1.");
+        }
+
+        [Test]
+        public void NoCustomers_RatesNothing()
+        {
+            using var session = Create(1, 100f, 3);
+            DaySummary? summary = null;
+            session.Finished += result => summary = result;
+            session.Start();
+            _clock.EndDay();
+            session.Tick(0.01f);
+
+            Assert.AreEqual(0, summary.Value.RatedCustomers);
         }
 
         [Test]

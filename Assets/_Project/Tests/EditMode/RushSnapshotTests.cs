@@ -80,6 +80,8 @@ namespace ChaiWala.Tests.EditMode
             var original = CaptureMidBrew();
             original.Served = 4;
             original.CoinsEarned = 48;
+            original.RatingSum = 18f;
+            original.RatingCount = 4;
             var snapshot = RoundTrip(original);
             using var resumed = Create(RestoredClock(open: true), new CoinWallet(0));
 
@@ -89,6 +91,8 @@ namespace ChaiWala.Tests.EditMode
             Assert.AreEqual(3, recaptured.SpawnedCount);
             Assert.AreEqual(4, recaptured.Served);
             Assert.AreEqual(48, recaptured.CoinsEarned);
+            Assert.AreEqual(18f, recaptured.RatingSum, Tolerance);
+            Assert.AreEqual(4, recaptured.RatingCount);
         }
 
         [Test]
@@ -192,7 +196,8 @@ namespace ChaiWala.Tests.EditMode
                 new[] { _type },
                 1,
                 Layout,
-                new FixedBrewRules { KettleCapacity = kettleCapacity });
+                new FixedBrewRules { KettleCapacity = kettleCapacity },
+                _content.Reputation());
         }
 
         private static FakeGameClock RestoredClock(bool open)

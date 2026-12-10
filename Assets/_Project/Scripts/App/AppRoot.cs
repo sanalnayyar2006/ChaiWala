@@ -16,6 +16,7 @@ using ChaiWala.Gameplay.Content;
 using ChaiWala.Gameplay.Economy;
 using ChaiWala.Gameplay.Equipment;
 using ChaiWala.Gameplay.Progress;
+using ChaiWala.Gameplay.Reputation;
 using ChaiWala.Gameplay.Stats;
 using ChaiWala.Gameplay.Upgrades;
 using UnityEngine;
@@ -58,7 +59,8 @@ namespace ChaiWala.App
             var savedProgress = progressStore.Load();
             var wallet = new CoinWallet(savedProgress.Coins);
             var equipment = new EquipmentInventory(content);
-            var progress = new ProgressService(progressStore, savedProgress, wallet, _gameClock, equipment);
+            var reputation = new ReputationService(_config.ReputationConfig);
+            var progress = new ProgressService(progressStore, savedProgress, wallet, _gameClock, equipment, reputation);
             var upgrades = new UpgradeService(equipment, wallet, () => progress.Stage);
             _tapInput = new TapInputService(_config.TapConfig);
 
@@ -78,7 +80,9 @@ namespace ChaiWala.App
                 _lifecycle,
                 equipment,
                 upgrades,
-                new EquipmentStats(equipment));
+                new EquipmentStats(equipment),
+                reputation,
+                _config.ReputationConfig);
             _sceneInstallerRunner = new SceneInstallerRunner(_services);
         }
 

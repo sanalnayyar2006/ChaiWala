@@ -19,3 +19,4 @@ MonoBehaviour:
   _contentCatalog: {fileID: 11400000, guid: ad8462193ba44907ab095c809e68c033, type: 2}
   _economyConfig: {fileID: 11400000, guid: 30b3b003bf3b4b6e9072c9dc1f59696e, type: 2}
   _rushConfig: {fileID: 11400000, guid: 0ff85d3382ba48ed8d2b89923b962c5b, type: 2}
+  _reputationConfig: {fileID: 11400000, guid: 7551b43a62f44fd3a59875b851f63291, type: 2}

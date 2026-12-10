@@ -87,6 +87,7 @@ namespace ChaiWala.Tests.PlayMode
             var hud = Object.FindAnyObjectByType<HudView>();
             var day = hud.transform.Find("Day").GetComponent<TMP_Text>();
             Assert.AreEqual("Day 1", day.text);
+            Assert.AreEqual("3.0 stars", hud.transform.Find("Reputation").GetComponent<TMP_Text>().text, "New game starts at 3 stars.");
         }
 
         [UnityTest]

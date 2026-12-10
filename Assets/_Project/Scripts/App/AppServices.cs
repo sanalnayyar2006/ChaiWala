@@ -12,6 +12,7 @@ using ChaiWala.Gameplay.Content;
 using ChaiWala.Gameplay.Economy;
 using ChaiWala.Gameplay.Equipment;
 using ChaiWala.Gameplay.Progress;
+using ChaiWala.Gameplay.Reputation;
 using ChaiWala.Gameplay.Rush;
 using ChaiWala.Gameplay.Stats;
 using ChaiWala.Gameplay.Upgrades;
@@ -37,8 +38,12 @@ namespace ChaiWala.App
             IAppLifecycle lifecycle,
             IEquipmentInventory equipment,
             IUpgradeService upgrades,
-            IStatProvider stats)
+            IStatProvider stats,
+            IReputationService reputation,
+            ICustomerRating customerRating)
         {
+            Reputation = reputation ?? throw new ArgumentNullException(nameof(reputation));
+            CustomerRating = customerRating ?? throw new ArgumentNullException(nameof(customerRating));
             Equipment = equipment ?? throw new ArgumentNullException(nameof(equipment));
             Upgrades = upgrades ?? throw new ArgumentNullException(nameof(upgrades));
             Stats = stats ?? throw new ArgumentNullException(nameof(stats));
@@ -89,5 +94,10 @@ namespace ChaiWala.App
 
         /// <summary>Effects of owned equipment, applied to the rush.</summary>
         public IStatProvider Stats { get; }
+
+        public IReputationService Reputation { get; }
+
+        /// <summary>Stars each customer gives the day.</summary>
+        public ICustomerRating CustomerRating { get; }
     }
 }

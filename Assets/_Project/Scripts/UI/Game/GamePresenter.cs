@@ -2,6 +2,7 @@ using System;
 using ChaiWala.Core.Lifecycle;
 using ChaiWala.Gameplay.Content;
 using ChaiWala.Gameplay.Progress;
+using ChaiWala.Gameplay.Reputation;
 using ChaiWala.Gameplay.Rush;
 using ChaiWala.Gameplay.Rush.Snapshots;
 using ChaiWala.UI.Brewing;
@@ -14,8 +15,8 @@ using UnityEngine;
 namespace ChaiWala.UI.Game
 {
     /// <summary>
-    /// Runs the day loop on the Game scene: resumes a saved rush or starts a new day, ticks it, saves
-    /// and shows the summary when it finishes, and starts the next day when the player asks. The rush
+    /// Runs the day loop on the Game scene: resumes a saved rush or starts a new day, ticks it, records
+    /// the day's rating into reputation, saves and shows the summary when it finishes, and starts the next day when the player asks. The rush
     /// in progress is saved whenever the app is suspended or an upgrade is bought. The upgrade screen
     /// opens from the HUD (the rush keeps running) or from the day summary. Kettle popups follow the current rush.
     /// </summary>
@@ -30,6 +31,7 @@ namespace ChaiWala.UI.Game
         private readonly IProgressService _progress;
         private readonly IContentDatabase _content;
         private readonly IAppLifecycle _lifecycle;
+        private readonly IReputationService _reputation;
         private RushSession _session;
 
         /// <param name="createSession">Creates a fresh, unstarted rush for each day.</param>
@@ -42,8 +44,10 @@ namespace ChaiWala.UI.Game
             Func<RushSession> createSession,
             IProgressService progress,
             IContentDatabase content,
-            IAppLifecycle lifecycle)
+            IAppLifecycle lifecycle,
+            IReputationService reputation)
         {
+            _reputation = reputation ?? throw new ArgumentNullException(nameof(reputation));
             _rushView = rushView != null ? rushView : throw new ArgumentNullException(nameof(rushView));
             _hud = hud ?? throw new ArgumentNullException(nameof(hud));
             _summaryView = summaryView != null ? summaryView : throw new ArgumentNullException(nameof(summaryView));
@@ -114,8 +118,10 @@ namespace ChaiWala.UI.Game
         private void OnRushFinished(DaySummary summary)
         {
             _kettle.Unbind();
+            var before = _reputation.Stars;
+            _reputation.RecordDay(summary.Rating, summary.RatedCustomers);
             Save(null);
-            _summaryView.Show(summary);
+            _summaryView.Show(summary, before, _reputation.Stars);
         }
 
         private void SaveProgress()

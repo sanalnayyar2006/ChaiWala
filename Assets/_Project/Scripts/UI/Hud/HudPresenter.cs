@@ -1,27 +1,32 @@
 using System;
 using ChaiWala.Core.Clock;
 using ChaiWala.Gameplay.Economy;
+using ChaiWala.Gameplay.Reputation;
 
 namespace ChaiWala.UI.Hud
 {
-    /// <summary>Keeps the <see cref="HudView"/> in sync with the wallet and the clock.</summary>
+    /// <summary>Keeps the <see cref="HudView"/> in sync with the wallet, reputation and the clock.</summary>
     public sealed class HudPresenter : IDisposable
     {
         private readonly HudView _view;
         private readonly ICoinWallet _wallet;
         private readonly IGameClock _clock;
+        private readonly IReputationService _reputation;
         private int _shownMinutes = -1;
 
-        public HudPresenter(HudView view, ICoinWallet wallet, IGameClock clock)
+        public HudPresenter(HudView view, ICoinWallet wallet, IGameClock clock, IReputationService reputation)
         {
+            _reputation = reputation ?? throw new ArgumentNullException(nameof(reputation));
             _view = view != null ? view : throw new ArgumentNullException(nameof(view));
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
 
             _wallet.Changed += OnCoinsChanged;
+            _reputation.Changed += OnReputationChanged;
             _clock.DayStarted += OnDayStarted;
             _view.UpgradesClicked += OnUpgradesClicked;
             OnCoinsChanged(_wallet.Balance);
+            OnReputationChanged(_reputation.Stars);
             OnDayStarted(_clock.Day);
             Tick();
         }
@@ -46,6 +51,7 @@ namespace ChaiWala.UI.Hud
         public void Dispose()
         {
             _wallet.Changed -= OnCoinsChanged;
+            _reputation.Changed -= OnReputationChanged;
             _clock.DayStarted -= OnDayStarted;
             _view.UpgradesClicked -= OnUpgradesClicked;
         }
@@ -53,6 +59,8 @@ namespace ChaiWala.UI.Hud
         private void OnUpgradesClicked() => UpgradesRequested?.Invoke();
 
         private void OnCoinsChanged(long balance) => _view.SetCoins(balance);
+
+        private void OnReputationChanged(float stars) => _view.SetReputation(stars);
 
         private void OnDayStarted(int day) => _view.SetDay(day);
     }

@@ -1,6 +1,7 @@
 using ChaiWala.Gameplay.Customers;
 using ChaiWala.Gameplay.Progression;
 using ChaiWala.Gameplay.Recipes;
+using ChaiWala.Gameplay.Reputation;
 using ChaiWala.Gameplay.Rush;
 using UnityEngine;
 
@@ -52,6 +53,14 @@ namespace ChaiWala.Tests.EditMode
             SerializedTestUtility.Set(config, "_maxArrivalGapSeconds", p => p.floatValue = maxGap);
             SerializedTestUtility.Set(config, "_queueCapacity", p => p.intValue = capacity);
             SerializedTestUtility.Set(config, "_walkSpeed", p => p.floatValue = walkSpeed);
+            _content.Track(config);
+            return config;
+        }
+
+        /// <summary>Reputation config with its default values (start 3, 7 days, 5/4/3 serve, 2 walked past, 1 left).</summary>
+        public ReputationConfig Reputation()
+        {
+            var config = ScriptableObject.CreateInstance<ReputationConfig>();
             _content.Track(config);
             return config;
         }

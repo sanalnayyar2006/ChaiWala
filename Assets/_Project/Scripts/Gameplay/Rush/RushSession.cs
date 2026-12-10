@@ -6,6 +6,7 @@ using ChaiWala.Gameplay.Content;
 using ChaiWala.Gameplay.Customers;
 using ChaiWala.Gameplay.Economy;
 using ChaiWala.Gameplay.Recipes;
+using ChaiWala.Gameplay.Reputation;
 using ChaiWala.Gameplay.Rush.Snapshots;
 using UnityEngine;
 
@@ -27,17 +28,21 @@ namespace ChaiWala.Gameplay.Rush
     /// <summary>
     /// One day's rush: starts the clock, spawns customers into the queue, runs the stove, the kettle
     /// and the chai wala's service, and reports a <see cref="DaySummary"/> when the rush is over and
-    /// the last job in progress is done. The kettle starts each day empty. Call <see cref="Tick"/> every frame.
+    /// the last job in progress is done. Every customer rates the day (served, left waiting or walked past)
+    /// through <see cref="ICustomerRating"/>. The kettle starts each day empty. Call <see cref="Tick"/> every frame.
     /// </summary>
     public sealed class RushSession : IDisposable
     {
         private readonly IGameClock _clock;
         private readonly CustomerSpawner _spawner;
+        private readonly ICustomerRating _rating;
         private int _day;
         private int _served;
         private int _lost;
         private int _missed;
         private long _coinsEarned;
+        private float _ratingSum;
+        private int _ratingCount;
 
         public RushSession(
             RushConfig config,
@@ -47,8 +52,10 @@ namespace ChaiWala.Gameplay.Rush
             IReadOnlyList<CustomerDefinition> customers,
             int stageNumber,
             ServiceLayout layout,
-            IBrewRules brewRules)
+            IBrewRules brewRules,
+            ICustomerRating rating)
         {
+            _rating = rating ?? throw new ArgumentNullException(nameof(rating));
             if (config == null)
             {
                 throw new ArgumentNullException(nameof(config));
@@ -137,6 +144,9 @@ namespace ChaiWala.Gameplay.Rush
             _lost = Math.Max(0, snapshot.Lost);
             _missed = Math.Max(0, snapshot.Missed);
             _coinsEarned = Math.Max(0L, snapshot.CoinsEarned);
+            var ratingValid = snapshot.RatingCount > 0 && snapshot.RatingSum >= 0f && !float.IsInfinity(snapshot.RatingSum);
+            _ratingCount = ratingValid ? snapshot.RatingCount : 0;
+            _ratingSum = ratingValid ? snapshot.RatingSum : 0f;
 
             _clock.DayEnded += OnDayEnded;
             _day = _clock.Day;
@@ -169,6 +179,8 @@ namespace ChaiWala.Gameplay.Rush
                 SpawnedCount = _spawner.SpawnedCount,
                 SecondsUntilNextArrival = _spawner.SecondsUntilNext,
                 SpawnerStopped = _spawner.IsStopped,
+                RatingSum = _ratingSum,
+                RatingCount = _ratingCount,
                 Stove = new StoveSnapshot
                 {
                     State = Stove.State,
@@ -230,7 +242,8 @@ namespace ChaiWala.Gameplay.Rush
             if (Phase == RushPhase.Closing && !Service.IsBusy)
             {
                 Phase = RushPhase.Finished;
-                Finished?.Invoke(new DaySummary(_day, _served, _lost, _missed, _coinsEarned));
+                var dayRating = _ratingCount > 0 ? _ratingSum / _ratingCount : 0f;
+                Finished?.Invoke(new DaySummary(_day, _served, _lost, _missed, _coinsEarned, dayRating, _ratingCount));
             }
         }
 
@@ -283,16 +296,30 @@ namespace ChaiWala.Gameplay.Rush
             if (!Queue.TryJoin(customer))
             {
                 _missed++;
+                Rate(CustomerOutcome.WalkedPast, 0f);
                 CustomerMissed?.Invoke(customer);
             }
         }
 
-        private void OnCustomerLeft(Customer customer, CustomerLeaveReason reason) => _lost++;
+        private void OnCustomerLeft(Customer customer, CustomerLeaveReason reason)
+        {
+            _lost++;
+            Rate(CustomerOutcome.LeftWaiting, 0f);
+        }
 
         private void OnServed(Customer customer, long coins)
         {
             _served++;
             _coinsEarned += coins;
+
+            // Patience stops draining once the order is taken, so this is what was left at that moment.
+            Rate(CustomerOutcome.Served, customer.PatienceFraction);
+        }
+
+        private void Rate(CustomerOutcome outcome, float patienceFraction)
+        {
+            _ratingSum += _rating.Rate(outcome, patienceFraction);
+            _ratingCount++;
         }
 
         private void OnDayEnded(int day)
