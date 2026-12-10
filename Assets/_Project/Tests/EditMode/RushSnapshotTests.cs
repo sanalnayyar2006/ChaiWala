@@ -92,7 +92,7 @@ namespace ChaiWala.Tests.EditMode
         }
 
         [Test]
-        public void Resume_CustomerMissingFromContent_DropsThemAndResetsService()
+        public void Resume_CustomerMissingFromContent_DropsThemAndKeepsTheBatch()
         {
             var snapshot = RoundTrip(CaptureMidBrew());
             using var resumed = Create(RestoredClock(open: true), new CoinWallet(0));
@@ -101,7 +101,7 @@ namespace ChaiWala.Tests.EditMode
 
             Assert.AreEqual(0, resumed.Queue.Customers.Count);
             Assert.AreEqual(ServiceStep.Idle, resumed.Service.Step);
-            Assert.AreEqual(StoveState.Empty, resumed.Stove.State);
+            Assert.AreEqual(StoveState.Brewing, resumed.Stove.State, "The batch can still serve a later order of that recipe.");
         }
 
         [Test]
@@ -159,7 +159,8 @@ namespace ChaiWala.Tests.EditMode
                 new FakeRandomSource(),
                 new[] { _type },
                 1,
-                Layout);
+                Layout,
+                new FixedBrewRules());
         }
 
         private static FakeGameClock RestoredClock(bool open)

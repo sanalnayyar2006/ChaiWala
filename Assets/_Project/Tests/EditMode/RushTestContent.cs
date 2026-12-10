@@ -56,6 +56,8 @@ namespace ChaiWala.Tests.EditMode
             return config;
         }
 
+        public EquipmentBuilder Equipment(string id) => new(_content, id);
+
         public void DestroyAll() => _content.DestroyAll();
     }
 }

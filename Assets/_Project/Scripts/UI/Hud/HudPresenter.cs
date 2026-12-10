@@ -20,10 +20,14 @@ namespace ChaiWala.UI.Hud
 
             _wallet.Changed += OnCoinsChanged;
             _clock.DayStarted += OnDayStarted;
+            _view.UpgradesClicked += OnUpgradesClicked;
             OnCoinsChanged(_wallet.Balance);
             OnDayStarted(_clock.Day);
             Tick();
         }
+
+        /// <summary>The player asked for the upgrade screen.</summary>
+        public event Action UpgradesRequested;
 
         /// <summary>Call every frame; the view only changes when the shown minute does.</summary>
         public void Tick()
@@ -43,7 +47,10 @@ namespace ChaiWala.UI.Hud
         {
             _wallet.Changed -= OnCoinsChanged;
             _clock.DayStarted -= OnDayStarted;
+            _view.UpgradesClicked -= OnUpgradesClicked;
         }
+
+        private void OnUpgradesClicked() => UpgradesRequested?.Invoke();
 
         private void OnCoinsChanged(long balance) => _view.SetCoins(balance);
 

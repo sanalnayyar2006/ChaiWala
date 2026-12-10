@@ -42,11 +42,13 @@ namespace ChaiWala.Gameplay.Rush
         private readonly CustomerQueue _queue;
         private readonly ICoinWallet _wallet;
         private readonly ServiceLayout _layout;
+        private readonly IBrewRules _brewRules;
         private PendingTap _pending;
         private Customer _pendingCustomer;
 
-        public ServiceFlow(ChaiWalaCharacter character, Stove stove, CustomerQueue queue, ICoinWallet wallet, ServiceLayout layout)
+        public ServiceFlow(ChaiWalaCharacter character, Stove stove, CustomerQueue queue, ICoinWallet wallet, ServiceLayout layout, IBrewRules brewRules)
         {
+            _brewRules = brewRules ?? throw new ArgumentNullException(nameof(brewRules));
             _character = character ?? throw new ArgumentNullException(nameof(character));
             _stove = stove ?? throw new ArgumentNullException(nameof(stove));
             _queue = queue ?? throw new ArgumentNullException(nameof(queue));
@@ -110,7 +112,7 @@ namespace ChaiWala.Gameplay.Rush
                 return;
             }
 
-            if (Step == ServiceStep.HoldingOrder && _stove.State == StoveState.Empty)
+            if (Step == ServiceStep.HoldingOrder && _stove.State != StoveState.Brewing)
             {
                 WalkTo(_layout.Stove, ServiceStep.WalkingToBrew);
             }
@@ -160,13 +162,32 @@ namespace ChaiWala.Gameplay.Rush
 
                     break;
                 case ServiceStep.WalkingToBrew:
-                    _stove.StartBrew(CurrentCustomer.Order);
-                    Step = ServiceStep.Brewing;
+                    BrewOrTakeLeftover();
                     break;
                 case ServiceStep.WalkingToServe:
                     Serve();
                     break;
             }
+        }
+
+        /// <summary>A waiting cup of the same recipe is taken straight away; otherwise leftovers are thrown away and a new batch starts.</summary>
+        private void BrewOrTakeLeftover()
+        {
+            var order = CurrentCustomer.Order;
+            if (_stove.State == StoveState.Ready && _stove.Recipe == order)
+            {
+                _stove.TakeCup();
+                WalkTo(_layout.Counter, ServiceStep.WalkingToServe);
+                return;
+            }
+
+            if (_stove.State == StoveState.Ready)
+            {
+                _stove.Discard();
+            }
+
+            _stove.StartBrew(order, _brewRules.BrewSeconds(order), _brewRules.CupsPerBrew);
+            Step = ServiceStep.Brewing;
         }
 
         private void Serve()

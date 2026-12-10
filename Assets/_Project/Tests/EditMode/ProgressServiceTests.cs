@@ -1,4 +1,5 @@
 using ChaiWala.Gameplay.Economy;
+using ChaiWala.Gameplay.Equipment;
 using ChaiWala.Gameplay.Progress;
 using ChaiWala.Gameplay.Progression;
 using ChaiWala.Gameplay.Rush;
@@ -37,6 +38,8 @@ namespace ChaiWala.Tests.EditMode
             _content.DestroyAll();
         }
 
+        private EquipmentInventory Inventory() => new(new FakeContentDatabase());
+
         [Test]
         public void Load_NothingSaved_StartsNewGame()
         {
@@ -53,7 +56,7 @@ namespace ChaiWala.Tests.EditMode
         {
             var clock = new FakeGameClock();
             var wallet = new CoinWallet(350);
-            var service = new ProgressService(_store, _store.Load(), wallet, clock);
+            var service = new ProgressService(_store, _store.Load(), wallet, clock, Inventory());
             clock.Restore(3, 9.25f, true);
 
             service.Save(new RushSnapshot { Phase = RushPhase.Open, Served = 2 });
@@ -72,7 +75,7 @@ namespace ChaiWala.Tests.EditMode
             var clock = new FakeGameClock();
             var data = new ProgressData { Day = 4, TimeOfDayHours = 9f, StageId = _stage2.Id, Rush = new RushSnapshot { Phase = RushPhase.Open } };
 
-            var service = new ProgressService(_store, data, new CoinWallet(0), clock);
+            var service = new ProgressService(_store, data, new CoinWallet(0), clock, Inventory());
 
             Assert.AreEqual(4, clock.Day);
             Assert.IsTrue(clock.IsDayActive);
@@ -85,7 +88,7 @@ namespace ChaiWala.Tests.EditMode
         {
             var clock = new FakeGameClock();
 
-            new ProgressService(_store, new ProgressData { Day = 2 }, new CoinWallet(0), clock);
+            new ProgressService(_store, new ProgressData { Day = 2 }, new CoinWallet(0), clock, Inventory());
 
             Assert.AreEqual(2, clock.Day);
             Assert.IsFalse(clock.IsDayActive);
@@ -96,7 +99,7 @@ namespace ChaiWala.Tests.EditMode
         public void TakePendingRush_HandsOutOnce()
         {
             var data = new ProgressData { Day = 1, Rush = new RushSnapshot { Phase = RushPhase.Closing } };
-            var service = new ProgressService(_store, data, new CoinWallet(0), new FakeGameClock());
+            var service = new ProgressService(_store, data, new CoinWallet(0), new FakeGameClock(), Inventory());
 
             Assert.IsNotNull(service.TakePendingRush());
             Assert.IsNull(service.TakePendingRush());

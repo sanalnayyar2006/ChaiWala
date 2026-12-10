@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using ChaiWala.Gameplay.Equipment;
 using ChaiWala.Gameplay.Rush.Snapshots;
 using UnityEngine.Scripting;
 
@@ -16,6 +18,9 @@ namespace ChaiWala.Gameplay.Progress
         [Preserve] public float TimeOfDayHours { get; set; }
 
         [Preserve] public string StageId { get; set; }
+
+        /// <summary>Tier and level per equipment line; missing lines keep their new-game state.</summary>
+        [Preserve] public List<EquipmentSaveEntry> Equipment { get; set; } = new();
 
         /// <summary>The rush in progress when the game was saved, or null between days.</summary>
         [Preserve] public RushSnapshot Rush { get; set; }

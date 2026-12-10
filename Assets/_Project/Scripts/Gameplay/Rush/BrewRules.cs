@@ -1,0 +1,44 @@
+using System;
+using ChaiWala.Gameplay.Recipes;
+using ChaiWala.Gameplay.Stats;
+
+namespace ChaiWala.Gameplay.Rush
+{
+    /// <summary>Applies <see cref="StatType.BrewTime"/> and <see cref="StatType.BatchSize"/> to the recipe and rush config.</summary>
+    public sealed class BrewRules : IBrewRules
+    {
+        /// <summary>Shortest brew allowed, however many speed upgrades stack up.</summary>
+        private const float MinBrewSeconds = 0.05f;
+
+        /// <summary>Absorbs float error so 1 + 1 cups is never read as 1.999.</summary>
+        private const float CupRoundingTolerance = 0.001f;
+
+        private readonly IStatProvider _stats;
+        private readonly RushConfig _config;
+
+        public BrewRules(IStatProvider stats, RushConfig config)
+        {
+            _stats = stats ?? throw new ArgumentNullException(nameof(stats));
+            _config = config != null ? config : throw new ArgumentNullException(nameof(config));
+        }
+
+        public int CupsPerBrew
+        {
+            get
+            {
+                var cups = _stats.Evaluate(StatType.BatchSize, _config.CupsPerBrew);
+                return Math.Max(1, (int)Math.Floor(cups + CupRoundingTolerance));
+            }
+        }
+
+        public float BrewSeconds(RecipeDefinition recipe)
+        {
+            if (recipe == null)
+            {
+                throw new ArgumentNullException(nameof(recipe));
+            }
+
+            return Math.Max(MinBrewSeconds, _stats.Evaluate(StatType.BrewTime, recipe.BrewSeconds));
+        }
+    }
+}

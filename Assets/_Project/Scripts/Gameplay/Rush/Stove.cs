@@ -7,42 +7,41 @@ namespace ChaiWala.Gameplay.Rush
     {
         Empty,
         Brewing,
+
+        /// <summary>One or more cups of <see cref="Stove.Recipe"/> are waiting to be taken.</summary>
         Ready,
     }
 
-    /// <summary>Brews one recipe at a time for its brew time.</summary>
+    /// <summary>
+    /// Brews one batch at a time. A batch makes one or more cups of a single recipe; cups left over
+    /// after serving stay ready for the next order of the same recipe.
+    /// </summary>
     public sealed class Stove
     {
         private float _elapsedSeconds;
+        private float _brewSeconds;
 
         public StoveState State { get; private set; } = StoveState.Empty;
 
         public RecipeDefinition Recipe { get; private set; }
 
+        /// <summary>Cups in the current batch: still brewing, or ready to take.</summary>
+        public int Cups { get; private set; }
+
         /// <summary>0..1 while brewing, 1 when ready.</summary>
-        public float Progress => Recipe == null ? 0f : Math.Min(1f, _elapsedSeconds / Recipe.BrewSeconds);
+        public float Progress => State switch
+        {
+            StoveState.Brewing => Math.Min(1f, _elapsedSeconds / _brewSeconds),
+            StoveState.Ready => 1f,
+            _ => 0f,
+        };
 
         internal float ElapsedSeconds => _elapsedSeconds;
 
+        /// <summary>How long the current batch takes, fixed when it started.</summary>
+        internal float BrewSeconds => _brewSeconds;
+
         public event Action<RecipeDefinition> BrewFinished;
-
-        /// <summary>Puts the stove back into a saved state. A missing recipe leaves it empty.</summary>
-        internal void Restore(StoveState state, RecipeDefinition recipe, float elapsedSeconds)
-        {
-            if (state == StoveState.Empty || recipe == null)
-            {
-                Recipe = null;
-                _elapsedSeconds = 0f;
-                State = StoveState.Empty;
-                return;
-            }
-
-            Recipe = recipe;
-            State = state;
-            _elapsedSeconds = state == StoveState.Ready
-                ? recipe.BrewSeconds
-                : Math.Clamp(elapsedSeconds, 0f, recipe.BrewSeconds);
-        }
 
         public void Tick(float deltaSeconds)
         {
@@ -52,25 +51,54 @@ namespace ChaiWala.Gameplay.Rush
             }
 
             _elapsedSeconds += deltaSeconds;
-            if (_elapsedSeconds >= Recipe.BrewSeconds)
+            if (_elapsedSeconds >= _brewSeconds)
             {
                 State = StoveState.Ready;
                 BrewFinished?.Invoke(Recipe);
             }
         }
 
-        internal void StartBrew(RecipeDefinition recipe)
+        /// <summary>Puts the stove back into a saved state. A missing recipe leaves it empty.</summary>
+        internal void Restore(StoveState state, RecipeDefinition recipe, float elapsedSeconds, float brewSeconds, int cups)
+        {
+            if (state == StoveState.Empty || recipe == null)
+            {
+                Clear();
+                return;
+            }
+
+            Recipe = recipe;
+            State = state;
+            Cups = Math.Max(1, cups);
+            _brewSeconds = brewSeconds > 0f && !float.IsInfinity(brewSeconds) ? brewSeconds : recipe.BrewSeconds;
+            _elapsedSeconds = state == StoveState.Ready ? _brewSeconds : Math.Clamp(elapsedSeconds, 0f, _brewSeconds);
+        }
+
+        internal void StartBrew(RecipeDefinition recipe, float brewSeconds, int cups)
         {
             if (State != StoveState.Empty)
             {
                 throw new InvalidOperationException($"Stove is {State}.");
             }
 
+            if (!(brewSeconds > 0f) || float.IsInfinity(brewSeconds))
+            {
+                throw new ArgumentOutOfRangeException(nameof(brewSeconds), brewSeconds, "Brew time must be above 0.");
+            }
+
+            if (cups < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(cups), cups, "A batch makes at least one cup.");
+            }
+
             Recipe = recipe != null ? recipe : throw new ArgumentNullException(nameof(recipe));
+            _brewSeconds = brewSeconds;
             _elapsedSeconds = 0f;
+            Cups = cups;
             State = StoveState.Brewing;
         }
 
+        /// <summary>Takes one ready cup; the stove empties when the last one is taken.</summary>
         internal RecipeDefinition TakeCup()
         {
             if (State != StoveState.Ready)
@@ -79,10 +107,33 @@ namespace ChaiWala.Gameplay.Rush
             }
 
             var recipe = Recipe;
+            Cups--;
+            if (Cups == 0)
+            {
+                Clear();
+            }
+
+            return recipe;
+        }
+
+        /// <summary>Throws away leftover ready cups so a different recipe can be brewed.</summary>
+        internal void Discard()
+        {
+            if (State == StoveState.Brewing)
+            {
+                throw new InvalidOperationException("Cannot discard a batch that is still brewing.");
+            }
+
+            Clear();
+        }
+
+        private void Clear()
+        {
             Recipe = null;
+            Cups = 0;
+            _brewSeconds = 0f;
             _elapsedSeconds = 0f;
             State = StoveState.Empty;
-            return recipe;
         }
     }
 }

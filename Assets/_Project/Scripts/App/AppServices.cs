@@ -10,8 +10,11 @@ using ChaiWala.Core.SceneManagement;
 using ChaiWala.Core.Settings;
 using ChaiWala.Gameplay.Content;
 using ChaiWala.Gameplay.Economy;
+using ChaiWala.Gameplay.Equipment;
 using ChaiWala.Gameplay.Progress;
 using ChaiWala.Gameplay.Rush;
+using ChaiWala.Gameplay.Stats;
+using ChaiWala.Gameplay.Upgrades;
 
 namespace ChaiWala.App
 {
@@ -31,8 +34,14 @@ namespace ChaiWala.App
             ICoinWallet wallet,
             RushConfig rushConfig,
             IProgressService progress,
-            IAppLifecycle lifecycle)
+            IAppLifecycle lifecycle,
+            IEquipmentInventory equipment,
+            IUpgradeService upgrades,
+            IStatProvider stats)
         {
+            Equipment = equipment ?? throw new ArgumentNullException(nameof(equipment));
+            Upgrades = upgrades ?? throw new ArgumentNullException(nameof(upgrades));
+            Stats = stats ?? throw new ArgumentNullException(nameof(stats));
             Progress = progress ?? throw new ArgumentNullException(nameof(progress));
             Lifecycle = lifecycle ?? throw new ArgumentNullException(nameof(lifecycle));
             RushConfig = rushConfig != null ? rushConfig : throw new ArgumentNullException(nameof(rushConfig));
@@ -73,5 +82,12 @@ namespace ChaiWala.App
         public IProgressService Progress { get; }
 
         public IAppLifecycle Lifecycle { get; }
+
+        public IEquipmentInventory Equipment { get; }
+
+        public IUpgradeService Upgrades { get; }
+
+        /// <summary>Effects of owned equipment, applied to the rush.</summary>
+        public IStatProvider Stats { get; }
     }
 }

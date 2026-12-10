@@ -1,6 +1,7 @@
 using System;
 using ChaiWala.Core.Clock;
 using ChaiWala.Gameplay.Economy;
+using ChaiWala.Gameplay.Equipment;
 using ChaiWala.Gameplay.Progression;
 using ChaiWala.Gameplay.Rush;
 using ChaiWala.Gameplay.Rush.Snapshots;
@@ -12,15 +13,17 @@ namespace ChaiWala.Gameplay.Progress
         private readonly ProgressStore _store;
         private readonly ICoinWallet _wallet;
         private readonly IGameClock _clock;
+        private readonly EquipmentInventory _equipment;
         private RushSnapshot _pendingRush;
 
         /// <summary>
-        /// Restores the clock from <paramref name="loaded"/>. A rush that was still open leaves the clock
+        /// Restores the clock and equipment from <paramref name="loaded"/>. A rush that was still open leaves the clock
         /// paused until the rush resumes, so time does not pass outside the Game scene.
         /// </summary>
         /// <param name="wallet">Must already hold <see cref="ProgressData.Coins"/>.</param>
-        public ProgressService(ProgressStore store, ProgressData loaded, ICoinWallet wallet, IGameClock clock)
+        public ProgressService(ProgressStore store, ProgressData loaded, ICoinWallet wallet, IGameClock clock, EquipmentInventory equipment)
         {
+            _equipment = equipment ?? throw new ArgumentNullException(nameof(equipment));
             _store = store ?? throw new ArgumentNullException(nameof(store));
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
@@ -30,6 +33,7 @@ namespace ChaiWala.Gameplay.Progress
             }
 
             Stage = _store.ResolveStage(loaded.StageId);
+            _equipment.Restore(loaded.Equipment);
             _pendingRush = loaded.Rush;
 
             var rushOpen = _pendingRush != null && _pendingRush.Phase == RushPhase.Open;
@@ -57,6 +61,7 @@ namespace ChaiWala.Gameplay.Progress
                 Day = _clock.Day,
                 TimeOfDayHours = _clock.TimeOfDayHours,
                 StageId = Stage.Id,
+                Equipment = _equipment.Capture(),
                 Rush = rush,
             });
         }

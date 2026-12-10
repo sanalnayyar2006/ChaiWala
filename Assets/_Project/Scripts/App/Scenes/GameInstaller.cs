@@ -5,6 +5,7 @@ using ChaiWala.UI.Game;
 using ChaiWala.UI.Hud;
 using ChaiWala.UI.Rush;
 using ChaiWala.UI.Summary;
+using ChaiWala.UI.Upgrades;
 using UnityEngine;
 
 namespace ChaiWala.App.Scenes
@@ -16,6 +17,7 @@ namespace ChaiWala.App.Scenes
         [SerializeField] private RushView _rushView;
         [SerializeField] private HudView _hudView;
         [SerializeField] private DaySummaryView _summaryView;
+        [SerializeField] private UpgradeScreenView _upgradeScreen;
 
         private GamePresenter _presenter;
 
@@ -27,10 +29,13 @@ namespace ChaiWala.App.Scenes
             var layout = _rushView.CreateLayout();
 
             var hud = new HudPresenter(_hudView, services.Wallet, services.GameClock);
+            var upgrades = new UpgradePresenter(_upgradeScreen, services.Equipment, services.Upgrades, services.Wallet);
+            var brewRules = new BrewRules(services.Stats, services.RushConfig);
             _presenter = new GamePresenter(
                 _rushView,
                 hud,
                 _summaryView,
+                upgrades,
                 () => new RushSession(
                     services.RushConfig,
                     services.GameClock,
@@ -38,7 +43,8 @@ namespace ChaiWala.App.Scenes
                     random,
                     customers,
                     stageNumber,
-                    layout),
+                    layout,
+                    brewRules),
                 services.Progress,
                 services.Content,
                 services.Lifecycle);

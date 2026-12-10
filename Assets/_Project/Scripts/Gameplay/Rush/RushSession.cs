@@ -46,7 +46,8 @@ namespace ChaiWala.Gameplay.Rush
             IRandomSource random,
             IReadOnlyList<CustomerDefinition> customers,
             int stageNumber,
-            ServiceLayout layout)
+            ServiceLayout layout,
+            IBrewRules brewRules)
         {
             if (config == null)
             {
@@ -57,7 +58,7 @@ namespace ChaiWala.Gameplay.Rush
             Queue = new CustomerQueue(config.QueueCapacity);
             Stove = new Stove();
             Character = new ChaiWalaCharacter(layout.Start, config.WalkSpeed);
-            Service = new ServiceFlow(Character, Stove, Queue, wallet, layout);
+            Service = new ServiceFlow(Character, Stove, Queue, wallet, layout, brewRules);
             _spawner = new CustomerSpawner(config, random, customers, stageNumber);
 
             _spawner.Spawned += OnSpawned;
@@ -166,6 +167,8 @@ namespace ChaiWala.Gameplay.Rush
                     State = Stove.State,
                     RecipeId = Stove.Recipe != null ? Stove.Recipe.Id : null,
                     ElapsedSeconds = Stove.ElapsedSeconds,
+                    BrewSeconds = Stove.BrewSeconds,
+                    Cups = Stove.Cups,
                 },
                 Character = new CharacterSnapshot
                 {
@@ -325,7 +328,7 @@ namespace ChaiWala.Gameplay.Rush
         private void RestoreStove(StoveSnapshot saved, IContentDatabase content)
         {
             TryGet(content, saved.RecipeId, out RecipeDefinition recipe);
-            Stove.Restore(saved.State, recipe, saved.ElapsedSeconds);
+            Stove.Restore(saved.State, recipe, saved.ElapsedSeconds, saved.BrewSeconds, saved.Cups);
         }
 
         private void RestoreCharacter(CharacterSnapshot saved)
@@ -339,10 +342,9 @@ namespace ChaiWala.Gameplay.Rush
             var step = saved.Step;
             if (step != ServiceStep.Idle && current == null)
             {
-                // The order's customer is gone (left before the order was taken, or removed from content):
-                // nothing can be served, so the stove must not keep a cup nobody can collect.
+                // The order's customer is gone (left before the order was taken, or removed from content).
+                // Any batch on the stove stays: its cups serve the next order of that recipe or get thrown away.
                 step = ServiceStep.Idle;
-                Stove.Restore(StoveState.Empty, null, 0f);
             }
 
             Service.Restore(step, current, saved.PendingTap, InQueue(savedCustomers, saved.PendingCustomerIndex));

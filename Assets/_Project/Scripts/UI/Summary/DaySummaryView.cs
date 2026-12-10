@@ -17,6 +17,7 @@ namespace ChaiWala.UI.Summary
         [SerializeField] private TMP_Text _missedText;
         [SerializeField] private TMP_Text _coinsText;
         [SerializeField] private Button _nextDayButton;
+        [SerializeField] private Button _upgradesButton;
         [SerializeField] private string _titleFormat = "Day {0} done";
         [SerializeField] private string _servedFormat = "Served: {0}";
         [SerializeField] private string _lostFormat = "Left waiting: {0}";
@@ -24,6 +25,8 @@ namespace ChaiWala.UI.Summary
         [SerializeField] private string _coinsFormat = "Coins earned: {0:N0}";
 
         public event Action NextDayClicked;
+
+        public event Action UpgradesClicked;
 
         public void Show(DaySummary summary)
         {
@@ -37,10 +40,20 @@ namespace ChaiWala.UI.Summary
 
         public void Hide() => _panel.SetActive(false);
 
-        private void OnEnable() => _nextDayButton.onClick.AddListener(HandleNextDayClicked);
+        private void OnEnable()
+        {
+            _nextDayButton.onClick.AddListener(HandleNextDayClicked);
+            _upgradesButton.onClick.AddListener(HandleUpgradesClicked);
+        }
 
-        private void OnDisable() => _nextDayButton.onClick.RemoveListener(HandleNextDayClicked);
+        private void OnDisable()
+        {
+            _nextDayButton.onClick.RemoveListener(HandleNextDayClicked);
+            _upgradesButton.onClick.RemoveListener(HandleUpgradesClicked);
+        }
 
         private void HandleNextDayClicked() => NextDayClicked?.Invoke();
+
+        private void HandleUpgradesClicked() => UpgradesClicked?.Invoke();
     }
 }

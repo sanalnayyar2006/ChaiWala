@@ -140,3 +140,50 @@ Everything below this line still needs documenting.
 - Offline idle earnings (`EconomyConfig` idle rate and cap) aren't applied yet.
 - There's no "new game" or reset option.
 - Next: Epic 04 (upgrades and effects).
+
+---
+
+## 2026-12-10 · Epic 04, deliverable 1 of 5: equipment upgrades
+
+**User's decisions:**
+- **When to buy:** the upgrade screen opens from the **HUD during the rush** and from the **day summary**.
+- **The rush keeps running** while the screen is open, so time and patience keep ticking. Upgrading mid-rush has a cost.
+- **Stove upgrades apply from the next brew:** a cup already brewing keeps its original time.
+- **Kettle "batch size +1":** one brew makes N cups of the recipe, and leftovers stay ready on the stove. The next customer with the **same** order gets one: tap the customer, tap the stove, and he walks over, takes the cup and serves with no brewing. A **different** order throws the leftovers away and brews fresh.
+
+**Built:**
+- **`Gameplay/Equipment`:**
+  - `OwnedEquipment` (tier index and level).
+  - `IEquipmentInventory`/`EquipmentInventory`: one entry per equipment line. A new game owns each free first tier (unlock cost 0) at level 1. `Capture`/`Restore` clamp to content and ignore unknown ids.
+  - `EquipmentSaveEntry`.
+- **`Gameplay/Upgrades`:** `UpgradeOffer` (LevelUp, UnlockTier, Maxed or NeedsStage) and `IUpgradeService`/`UpgradeService` (`GetOffer`, `TryBuy`, `Purchased`). The rules:
+  - Levels rise one at a time, with level gates by stage.
+  - The next tier needs max level and the tier's stage, and resets the level to 1 (D015).
+  - Purchases are final, with no refunds.
+- **`Gameplay/Stats`:** `IStatProvider` and `EquipmentStats`. Base effects apply once per owned tier, and per-level effects once per level above 1. Adds are summed; multipliers compound (Gas Stove ×0.75 per level: level 3 = ×0.5625).
+- **`Gameplay/Rush`:**
+  - `IBrewRules`/`BrewRules` read `BrewTime` and `BatchSize` when a brew starts. The minimum brew is 0.05 s.
+  - `Stove` now brews batches (`Cups`, `Discard`, and the brew time fixed at start).
+  - `ServiceFlow` serves leftovers.
+  - `RushConfig.CupsPerBrew` (1) is the base batch.
+  - `StoveSnapshot` gains `BrewSeconds` and `Cups`. Older saves load as the base time and 1 cup.
+  - Resuming without the order's customer now keeps the batch on the stove, because leftovers are valid.
+- **Progress:** `ProgressData.Equipment` is saved and loaded through `ProgressService`.
+- **`AppServices`:** gained `Equipment`, `Upgrades` and `Stats`.
+- **UI** (`UI/Upgrades`):
+  - `UpgradeScreenView` (panel, Close, rows copied from an inactive template row).
+  - `UpgradeRowView` (name, level, and a Buy button showing the cost, Buy tier, Max, or Stage N; formats in the Inspector).
+  - `UpgradePresenter`, which refreshes on coin and equipment changes.
+  - The HUD has a bottom-left **Upgrades** button, and the summary card has an **Upgrades** button above Next day.
+  - The stove label shows "Recipe xN" when a batch has more than one cup.
+  - **Every purchase saves immediately** (with the rush snapshot if one is running).
+
+**Tests:**
+- New: `UpgradeServiceTests`, `EquipmentStatsTests` (including `BrewRules`), stove batch tests, and leftover-serving tests in `ServiceFlowTests`.
+- New PlayMode test: open from the HUD and buy a stove level.
+- New helpers: `EquipmentBuilder` and `FixedBrewRules`.
+
+**Open or deferred:**
+- Rows don't describe the effect yet (for example "Brew time −25%").
+- There's no purchase feedback (sound, haptics, pop); that's the Tap UX and polish backlog.
+- Only Stage 1 content exists, so tier unlocks and stage gates are tested but not yet visible in game.

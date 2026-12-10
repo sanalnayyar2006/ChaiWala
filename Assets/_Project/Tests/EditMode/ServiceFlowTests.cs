@@ -18,6 +18,7 @@ namespace ChaiWala.Tests.EditMode
         private ChaiWalaCharacter _character;
         private CoinWallet _wallet;
         private ServiceFlow _flow;
+        private FixedBrewRules _brewRules;
 
         [SetUp]
         public void SetUp()
@@ -30,7 +31,8 @@ namespace ChaiWala.Tests.EditMode
             _stove = new Stove();
             _character = new ChaiWalaCharacter(Vector2.zero, 1f);
             _wallet = new CoinWallet(0);
-            _flow = new ServiceFlow(_character, _stove, _queue, _wallet, new ServiceLayout(Vector2.zero, new Vector2(2f, 0f), Vector2.zero));
+            _brewRules = new FixedBrewRules();
+            _flow = new ServiceFlow(_character, _stove, _queue, _wallet, new ServiceLayout(Vector2.zero, new Vector2(2f, 0f), Vector2.zero), _brewRules);
         }
 
         [TearDown]
@@ -78,6 +80,56 @@ namespace ChaiWala.Tests.EditMode
             Assert.AreEqual(12, earned);
             Assert.AreEqual(12, _wallet.Balance);
             Assert.IsNull(_queue.Front);
+        }
+
+        [Test]
+        public void LeftoverCup_ServesNextSameOrderWithoutBrewing()
+        {
+            _brewRules.CupsPerBrew = 2;
+            ServeFront(Join());
+            Assert.AreEqual(StoveState.Ready, _stove.State);
+            Assert.AreEqual(1, _stove.Cups);
+            var second = Join();
+
+            _flow.TapCustomer(second);
+            Tick(2f);
+            _flow.TapStove();
+            Tick(2f);
+
+            Assert.AreEqual(ServiceStep.WalkingToServe, _flow.Step, "Took the waiting cup instead of brewing.");
+            Assert.AreEqual(StoveState.Empty, _stove.State);
+            Tick(2f);
+            Assert.AreEqual(CustomerState.Served, second.State);
+        }
+
+        [Test]
+        public void LeftoverOfOtherRecipe_IsThrownAwayAndANewBatchBrews()
+        {
+            _brewRules.CupsPerBrew = 2;
+            ServeFront(Join());
+            var masala = _content.Recipe("masala", _content.Stage(1), 15, 3f);
+            var other = new Customer(_type, masala);
+            _queue.TryJoin(other);
+
+            _flow.TapCustomer(other);
+            Tick(2f);
+            _flow.TapStove();
+            Tick(2f);
+
+            Assert.AreEqual(ServiceStep.Brewing, _flow.Step);
+            Assert.AreSame(masala, _stove.Recipe);
+            Assert.AreEqual(2, _stove.Cups);
+        }
+
+        private void ServeFront(Customer customer)
+        {
+            _flow.TapCustomer(customer);
+            Tick(2f);
+            _flow.TapStove();
+            Tick(2f);
+            Tick(3f);
+            _flow.TapStove();
+            Tick(2f);
         }
 
         [Test]

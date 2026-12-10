@@ -12,6 +12,7 @@ namespace ChaiWala.Gameplay.Rush
         [SerializeField, Min(0f), Tooltip("Longest gap between arrivals, in seconds.")] private float _maxArrivalGapSeconds = 14f;
         [SerializeField, Min(1), Tooltip("Customers who can wait in line; arrivals beyond this walk away.")] private int _queueCapacity = 3;
         [SerializeField, Min(0.01f), Tooltip("Chai wala walking speed, in world units per second.")] private float _walkSpeed = 6f;
+        [SerializeField, Min(1), Tooltip("Cups one brew makes before kettle upgrades.")] private int _cupsPerBrew = 1;
 
         public int CustomersPerRush => _customersPerRush;
 
@@ -22,6 +23,8 @@ namespace ChaiWala.Gameplay.Rush
         public int QueueCapacity => _queueCapacity;
 
         public float WalkSpeed => _walkSpeed;
+
+        public int CupsPerBrew => _cupsPerBrew;
 
         public void CollectErrors(ICollection<string> errors)
         {
@@ -38,6 +41,11 @@ namespace ChaiWala.Gameplay.Rush
             if (_queueCapacity < 1)
             {
                 errors.Add($"queue capacity must be 1 or more (is {_queueCapacity}).");
+            }
+
+            if (_cupsPerBrew < 1)
+            {
+                errors.Add($"cups per brew must be 1 or more (is {_cupsPerBrew}).");
             }
 
             if (!(_walkSpeed > 0f) || float.IsInfinity(_walkSpeed))
