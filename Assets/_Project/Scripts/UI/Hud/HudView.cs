@@ -14,6 +14,7 @@ namespace ChaiWala.UI.Hud
         [SerializeField] private TMP_Text _clockText;
         [SerializeField] private TMP_Text _dayText;
         [SerializeField] private Button _upgradesButton;
+        [SerializeField] private Button _pauseButton;
         [SerializeField] private string _coinsFormat = "{0:N0}";
         [Tooltip("{0} = reputation stars.")]
         [SerializeField] private string _reputationFormat = "{0:0.0} stars";
@@ -22,6 +23,8 @@ namespace ChaiWala.UI.Hud
         [SerializeField] private string _dayFormat = "Day {0}";
 
         public event Action UpgradesClicked;
+
+        public event Action PauseClicked;
 
         public void SetCoins(long coins) => _coinsText.text = string.Format(_coinsFormat, coins);
 
@@ -33,6 +36,11 @@ namespace ChaiWala.UI.Hud
 
         private void OnEnable()
         {
+            if (_pauseButton != null)
+            {
+                _pauseButton.onClick.AddListener(HandlePauseClicked);
+            }
+
             if (_upgradesButton != null)
             {
                 _upgradesButton.onClick.AddListener(HandleUpgradesClicked);
@@ -41,11 +49,18 @@ namespace ChaiWala.UI.Hud
 
         private void OnDisable()
         {
+            if (_pauseButton != null)
+            {
+                _pauseButton.onClick.RemoveListener(HandlePauseClicked);
+            }
+
             if (_upgradesButton != null)
             {
                 _upgradesButton.onClick.RemoveListener(HandleUpgradesClicked);
             }
         }
+
+        private void HandlePauseClicked() => PauseClicked?.Invoke();
 
         private void HandleUpgradesClicked() => UpgradesClicked?.Invoke();
     }

@@ -25,6 +25,7 @@ namespace ChaiWala.UI.Hud
             _reputation.Changed += OnReputationChanged;
             _clock.DayStarted += OnDayStarted;
             _view.UpgradesClicked += OnUpgradesClicked;
+            _view.PauseClicked += OnPauseClicked;
             OnCoinsChanged(_wallet.Balance);
             OnReputationChanged(_reputation.Stars);
             OnDayStarted(_clock.Day);
@@ -33,6 +34,8 @@ namespace ChaiWala.UI.Hud
 
         /// <summary>The player asked for the upgrade screen.</summary>
         public event Action UpgradesRequested;
+
+        public event Action PauseRequested;
 
         /// <summary>Call every frame; the view only changes when the shown minute does.</summary>
         public void Tick()
@@ -54,7 +57,10 @@ namespace ChaiWala.UI.Hud
             _reputation.Changed -= OnReputationChanged;
             _clock.DayStarted -= OnDayStarted;
             _view.UpgradesClicked -= OnUpgradesClicked;
+            _view.PauseClicked -= OnPauseClicked;
         }
+
+        private void OnPauseClicked() => PauseRequested?.Invoke();
 
         private void OnUpgradesClicked() => UpgradesRequested?.Invoke();
 

@@ -329,3 +329,19 @@ Everything below this line still needs documenting.
 - **Tests:** `IdleIncomeTests` (rate × hours × staff, no staff, the cap, a clock set backwards, reputation scaling, mark and collect once). 294 EditMode and 5 PlayMode pass.
 
 **Known gaps:** the device clock decides the time away, so a clock set forward earns up to the cap. The cap limits the abuse, and a server time check is later backend work (Epic 07). The popup position and text are unchecked in the Game view.
+
+## Epic 06, deliverable 1: UI polish, settings screen and pause menu
+
+**Agreed rules:** (UI polish was the first Epic 06 item picked; the rest of Epic 06 is animations, VFX, audio polish, the tutorial and a performance pass.)
+- **Settings screen:** music slider, sound effects slider and a vibration switch, from `ISettingsService`. Changes apply at once; closing the screen saves them. Reachable from the **main menu** (new Settings button) and from the **pause menu**.
+- **Pause:** a Pause button under the HUD bar opens a menu with Resume, Settings and Main menu. While paused the rush and the day clock stand still. This is my design, not a spec: say if you want a different set of buttons.
+- **Main menu button:** saves progress, then loads the main menu.
+
+**Built:**
+- **`UI/Settings`:** `SettingsScreenView` and `SettingsPresenter`.
+- **`UI/Pause`:** `PauseMenuView` and `PausePresenter` (pauses the clock, `IsPaused` read by `GamePresenter.Tick`, and a `LeavingToMenu` event that `GamePresenter` answers with a save).
+- **Fix:** `ProgressService.Save` now keeps the saved rush as the one to resume. Without it, coming back from the main menu in the same session would have lost the rush in progress.
+- **Scenes:** `Game.unity` (regenerated) and `MainMenu.unity` (patched, with the existing objects kept).
+- **Tests:** a PlayMode test for the pause menu (pause freezes the clock, settings opens and closes, resume), an EditMode test for the saved rush, and the existing PlayMode tests now click the Play button by name because the menu has two buttons. 295 EditMode and 6 PlayMode pass.
+
+**Known gaps:** `Docs/UI_Backlog.md` still lists the Settings screen and the pause button as owed. That's your file, so I left it. The new screens use basic placeholder styling, and no sound or haptic plays when you change a slider.

@@ -1,4 +1,5 @@
 using ChaiWala.Core.Randomness;
+using ChaiWala.Core.SceneManagement;
 using ChaiWala.Gameplay.Customers;
 using ChaiWala.Gameplay.Rush;
 using ChaiWala.UI.Brewing;
@@ -8,6 +9,8 @@ using ChaiWala.UI.Hud;
 using ChaiWala.UI.Rush;
 using ChaiWala.UI.Summary;
 using ChaiWala.UI.Idle;
+using ChaiWala.UI.Pause;
+using ChaiWala.UI.Settings;
 using ChaiWala.UI.Upgrades;
 using UnityEngine;
 
@@ -27,6 +30,9 @@ namespace ChaiWala.App.Scenes
         [SerializeField] private ConfirmDialogView _advanceStageConfirm;
 
         [SerializeField] private IdleEarningsView _idleEarnings;
+        [SerializeField] private PauseMenuView _pauseMenu;
+        [SerializeField] private SettingsScreenView _settingsScreen;
+        [SerializeField] private SceneDefinition _mainMenuScene;
 
         private GamePresenter _presenter;
         private IdleEarningsPresenter _idlePresenter;
@@ -47,6 +53,12 @@ namespace ChaiWala.App.Scenes
                 upgrades,
                 new KettlePresenter(_recipePicker, _emptyKettleConfirm),
                 new StagePresenter(_stageAdvance, _advanceStageConfirm, services.Stages, services.Wallet, services.Reputation),
+                new PausePresenter(
+                    _pauseMenu,
+                    new SettingsPresenter(_settingsScreen, services.SettingsService),
+                    services.GameClock,
+                    services.SceneLoader,
+                    _mainMenuScene),
                 () => new RushSession(
                     services.RushConfig,
                     services.GameClock,

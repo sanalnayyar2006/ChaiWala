@@ -71,7 +71,7 @@ namespace ChaiWala.Tests.PlayMode
             yield return PlayModeTestUtility.LoadBootstrap();
             yield return PlayModeTestUtility.WaitForActiveScene(menuScene);
             yield return null;
-            Object.FindAnyObjectByType<Button>().onClick.Invoke();
+            GameObject.Find("PlayButton").GetComponent<Button>().onClick.Invoke();
             yield return PlayModeTestUtility.WaitForActiveScene(GameSceneName);
             yield return null;
             yield return null;
@@ -142,13 +142,43 @@ namespace ChaiWala.Tests.PlayMode
             Assert.IsNotEmpty(stoveLabel.text, "The chai wala walked to the stove and started brewing.");
         }
 
+        [UnityTest]
+        public IEnumerator PauseMenu_StopsTheRush_AndOpensSettings()
+        {
+            yield return EnterGame();
+
+            var pause = GameObject.Find("PauseMenu").transform.Find("Panel").gameObject;
+            var settings = GameObject.Find("SettingsScreen").transform.Find("Panel").gameObject;
+            Assert.IsFalse(pause.activeSelf);
+
+            GameObject.Find("PauseButton").GetComponent<Button>().onClick.Invoke();
+            Assert.IsTrue(pause.activeSelf, "The pause button opens the pause menu.");
+            var hud = Object.FindAnyObjectByType<HudView>();
+            var clock = hud.transform.Find("Clock").GetComponent<TMP_Text>();
+            var frozen = clock.text;
+            for (var frame = 0; frame < 5; frame++)
+            {
+                yield return null;
+            }
+
+            Assert.AreEqual(frozen, clock.text, "The clock stands still while paused.");
+
+            GameObject.Find("SettingsButton").GetComponent<Button>().onClick.Invoke();
+            Assert.IsTrue(settings.activeSelf, "Settings opens from the pause menu.");
+            GameObject.Find("CloseButton").GetComponent<Button>().onClick.Invoke();
+            Assert.IsFalse(settings.activeSelf);
+
+            GameObject.Find("ResumeButton").GetComponent<Button>().onClick.Invoke();
+            Assert.IsFalse(pause.activeSelf, "Resume closes the pause menu.");
+        }
+
         private static IEnumerator EnterGame()
         {
             var menuScene = PlayModeTestUtility.LoadSingleAsset<AppConfig>().StartupScene.SceneName;
             yield return PlayModeTestUtility.LoadBootstrap();
             yield return PlayModeTestUtility.WaitForActiveScene(menuScene);
             yield return null;
-            Object.FindAnyObjectByType<Button>().onClick.Invoke();
+            GameObject.Find("PlayButton").GetComponent<Button>().onClick.Invoke();
             yield return PlayModeTestUtility.WaitForActiveScene(GameSceneName);
             yield return null;
             yield return null;

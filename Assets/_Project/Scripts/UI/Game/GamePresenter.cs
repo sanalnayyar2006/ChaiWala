@@ -7,6 +7,7 @@ using ChaiWala.Gameplay.Rush;
 using ChaiWala.Gameplay.Rush.Snapshots;
 using ChaiWala.UI.Brewing;
 using ChaiWala.UI.Hud;
+using ChaiWala.UI.Pause;
 using ChaiWala.UI.Rush;
 using ChaiWala.UI.Summary;
 using ChaiWala.UI.Upgrades;
@@ -29,6 +30,7 @@ namespace ChaiWala.UI.Game
         private readonly UpgradePresenter _upgrades;
         private readonly KettlePresenter _kettle;
         private readonly StagePresenter _stage;
+        private readonly PausePresenter _pause;
         private readonly Func<RushSession> _createSession;
         private readonly IProgressService _progress;
         private readonly IContentDatabase _content;
@@ -44,6 +46,7 @@ namespace ChaiWala.UI.Game
             UpgradePresenter upgrades,
             KettlePresenter kettle,
             StagePresenter stage,
+            PausePresenter pause,
             Func<RushSession> createSession,
             IProgressService progress,
             IContentDatabase content,
@@ -57,6 +60,7 @@ namespace ChaiWala.UI.Game
             _upgrades = upgrades ?? throw new ArgumentNullException(nameof(upgrades));
             _kettle = kettle ?? throw new ArgumentNullException(nameof(kettle));
             _stage = stage ?? throw new ArgumentNullException(nameof(stage));
+            _pause = pause ?? throw new ArgumentNullException(nameof(pause));
             _createSession = createSession ?? throw new ArgumentNullException(nameof(createSession));
             _progress = progress ?? throw new ArgumentNullException(nameof(progress));
             _content = content ?? throw new ArgumentNullException(nameof(content));
@@ -67,6 +71,8 @@ namespace ChaiWala.UI.Game
             _hud.UpgradesRequested += _upgrades.Open;
             _upgrades.Purchased += SaveProgress;
             _stage.Advanced += SaveProgress;
+            _hud.PauseRequested += _pause.Pause;
+            _pause.LeavingToMenu += SaveProgress;
             _lifecycle.Suspending += SaveProgress;
         }
 
@@ -92,6 +98,11 @@ namespace ChaiWala.UI.Game
 
         public void Tick(float deltaSeconds)
         {
+            if (_pause.IsPaused)
+            {
+                return;
+            }
+
             _session?.Tick(deltaSeconds);
             _hud.Tick();
         }
@@ -103,8 +114,11 @@ namespace ChaiWala.UI.Game
             _hud.UpgradesRequested -= _upgrades.Open;
             _upgrades.Purchased -= SaveProgress;
             _stage.Advanced -= SaveProgress;
+            _hud.PauseRequested -= _pause.Pause;
+            _pause.LeavingToMenu -= SaveProgress;
             _lifecycle.Suspending -= SaveProgress;
             EndSession();
+            _pause.Dispose();
             _stage.Dispose();
             _kettle.Dispose();
             _upgrades.Dispose();

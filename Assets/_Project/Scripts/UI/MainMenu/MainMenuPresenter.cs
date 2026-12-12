@@ -1,5 +1,6 @@
 using System;
 using ChaiWala.Core.SceneManagement;
+using ChaiWala.UI.Settings;
 using UnityEngine;
 
 namespace ChaiWala.UI.MainMenu
@@ -9,19 +10,25 @@ namespace ChaiWala.UI.MainMenu
         private readonly MainMenuView _view;
         private readonly ISceneLoader _sceneLoader;
         private readonly SceneDefinition _gameScene;
+        private readonly SettingsPresenter _settings;
 
-        public MainMenuPresenter(MainMenuView view, ISceneLoader sceneLoader, SceneDefinition gameScene)
+        public MainMenuPresenter(MainMenuView view, ISceneLoader sceneLoader, SceneDefinition gameScene, SettingsPresenter settings)
         {
             _view = view != null ? view : throw new ArgumentNullException(nameof(view));
             _sceneLoader = sceneLoader ?? throw new ArgumentNullException(nameof(sceneLoader));
             _gameScene = gameScene != null ? gameScene : throw new ArgumentNullException(nameof(gameScene));
 
+            _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+
             _view.PlayClicked += OnPlayClicked;
+            _view.SettingsClicked += _settings.Open;
         }
 
         public void Dispose()
         {
             _view.PlayClicked -= OnPlayClicked;
+            _view.SettingsClicked -= _settings.Open;
+            _settings.Dispose();
         }
 
         private async void OnPlayClicked()

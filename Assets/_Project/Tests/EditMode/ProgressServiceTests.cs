@@ -133,6 +133,16 @@ namespace ChaiWala.Tests.EditMode
         }
 
         [Test]
+        public void Save_WithARush_LetsTheGameSceneResumeItAgain()
+        {
+            var service = new ProgressService(_store, _store.Load(), new CoinWallet(0), new FakeGameClock(), Inventory(), Reputation(), Stages(), Staff(), () => System.DateTime.UtcNow);
+            service.Save(new RushSnapshot { Phase = RushPhase.Open, Served = 4 });
+
+            Assert.AreEqual(4, service.TakePendingRush().Served);
+            Assert.IsNull(service.TakePendingRush());
+        }
+
+        [Test]
         public void TakePendingRush_HandsOutOnce()
         {
             var data = new ProgressData { Day = 1, Rush = new RushSnapshot { Phase = RushPhase.Closing } };

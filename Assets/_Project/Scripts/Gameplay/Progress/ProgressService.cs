@@ -78,6 +78,9 @@ namespace ChaiWala.Gameplay.Progress
                 ReputationDays = _reputation.Days.ToList(),
                 Rush = rush,
             });
+
+            // Reopening the Game scene in this session (back from the main menu) resumes from the latest save.
+            _pendingRush = rush;
         }
     }
 }
