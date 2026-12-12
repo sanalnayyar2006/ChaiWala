@@ -34,6 +34,9 @@ namespace ChaiWala.Gameplay.Rush
 
         /// <summary>At the fryer while it cooks or holds the ready snack.</summary>
         Frying,
+
+        /// <summary>The helper is taking the customer's order; the chai wala stays where he is.</summary>
+        HelperTakingOrder,
     }
 
     /// <summary>A tap remembered while the chai wala was busy, run when he is free. Saved as a number: append only.</summary>
@@ -70,6 +73,7 @@ namespace ChaiWala.Gameplay.Rush
         private Customer _pendingCustomer;
         private bool _hasDrink;
         private bool _hasSnack;
+        private float _helperSecondsRemaining;
 
         public ServiceFlow(
             ChaiWalaCharacter character,
@@ -113,6 +117,8 @@ namespace ChaiWala.Gameplay.Rush
         /// <summary>The kettle was tapped with nothing in hand while it holds cups: confirm and call <see cref="TryEmptyKettle"/>.</summary>
         public event Action EmptyKettleRequested;
 
+        internal float HelperSecondsRemaining => _helperSecondsRemaining;
+
         internal bool HasDrink => _hasDrink;
 
         internal bool HasSnack => _hasSnack;
@@ -141,7 +147,8 @@ namespace ChaiWala.Gameplay.Rush
             PendingTap pending,
             Customer pendingCustomer,
             bool hasDrink = false,
-            bool hasSnack = false)
+            bool hasSnack = false,
+            float helperSecondsRemaining = 0f)
         {
             if (!HasJobFor(step, current, fill))
             {
@@ -153,6 +160,7 @@ namespace ChaiWala.Gameplay.Rush
             FillRecipe = step == ServiceStep.Idle ? null : fill;
             _hasDrink = CurrentCustomer?.Order != null && hasDrink;
             _hasSnack = CurrentCustomer?.Snack != null && hasSnack;
+            _helperSecondsRemaining = step == ServiceStep.HelperTakingOrder ? Math.Max(0f, helperSecondsRemaining) : 0f;
             _pending = pending == PendingTap.Customer && pendingCustomer == null ? PendingTap.None : pending;
             _pendingCustomer = _pending == PendingTap.Customer ? pendingCustomer : null;
         }
@@ -173,7 +181,15 @@ namespace ChaiWala.Gameplay.Rush
             if (Step == ServiceStep.Idle && customer == _queue.Front && customer.State == CustomerState.Waiting)
             {
                 CurrentCustomer = customer;
-                WalkTo(_layout.Counter, ServiceStep.WalkingToTakeOrder);
+                if (_brewRules.HasOrderHelper)
+                {
+                    _helperSecondsRemaining = _brewRules.HelperOrderSeconds;
+                    Step = ServiceStep.HelperTakingOrder;
+                }
+                else
+                {
+                    WalkTo(_layout.Counter, ServiceStep.WalkingToTakeOrder);
+                }
             }
         }
 
@@ -303,6 +319,12 @@ namespace ChaiWala.Gameplay.Rush
         /// <summary>Call after ticking the stove.</summary>
         public void Tick(float deltaSeconds)
         {
+            if (Step == ServiceStep.HelperTakingOrder)
+            {
+                TickHelper(deltaSeconds);
+                return;
+            }
+
             if (_character.Tick(deltaSeconds))
             {
                 OnArrived();
@@ -366,6 +388,27 @@ namespace ChaiWala.Gameplay.Rush
                 case ServiceStep.WalkingToServe:
                     Serve();
                     break;
+            }
+        }
+
+        private void TickHelper(float deltaSeconds)
+        {
+            _helperSecondsRemaining -= deltaSeconds;
+            if (_helperSecondsRemaining > 0f)
+            {
+                return;
+            }
+
+            _helperSecondsRemaining = 0f;
+            if (CurrentCustomer.State == CustomerState.Waiting && CurrentCustomer == _queue.Front)
+            {
+                CurrentCustomer.TakeOrder();
+                Step = ServiceStep.HoldingOrder;
+                RunPending();
+            }
+            else
+            {
+                FinishJob();
             }
         }
 
@@ -450,6 +493,7 @@ namespace ChaiWala.Gameplay.Rush
             FillRecipe = null;
             _hasDrink = false;
             _hasSnack = false;
+            _helperSecondsRemaining = 0f;
             Step = ServiceStep.Idle;
         }
 

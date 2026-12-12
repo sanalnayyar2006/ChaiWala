@@ -8,6 +8,10 @@ namespace ChaiWala.Tests.EditMode
     {
         public int KettleCapacity { get; set; } = 1;
 
+        public bool HasOrderHelper { get; set; }
+
+        public float HelperOrderSeconds { get; set; } = 1f;
+
         public float BrewSeconds(RecipeDefinition recipe) => recipe.BrewSeconds;
     }
 }

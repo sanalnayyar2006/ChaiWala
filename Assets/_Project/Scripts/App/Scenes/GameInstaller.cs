@@ -34,7 +34,7 @@ namespace ChaiWala.App.Scenes
             var layout = _rushView.CreateLayout();
 
             var hud = new HudPresenter(_hudView, services.Wallet, services.GameClock, services.Reputation);
-            var upgrades = new UpgradePresenter(_upgradeScreen, services.Equipment, services.Upgrades, services.Wallet);
+            var upgrades = new UpgradePresenter(_upgradeScreen, services.Equipment, services.Upgrades, services.Staff, services.Wallet);
             var brewRules = new BrewRules(services.Stats, services.RushConfig);
             _presenter = new GamePresenter(
                 _rushView,

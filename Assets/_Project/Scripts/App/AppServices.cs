@@ -15,6 +15,7 @@ using ChaiWala.Gameplay.Progress;
 using ChaiWala.Gameplay.Progression;
 using ChaiWala.Gameplay.Reputation;
 using ChaiWala.Gameplay.Rush;
+using ChaiWala.Gameplay.Staff;
 using ChaiWala.Gameplay.Stats;
 using ChaiWala.Gameplay.Upgrades;
 
@@ -42,11 +43,13 @@ namespace ChaiWala.App
             IStatProvider stats,
             IReputationService reputation,
             ICustomerRating customerRating,
-            IStageProgression stages)
+            IStageProgression stages,
+            IStaffRoster staff)
         {
             Reputation = reputation ?? throw new ArgumentNullException(nameof(reputation));
             CustomerRating = customerRating ?? throw new ArgumentNullException(nameof(customerRating));
             Stages = stages ?? throw new ArgumentNullException(nameof(stages));
+            Staff = staff ?? throw new ArgumentNullException(nameof(staff));
             Equipment = equipment ?? throw new ArgumentNullException(nameof(equipment));
             Upgrades = upgrades ?? throw new ArgumentNullException(nameof(upgrades));
             Stats = stats ?? throw new ArgumentNullException(nameof(stats));
@@ -95,7 +98,7 @@ namespace ChaiWala.App
 
         public IUpgradeService Upgrades { get; }
 
-        /// <summary>Effects of owned equipment, applied to the rush.</summary>
+        /// <summary>Effects of owned equipment and hired staff, applied to the rush.</summary>
         public IStatProvider Stats { get; }
 
         public IReputationService Reputation { get; }
@@ -105,5 +108,8 @@ namespace ChaiWala.App
 
         /// <summary>The stall's current stage and the check for moving up.</summary>
         public IStageProgression Stages { get; }
+
+        /// <summary>Employees the player can hire and train.</summary>
+        public IStaffRoster Staff { get; }
     }
 }

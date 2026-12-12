@@ -14,6 +14,10 @@ namespace ChaiWala.Gameplay.Rush
         [SerializeField, Min(0.01f), Tooltip("Chai wala walking speed, in world units per second.")] private float _walkSpeed = 6f;
         [SerializeField, Min(1), Tooltip("Cups the kettle holds before kettle upgrades.")] private int _kettleCapacity = 1;
 
+        [SerializeField, Min(0.01f), Tooltip("Seconds a helper needs to take an order at order speed 1.")] private float _helperOrderSeconds = 1.5f;
+
+        public float HelperOrderSeconds => _helperOrderSeconds;
+
         public int CustomersPerRush => _customersPerRush;
 
         public float MinArrivalGapSeconds => _minArrivalGapSeconds;
@@ -46,6 +50,11 @@ namespace ChaiWala.Gameplay.Rush
             if (_kettleCapacity < 1)
             {
                 errors.Add($"kettle capacity must be 1 or more (is {_kettleCapacity}).");
+            }
+
+            if (!(_helperOrderSeconds > 0f) || float.IsInfinity(_helperOrderSeconds))
+            {
+                errors.Add($"helper order time must be above 0 (is {_helperOrderSeconds}).");
             }
 
             if (!(_walkSpeed > 0f) || float.IsInfinity(_walkSpeed))

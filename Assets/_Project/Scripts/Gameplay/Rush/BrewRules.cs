@@ -31,6 +31,13 @@ namespace ChaiWala.Gameplay.Rush
             }
         }
 
+        /// <summary>Order speed is 0 with nobody hired, so a helper is present exactly when it is above 0.</summary>
+        private float OrderSpeed => _stats.Evaluate(StatType.OrderSpeed, 0f);
+
+        public bool HasOrderHelper => OrderSpeed > 0f;
+
+        public float HelperOrderSeconds => HasOrderHelper ? _config.HelperOrderSeconds / OrderSpeed : _config.HelperOrderSeconds;
+
         public float BrewSeconds(RecipeDefinition recipe)
         {
             if (recipe == null)

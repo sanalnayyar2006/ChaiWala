@@ -38,7 +38,7 @@ namespace ChaiWala.Gameplay.Stats
             return (baseValue + add) * multiply;
         }
 
-        private static void Accumulate(IReadOnlyList<StatModifier> modifiers, StatType stat, int times, ref float add, ref float multiply)
+        internal static void Accumulate(IReadOnlyList<StatModifier> modifiers, StatType stat, int times, ref float add, ref float multiply)
         {
             if (times <= 0)
             {

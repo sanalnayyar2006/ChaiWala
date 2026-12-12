@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ChaiWala.Gameplay.Equipment;
 using ChaiWala.Gameplay.Rush.Snapshots;
+using ChaiWala.Gameplay.Staff;
 using UnityEngine.Scripting;
 
 namespace ChaiWala.Gameplay.Progress
@@ -21,6 +22,9 @@ namespace ChaiWala.Gameplay.Progress
 
         /// <summary>Tier and level per equipment line; missing lines keep their new-game state.</summary>
         [Preserve] public List<EquipmentSaveEntry> Equipment { get; set; } = new();
+
+        /// <summary>Level per employee (0 = not hired); missing employees stay unhired.</summary>
+        [Preserve] public List<StaffSaveEntry> Staff { get; set; } = new();
 
         /// <summary>Ratings of the last rated days, oldest first, averaged into reputation.</summary>
         [Preserve] public List<float> ReputationDays { get; set; } = new();

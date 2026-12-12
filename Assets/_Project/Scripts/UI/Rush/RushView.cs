@@ -12,6 +12,8 @@ namespace ChaiWala.UI.Rush
         [SerializeField] private StoveView _fryer;
         [SerializeField] private KettleView _kettle;
         [SerializeField] private ChaiWalaView _chaiWala;
+        [Tooltip("Shown once the helper is hired.")]
+        [SerializeField] private GameObject _helper;
         [Tooltip("Front of the line first. Needs at least as many slots as the queue capacity.")]
         [SerializeField] private CustomerSlotView[] _customerSlots = Array.Empty<CustomerSlotView>();
         [SerializeField] private Transform _startPoint;
@@ -19,6 +21,8 @@ namespace ChaiWala.UI.Rush
         [SerializeField] private Transform _stovePoint;
         [SerializeField] private Transform _kettlePoint;
         [SerializeField] private Transform _fryerPoint;
+
+        private RushSession _session;
 
         public ServiceLayout CreateLayout()
         {
@@ -38,6 +42,7 @@ namespace ChaiWala.UI.Rush
                     $"{name} has {_customerSlots.Length} customer slots but the queue holds {session.Queue.Capacity}.");
             }
 
+            _session = session;
             _stove.Bind(session);
             _fryer.gameObject.SetActive(session.HasFryer);
             _fryer.Bind(session);
@@ -46,6 +51,14 @@ namespace ChaiWala.UI.Rush
             for (var index = 0; index < _customerSlots.Length; index++)
             {
                 _customerSlots[index].Bind(session, index);
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (_session != null)
+            {
+                _helper.SetActive(_session.HasHelper);
             }
         }
     }

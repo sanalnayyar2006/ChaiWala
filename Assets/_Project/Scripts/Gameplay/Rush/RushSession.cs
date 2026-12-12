@@ -36,6 +36,7 @@ namespace ChaiWala.Gameplay.Rush
         private readonly IGameClock _clock;
         private readonly CustomerSpawner _spawner;
         private readonly ICustomerRating _rating;
+        private readonly IBrewRules _brewRules;
         private int _day;
         private int _served;
         private int _lost;
@@ -56,6 +57,7 @@ namespace ChaiWala.Gameplay.Rush
             ICustomerRating rating)
         {
             _rating = rating ?? throw new ArgumentNullException(nameof(rating));
+            _brewRules = brewRules ?? throw new ArgumentNullException(nameof(brewRules));
             if (config == null)
             {
                 throw new ArgumentNullException(nameof(config));
@@ -91,6 +93,9 @@ namespace ChaiWala.Gameplay.Rush
 
         /// <summary>Drinks ordered at this stage, offered when filling the kettle.</summary>
         public IReadOnlyList<RecipeDefinition> FillRecipes => _spawner.Orders;
+
+        /// <summary>True once a helper is hired, so the stall shows him. Read live: hiring mid-rush applies at once.</summary>
+        public bool HasHelper => _brewRules.HasOrderHelper;
 
         public ChaiWalaCharacter Character { get; }
 
@@ -225,6 +230,7 @@ namespace ChaiWala.Gameplay.Rush
                     PendingCustomerIndex = IndexInQueue(Service.PendingCustomer),
                     HasDrink = Service.HasDrink,
                     HasSnack = Service.HasSnack,
+                    HelperSecondsRemaining = Service.HelperSecondsRemaining,
                 },
             };
 
@@ -465,7 +471,7 @@ namespace ChaiWala.Gameplay.Rush
                 step = ServiceStep.Idle;
             }
 
-            Service.Restore(step, current, fill, saved.PendingTap, InQueue(savedCustomers, saved.PendingCustomerIndex), saved.HasDrink, saved.HasSnack);
+            Service.Restore(step, current, fill, saved.PendingTap, InQueue(savedCustomers, saved.PendingCustomerIndex), saved.HasDrink, saved.HasSnack, saved.HelperSecondsRemaining);
         }
 
         private Customer InQueue(Customer[] savedCustomers, int index)

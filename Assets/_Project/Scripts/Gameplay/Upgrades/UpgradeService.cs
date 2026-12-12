@@ -40,7 +40,7 @@ namespace ChaiWala.Gameplay.Upgrades
                 {
                     var nextLevel = line.Level + 1;
                     return Gate(
-                        RequiredStageForLevel(line.Tier, nextLevel),
+                        line.Tier.Progression.RequiredStageForLevel(nextLevel),
                         new UpgradeOffer(UpgradeOfferKind.LevelUp, levels.CostToReach(nextLevel), line.TierIndex, nextLevel, null));
                 }
             }
@@ -79,21 +79,6 @@ namespace ChaiWala.Gameplay.Upgrades
             }
 
             return offer;
-        }
-
-        /// <summary>The stage of the last gate at or below <paramref name="level"/>, or null if none applies.</summary>
-        private static StageDefinition RequiredStageForLevel(EquipmentTier tier, int level)
-        {
-            StageDefinition required = null;
-            foreach (var gate in tier.Progression.LevelGates)
-            {
-                if (gate.Level <= level)
-                {
-                    required = gate.RequiredStage;
-                }
-            }
-
-            return required;
         }
     }
 }

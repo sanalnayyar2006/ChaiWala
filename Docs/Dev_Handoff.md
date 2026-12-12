@@ -296,3 +296,20 @@ Everything below this line still needs documenting.
 - **Tests:** `SnackOrderTests` (snack-only order, drink-plus-snack order, spawner choices, a customer with no order) and the existing tests updated for the new constructors. 281 EditMode and 5 PlayMode pass.
 
 **Known gaps:** no test yet for saving and resuming a rush with a snack customer. Fryer visuals are placeholder blocks and the fryer position hasn't been checked in the Game view.
+
+## Epic 04, deliverable 5: Chotu, the first employee
+
+**Agreed rules:**
+- **Job:** once hired, Chotu **takes orders**. The chai wala no longer walks to the counter: tapping the front customer starts a short order-taking wait, then he goes straight to the stove, kettle or fryer.
+- **Hiring:** a one-time **500 coins** at Stage 2 (a placeholder in `Employee_Chotu.asset`). Then he can be trained, one level at a time, with coins. Training makes order-taking faster through `StatType.OrderSpeed`. This effect is my assumption: levels 1 to 4, base cost 100, growth 1.5, each level ×1.25 speed.
+- **Out of scope:** Chotu brewing or frying, and a wage.
+
+**Built:**
+- **`Gameplay/Staff`:** `StaffRoster` (`IStaffRoster`) with `OwnedStaff` and `StaffSaveEntry`. It uses the same offer rules as equipment (`UpgradeOffer`), with stage gating. `LevelProgression.RequiredStageForLevel` is now shared with `UpgradeService`.
+- **Stats:** `StaffStats` and `CompositeStats` (equipment, then staff). Order speed is 0 with nobody hired, so a helper is present exactly when it is above 0.
+- **Rush:** `IBrewRules` gains `HasOrderHelper` and `HelperOrderSeconds` (`RushConfig.HelperOrderSeconds` ÷ order speed). `ServiceFlow` has the new step `HelperTakingOrder`. The time left is saved in `ServiceSnapshot`.
+- **Save:** `ProgressData.Staff`, restored and saved by `ProgressService`.
+- **UI:** a Chotu row on the upgrade screen (hire, then train) and a placeholder Chotu block at the counter, shown once he is hired.
+- **Tests:** `StaffRosterTests` (hire, stage gate, cost, training, stats, save and restore), a helper order-taking test in `ServiceFlowTests`, and the PlayMode row count. 288 EditMode and 5 PlayMode pass.
+
+**Known gaps:** no test for saving and resuming mid-order with the helper. The Chotu block position and the tuning values are unchecked in the Game view.

@@ -101,7 +101,7 @@ namespace ChaiWala.Tests.PlayMode
             Assert.IsTrue(screen.IsOpen, "HUD button opens the upgrade screen during the rush.");
 
             var rows = Object.FindObjectsByType<UpgradeRowView>(FindObjectsSortMode.None);
-            Assert.AreEqual(2, rows.Length, "One row per equipment line (stove, kettle).");
+            Assert.AreEqual(3, rows.Length, "One row per equipment line (stove, kettle) and one for Chotu.");
 
             var coins = hud.transform.Find("Coins").GetComponent<TMP_Text>().text;
             var stoveRow = System.Array.Find(rows, row => row.transform.Find("Name").GetComponent<TMP_Text>().text == "Gas Stove");

@@ -21,6 +21,9 @@ namespace ChaiWala.Gameplay.Rush.Snapshots
         /// <summary>The ordered snack is already in his hands.</summary>
         [Preserve] public bool HasSnack { get; set; }
 
+        /// <summary>Seconds left while the helper takes the order (0 otherwise).</summary>
+        [Preserve] public float HelperSecondsRemaining { get; set; }
+
         [Preserve] public PendingTap PendingTap { get; set; }
 
         /// <summary>Queue index of the customer in a remembered tap, or <see cref="NoCustomer"/>.</summary>

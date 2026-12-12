@@ -352,5 +352,23 @@ namespace ChaiWala.Tests.EditMode
             Assert.AreEqual(ServiceStep.HoldingOrder, _flow.Step);
             Assert.AreSame(first, _flow.CurrentCustomer);
         }
+
+        [Test]
+        public void WithHelper_TappingCustomer_TakesTheOrderWithoutWalking()
+        {
+            _brewRules.HasOrderHelper = true;
+            _brewRules.HelperOrderSeconds = 1f;
+            var customer = Join();
+
+            _flow.TapCustomer(customer);
+            Assert.AreEqual(ServiceStep.HelperTakingOrder, _flow.Step);
+            Assert.IsFalse(_character.IsWalking);
+            Tick(0.5f);
+            Assert.AreEqual(CustomerState.Waiting, customer.State);
+            Tick(0.6f);
+
+            Assert.AreEqual(CustomerState.OrderTaken, customer.State);
+            Assert.AreEqual(ServiceStep.HoldingOrder, _flow.Step);
+        }
     }
 }

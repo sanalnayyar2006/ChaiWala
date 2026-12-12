@@ -7,6 +7,7 @@ using ChaiWala.Gameplay.Progression;
 using ChaiWala.Gameplay.Reputation;
 using ChaiWala.Gameplay.Rush;
 using ChaiWala.Gameplay.Rush.Snapshots;
+using ChaiWala.Gameplay.Staff;
 
 namespace ChaiWala.Gameplay.Progress
 {
@@ -18,15 +19,17 @@ namespace ChaiWala.Gameplay.Progress
         private readonly EquipmentInventory _equipment;
         private readonly ReputationService _reputation;
         private readonly StageProgression _stages;
+        private readonly StaffRoster _staff;
         private RushSnapshot _pendingRush;
 
         /// <summary>
-        /// Restores the stage, clock, equipment and reputation from <paramref name="loaded"/>. A rush that was still open leaves the clock
+        /// Restores the stage, clock, equipment, staff and reputation from <paramref name="loaded"/>. A rush that was still open leaves the clock
         /// paused until the rush resumes, so time does not pass outside the Game scene.
         /// </summary>
         /// <param name="wallet">Must already hold <see cref="ProgressData.Coins"/>.</param>
-        public ProgressService(ProgressStore store, ProgressData loaded, ICoinWallet wallet, IGameClock clock, EquipmentInventory equipment, ReputationService reputation, StageProgression stages)
+        public ProgressService(ProgressStore store, ProgressData loaded, ICoinWallet wallet, IGameClock clock, EquipmentInventory equipment, ReputationService reputation, StageProgression stages, StaffRoster staff)
         {
+            _staff = staff ?? throw new ArgumentNullException(nameof(staff));
             _stages = stages ?? throw new ArgumentNullException(nameof(stages));
             _reputation = reputation ?? throw new ArgumentNullException(nameof(reputation));
             _equipment = equipment ?? throw new ArgumentNullException(nameof(equipment));
@@ -40,6 +43,7 @@ namespace ChaiWala.Gameplay.Progress
 
             _stages.Restore(_store.ResolveStage(loaded.StageId));
             _equipment.Restore(loaded.Equipment);
+            _staff.Restore(loaded.Staff);
             _reputation.Restore(loaded.ReputationDays);
             _pendingRush = loaded.Rush;
 
@@ -67,6 +71,7 @@ namespace ChaiWala.Gameplay.Progress
                 TimeOfDayHours = _clock.TimeOfDayHours,
                 StageId = _stages.Current.Id,
                 Equipment = _equipment.Capture(),
+                Staff = _staff.Capture(),
                 ReputationDays = _reputation.Days.ToList(),
                 Rush = rush,
             });

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ChaiWala.Gameplay.Progression;
 using ChaiWala.Gameplay.Stats;
 using UnityEngine;
 
@@ -26,6 +27,21 @@ namespace ChaiWala.Gameplay.Upgrades
         public IReadOnlyList<StatModifier> BaseEffects => _baseEffects;
 
         public IReadOnlyList<StatModifier> PerLevelEffects => _perLevelEffects;
+
+        /// <summary>The stage of the last gate at or below <paramref name="level"/>, or null if none applies.</summary>
+        public StageDefinition RequiredStageForLevel(int level)
+        {
+            StageDefinition required = null;
+            foreach (var gate in _levelGates)
+            {
+                if (gate.Level <= level)
+                {
+                    required = gate.RequiredStage;
+                }
+            }
+
+            return required;
+        }
 
         /// <param name="unlockStageNumber">Stage number of the owner's own requirement; gates must be later. 0 if unknown.</param>
         public void CollectErrors(string label, int unlockStageNumber, ICollection<string> errors)
