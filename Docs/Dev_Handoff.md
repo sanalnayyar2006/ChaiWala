@@ -272,3 +272,22 @@ Everything below this line still needs documenting.
   - New: `ReputationTests`.
   - `RushSessionTests` covers the day rating, a slower serve, walked-past and left-waiting customers, and a day with no customers.
   - Also covered: the snapshot round-trip, progress save and load, the HUD, the shipped config, and the PlayMode HUD text.
+
+## Epic 04, deliverable 3: Stage progression
+
+**Agreed rules:**
+- **Moving up:** a button on the day summary, shown only when the next stage's requirements are met. A confirm popup comes first.
+- **Cost:** the next stage's coins are **spent** on moving up.
+- **Stage 2, "The Corner Stall":** needs 3.5 stars and 1,500 coins.
+- **Reputation** is compared at the one decimal the player sees, so "3.5 stars" always meets a 3.5 requirement.
+- **No story missions** for now.
+
+**Built:**
+- **`Gameplay/Progression`:** `IStageProgression`/`StageProgression` (`Current`, `Check`, `TryAdvance`, `Advanced`, and an internal `Restore`), plus `StageAdvanceCheck`.
+- **Progress:** `ProgressService` restores and saves the stage through `StageProgression`. `IProgressService.Stage` is removed, so there is one source of truth. `UpgradeService` reads `stages.Current`.
+- **UI:** `StageAdvanceView` and `StagePresenter` on the day summary, with an "advance stage" confirm popup. Moving up saves the game.
+- **Content:** `Stage_CornerStall.asset`, added to the content catalog.
+- **Rush:** the next day's `RushSession` reads the stage number when it is created, so a new stage applies from the next day without reloading the scene.
+- **Tests:** new `StageProgressionTests` (starting stage, missing requirements, spending coins, the 1-decimal rounding, the final stage) and a stage save test in `ProgressServiceTests`.
+
+**Known gap:** Stage 2 has no content yet (recipes, customers, equipment tiers), so moving up currently changes only the stall name and the gated upgrade offers. Recipe unlocks are deliverable 4.

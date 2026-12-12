@@ -1,4 +1,3 @@
-using ChaiWala.Gameplay.Progression;
 using ChaiWala.Gameplay.Rush.Snapshots;
 
 namespace ChaiWala.Gameplay.Progress
@@ -6,8 +5,6 @@ namespace ChaiWala.Gameplay.Progress
     /// <summary>Saves and restores the player's coins, day, stage, equipment, reputation and any rush in progress.</summary>
     public interface IProgressService
     {
-        StageDefinition Stage { get; }
-
         /// <summary>The saved rush to resume, handed out once; null if there is none.</summary>
         RushSnapshot TakePendingRush();
 

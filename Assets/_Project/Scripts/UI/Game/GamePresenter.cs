@@ -17,7 +17,8 @@ namespace ChaiWala.UI.Game
     /// <summary>
     /// Runs the day loop on the Game scene: resumes a saved rush or starts a new day, ticks it, records
     /// the day's rating into reputation, saves and shows the summary when it finishes, and starts the next day when the player asks. The rush
-    /// in progress is saved whenever the app is suspended or an upgrade is bought. The upgrade screen
+    /// in progress is saved whenever the app is suspended, an upgrade is bought or the stall moves up a stage
+    /// (offered on the day summary). The upgrade screen
     /// opens from the HUD (the rush keeps running) or from the day summary. Kettle popups follow the current rush.
     /// </summary>
     public sealed class GamePresenter : IDisposable
@@ -27,6 +28,7 @@ namespace ChaiWala.UI.Game
         private readonly DaySummaryView _summaryView;
         private readonly UpgradePresenter _upgrades;
         private readonly KettlePresenter _kettle;
+        private readonly StagePresenter _stage;
         private readonly Func<RushSession> _createSession;
         private readonly IProgressService _progress;
         private readonly IContentDatabase _content;
@@ -41,6 +43,7 @@ namespace ChaiWala.UI.Game
             DaySummaryView summaryView,
             UpgradePresenter upgrades,
             KettlePresenter kettle,
+            StagePresenter stage,
             Func<RushSession> createSession,
             IProgressService progress,
             IContentDatabase content,
@@ -53,6 +56,7 @@ namespace ChaiWala.UI.Game
             _summaryView = summaryView != null ? summaryView : throw new ArgumentNullException(nameof(summaryView));
             _upgrades = upgrades ?? throw new ArgumentNullException(nameof(upgrades));
             _kettle = kettle ?? throw new ArgumentNullException(nameof(kettle));
+            _stage = stage ?? throw new ArgumentNullException(nameof(stage));
             _createSession = createSession ?? throw new ArgumentNullException(nameof(createSession));
             _progress = progress ?? throw new ArgumentNullException(nameof(progress));
             _content = content ?? throw new ArgumentNullException(nameof(content));
@@ -62,6 +66,7 @@ namespace ChaiWala.UI.Game
             _summaryView.UpgradesClicked += _upgrades.Open;
             _hud.UpgradesRequested += _upgrades.Open;
             _upgrades.Purchased += SaveProgress;
+            _stage.Advanced += SaveProgress;
             _lifecycle.Suspending += SaveProgress;
         }
 
@@ -81,6 +86,7 @@ namespace ChaiWala.UI.Game
         public void StartDay()
         {
             _upgrades.Close();
+            _stage.Close();
             OpenSession().Start();
         }
 
@@ -96,8 +102,10 @@ namespace ChaiWala.UI.Game
             _summaryView.UpgradesClicked -= _upgrades.Open;
             _hud.UpgradesRequested -= _upgrades.Open;
             _upgrades.Purchased -= SaveProgress;
+            _stage.Advanced -= SaveProgress;
             _lifecycle.Suspending -= SaveProgress;
             EndSession();
+            _stage.Dispose();
             _kettle.Dispose();
             _upgrades.Dispose();
             _hud.Dispose();

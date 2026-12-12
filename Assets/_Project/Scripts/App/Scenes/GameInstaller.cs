@@ -22,12 +22,13 @@ namespace ChaiWala.App.Scenes
         [SerializeField] private UpgradeScreenView _upgradeScreen;
         [SerializeField] private RecipePickerView _recipePicker;
         [SerializeField] private ConfirmDialogView _emptyKettleConfirm;
+        [SerializeField] private StageAdvanceView _stageAdvance;
+        [SerializeField] private ConfirmDialogView _advanceStageConfirm;
 
         private GamePresenter _presenter;
 
         public void Install(AppServices services)
         {
-            var stageNumber = services.Progress.Stage.Number;
             var customers = services.Content.GetAll<CustomerDefinition>();
             var random = new SystemRandomSource();
             var layout = _rushView.CreateLayout();
@@ -41,13 +42,14 @@ namespace ChaiWala.App.Scenes
                 _summaryView,
                 upgrades,
                 new KettlePresenter(_recipePicker, _emptyKettleConfirm),
+                new StagePresenter(_stageAdvance, _advanceStageConfirm, services.Stages, services.Wallet, services.Reputation),
                 () => new RushSession(
                     services.RushConfig,
                     services.GameClock,
                     services.Wallet,
                     random,
                     customers,
-                    stageNumber,
+                    services.Stages.Current.Number,
                     layout,
                     brewRules,
                     services.CustomerRating),

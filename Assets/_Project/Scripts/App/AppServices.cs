@@ -12,6 +12,7 @@ using ChaiWala.Gameplay.Content;
 using ChaiWala.Gameplay.Economy;
 using ChaiWala.Gameplay.Equipment;
 using ChaiWala.Gameplay.Progress;
+using ChaiWala.Gameplay.Progression;
 using ChaiWala.Gameplay.Reputation;
 using ChaiWala.Gameplay.Rush;
 using ChaiWala.Gameplay.Stats;
@@ -40,10 +41,12 @@ namespace ChaiWala.App
             IUpgradeService upgrades,
             IStatProvider stats,
             IReputationService reputation,
-            ICustomerRating customerRating)
+            ICustomerRating customerRating,
+            IStageProgression stages)
         {
             Reputation = reputation ?? throw new ArgumentNullException(nameof(reputation));
             CustomerRating = customerRating ?? throw new ArgumentNullException(nameof(customerRating));
+            Stages = stages ?? throw new ArgumentNullException(nameof(stages));
             Equipment = equipment ?? throw new ArgumentNullException(nameof(equipment));
             Upgrades = upgrades ?? throw new ArgumentNullException(nameof(upgrades));
             Stats = stats ?? throw new ArgumentNullException(nameof(stats));
@@ -99,5 +102,8 @@ namespace ChaiWala.App
 
         /// <summary>Stars each customer gives the day.</summary>
         public ICustomerRating CustomerRating { get; }
+
+        /// <summary>The stall's current stage and the check for moving up.</summary>
+        public IStageProgression Stages { get; }
     }
 }

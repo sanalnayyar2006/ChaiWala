@@ -12,10 +12,12 @@ namespace ChaiWala.Tests.EditMode
     {
         private readonly ContentTestUtility _content = new();
 
-        public StageDefinition Stage(int number)
+        public StageDefinition Stage(int number, float requiredReputation = 0f, long requiredCoins = 0)
         {
             var stage = _content.Create<StageDefinition>($"stage_{number}");
             SerializedTestUtility.Set(stage, "_number", p => p.intValue = number);
+            SerializedTestUtility.Set(stage, "_requiredReputation", p => p.floatValue = requiredReputation);
+            SerializedTestUtility.Set(stage, "_requiredCoins", p => p.longValue = requiredCoins);
             return stage;
         }
 
