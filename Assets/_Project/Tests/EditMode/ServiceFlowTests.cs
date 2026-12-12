@@ -18,6 +18,7 @@ namespace ChaiWala.Tests.EditMode
         private Kettle _kettle;
         private ChaiWalaCharacter _character;
         private CoinWallet _wallet;
+        private Stove _fryer;
         private ServiceFlow _flow;
         private FixedBrewRules _brewRules;
 
@@ -30,6 +31,7 @@ namespace ChaiWala.Tests.EditMode
             _type = _content.Customer("office", stage, 100f, 2, _chai);
             _queue = new CustomerQueue(3);
             _stove = new Stove();
+            _fryer = new Stove();
             _character = new ChaiWalaCharacter(Vector2.zero, 1f);
             _wallet = new CoinWallet(0);
             _brewRules = new FixedBrewRules();
@@ -37,10 +39,11 @@ namespace ChaiWala.Tests.EditMode
             _flow = new ServiceFlow(
                 _character,
                 _stove,
+                _fryer,
                 _kettle,
                 _queue,
                 _wallet,
-                new ServiceLayout(Vector2.zero, new Vector2(2f, 0f), Vector2.zero, new Vector2(0f, 2f)),
+                new ServiceLayout(Vector2.zero, new Vector2(2f, 0f), Vector2.zero, new Vector2(0f, 2f), new Vector2(0f, -2f)),
                 _brewRules);
         }
 
@@ -58,6 +61,7 @@ namespace ChaiWala.Tests.EditMode
         {
             _queue.Tick(seconds);
             _stove.Tick(seconds);
+            _fryer.Tick(seconds);
             _flow.Tick(seconds);
         }
 

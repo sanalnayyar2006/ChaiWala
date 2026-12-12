@@ -5,17 +5,20 @@ using UnityEngine;
 
 namespace ChaiWala.Gameplay.Recipes
 {
-    /// <summary>A drink on the menu: what it sells for, how long it takes, and how it tastes.</summary>
+    /// <summary>A drink or snack on the menu: what it sells for, how long it takes, and how it tastes.</summary>
     [CreateAssetMenu(fileName = "Recipe", menuName = "ChaiWala/Content/Recipe")]
     public sealed class RecipeDefinition : ContentDefinition
     {
         [SerializeField] private string _displayName;
+        [SerializeField, Tooltip("Drinks brew on the stove; snacks cook in the fryer.")] private RecipeKind _kind;
         [SerializeField, Tooltip("Stage at which this becomes available.")] private StageDefinition _requiredStage;
-        [SerializeField, Min(1), Tooltip("Coins earned per cup.")] private long _price = 1;
-        [SerializeField, Min(0.01f), Tooltip("Seconds to brew one cup.")] private float _brewSeconds = 1f;
+        [SerializeField, Min(1), Tooltip("Coins earned per cup or snack.")] private long _price = 1;
+        [SerializeField, Min(0.01f), Tooltip("Seconds to brew one cup or cook one snack.")] private float _brewSeconds = 1f;
         [SerializeField] private FlavourProfile _flavour;
 
         public string DisplayName => _displayName;
+
+        public RecipeKind Kind => _kind;
 
         public StageDefinition RequiredStage => _requiredStage;
 

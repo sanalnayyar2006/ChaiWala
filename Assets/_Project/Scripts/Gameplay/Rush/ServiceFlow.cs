@@ -28,6 +28,12 @@ namespace ChaiWala.Gameplay.Rush
 
         /// <summary>Carrying a freshly brewed cup to pour into the kettle.</summary>
         WalkingToPour,
+
+        /// <summary>Walking to the fryer to cook the order's snack.</summary>
+        WalkingToFry,
+
+        /// <summary>At the fryer while it cooks or holds the ready snack.</summary>
+        Frying,
     }
 
     /// <summary>A tap remembered while the chai wala was busy, run when he is free. Saved as a number: append only.</summary>
@@ -37,12 +43,14 @@ namespace ChaiWala.Gameplay.Rush
         Customer,
         Stove,
         Kettle,
+        Fryer,
     }
 
     /// <summary>
     /// The chai wala's job, one at a time. An order: tap the front customer (take the order), then
-    /// either tap the stove (brew one cup, tap again when ready) or tap the kettle if it holds that
-    /// recipe; he serves for price + tip. A kettle fill: tap the stove with no order (a recipe is
+    /// collect each item: tap the stove (brew one cup, tap again when ready) or the kettle if it holds
+    /// that recipe for a drink, and tap the fryer (cook one snack, tap again when ready) for a snack.
+    /// He holds what he has collected and serves everything in one visit for price + tip. A kettle fill: tap the stove with no order (a recipe is
     /// asked for through <see cref="FillRecipeRequested"/>), brew one cup, then tap the kettle to
     /// pour it in. Tapping the kettle with nothing in hand asks to empty it through
     /// <see cref="EmptyKettleRequested"/>. A tap made while walking, or while the stove is still
@@ -52,6 +60,7 @@ namespace ChaiWala.Gameplay.Rush
     {
         private readonly ChaiWalaCharacter _character;
         private readonly Stove _stove;
+        private readonly Stove _fryer;
         private readonly Kettle _kettle;
         private readonly CustomerQueue _queue;
         private readonly ICoinWallet _wallet;
@@ -59,10 +68,13 @@ namespace ChaiWala.Gameplay.Rush
         private readonly IBrewRules _brewRules;
         private PendingTap _pending;
         private Customer _pendingCustomer;
+        private bool _hasDrink;
+        private bool _hasSnack;
 
         public ServiceFlow(
             ChaiWalaCharacter character,
             Stove stove,
+            Stove fryer,
             Kettle kettle,
             CustomerQueue queue,
             ICoinWallet wallet,
@@ -71,6 +83,7 @@ namespace ChaiWala.Gameplay.Rush
         {
             _character = character ?? throw new ArgumentNullException(nameof(character));
             _stove = stove ?? throw new ArgumentNullException(nameof(stove));
+            _fryer = fryer ?? throw new ArgumentNullException(nameof(fryer));
             _kettle = kettle ?? throw new ArgumentNullException(nameof(kettle));
             _queue = queue ?? throw new ArgumentNullException(nameof(queue));
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
@@ -100,6 +113,10 @@ namespace ChaiWala.Gameplay.Rush
         /// <summary>The kettle was tapped with nothing in hand while it holds cups: confirm and call <see cref="TryEmptyKettle"/>.</summary>
         public event Action EmptyKettleRequested;
 
+        internal bool HasDrink => _hasDrink;
+
+        internal bool HasSnack => _hasSnack;
+
         internal PendingTap Pending => _pending;
 
         internal Customer PendingCustomer => _pendingCustomer;
@@ -117,7 +134,14 @@ namespace ChaiWala.Gameplay.Rush
         }
 
         /// <summary>Puts the service back into a saved state. The character, stove and kettle are restored separately.</summary>
-        internal void Restore(ServiceStep step, Customer current, RecipeDefinition fill, PendingTap pending, Customer pendingCustomer)
+        internal void Restore(
+            ServiceStep step,
+            Customer current,
+            RecipeDefinition fill,
+            PendingTap pending,
+            Customer pendingCustomer,
+            bool hasDrink = false,
+            bool hasSnack = false)
         {
             if (!HasJobFor(step, current, fill))
             {
@@ -127,6 +151,8 @@ namespace ChaiWala.Gameplay.Rush
             Step = step;
             CurrentCustomer = step == ServiceStep.Idle ? null : current;
             FillRecipe = step == ServiceStep.Idle ? null : fill;
+            _hasDrink = CurrentCustomer?.Order != null && hasDrink;
+            _hasSnack = CurrentCustomer?.Snack != null && hasSnack;
             _pending = pending == PendingTap.Customer && pendingCustomer == null ? PendingTap.None : pending;
             _pendingCustomer = _pending == PendingTap.Customer ? pendingCustomer : null;
         }
@@ -169,14 +195,47 @@ namespace ChaiWala.Gameplay.Rush
 
                     break;
                 case ServiceStep.HoldingOrder:
-                    if (_stove.State == StoveState.Empty)
+                    if (NeedsDrink && _stove.State == StoveState.Empty)
                     {
                         WalkTo(_layout.Stove, ServiceStep.WalkingToBrew);
                     }
 
                     break;
                 case ServiceStep.Brewing when CurrentCustomer != null:
-                    TakeCupFromStove(_layout.Counter, ServiceStep.WalkingToServe, PendingTap.Stove);
+                    if (TakeFrom(_stove, PendingTap.Stove))
+                    {
+                        _hasDrink = true;
+                        AfterCollecting();
+                    }
+
+                    break;
+            }
+        }
+
+        public void TapFryer()
+        {
+            if (_character.IsWalking)
+            {
+                Remember(PendingTap.Fryer, null);
+                return;
+            }
+
+            switch (Step)
+            {
+                case ServiceStep.HoldingOrder:
+                    if (NeedsSnack && _fryer.State == StoveState.Empty)
+                    {
+                        WalkTo(_layout.Fryer, ServiceStep.WalkingToFry);
+                    }
+
+                    break;
+                case ServiceStep.Frying:
+                    if (TakeFrom(_fryer, PendingTap.Fryer))
+                    {
+                        _hasSnack = true;
+                        AfterCollecting();
+                    }
+
                     break;
             }
         }
@@ -199,14 +258,18 @@ namespace ChaiWala.Gameplay.Rush
 
                     break;
                 case ServiceStep.HoldingOrder:
-                    if (_kettle.HasCupOf(CurrentCustomer.Order))
+                    if (NeedsDrink && _kettle.HasCupOf(CurrentCustomer.Order))
                     {
                         WalkTo(_layout.Kettle, ServiceStep.WalkingToKettle);
                     }
 
                     break;
                 case ServiceStep.Brewing when FillRecipe != null:
-                    TakeCupFromStove(_layout.Kettle, ServiceStep.WalkingToPour, PendingTap.Kettle);
+                    if (TakeFrom(_stove, PendingTap.Kettle))
+                    {
+                        WalkTo(_layout.Kettle, ServiceStep.WalkingToPour);
+                    }
+
                     break;
             }
         }
@@ -251,6 +314,10 @@ namespace ChaiWala.Gameplay.Rush
             {
                 RunPending();
             }
+            else if (Step == ServiceStep.Frying && _fryer.State == StoveState.Ready && _pending == PendingTap.Fryer)
+            {
+                RunPending();
+            }
         }
 
         private void OnArrived()
@@ -276,7 +343,8 @@ namespace ChaiWala.Gameplay.Rush
                     if (_kettle.HasCupOf(CurrentCustomer.Order))
                     {
                         _kettle.TakeCup();
-                        WalkTo(_layout.Counter, ServiceStep.WalkingToServe);
+                        _hasDrink = true;
+                        AfterCollecting();
                     }
                     else
                     {
@@ -292,10 +360,43 @@ namespace ChaiWala.Gameplay.Rush
 
                     FinishJob();
                     break;
+                case ServiceStep.WalkingToFry:
+                    StartFry();
+                    break;
                 case ServiceStep.WalkingToServe:
                     Serve();
                     break;
             }
+        }
+
+        private bool NeedsDrink => CurrentCustomer?.Order != null && !_hasDrink;
+
+        private bool NeedsSnack => CurrentCustomer?.Snack != null && !_hasSnack;
+
+        /// <summary>Walks to the counter once everything ordered is in hand; otherwise waits for the next item.</summary>
+        private void AfterCollecting()
+        {
+            if (NeedsDrink || NeedsSnack)
+            {
+                Step = ServiceStep.HoldingOrder;
+            }
+            else
+            {
+                WalkTo(_layout.Counter, ServiceStep.WalkingToServe);
+            }
+        }
+
+        private void StartFry()
+        {
+            if (_fryer.State != StoveState.Empty)
+            {
+                Step = ServiceStep.HoldingOrder;
+                return;
+            }
+
+            // The fryer has no upgrades yet, so a snack takes its base cooking time.
+            _fryer.StartBrew(CurrentCustomer.Snack, CurrentCustomer.Snack.BrewSeconds);
+            Step = ServiceStep.Frying;
         }
 
         private void StartBrew()
@@ -319,23 +420,23 @@ namespace ChaiWala.Gameplay.Rush
             Step = ServiceStep.Brewing;
         }
 
-        private void TakeCupFromStove(UnityEngine.Vector2 destination, ServiceStep step, PendingTap retry)
+        /// <returns>False, and the tap is remembered, if the station has nothing ready yet.</returns>
+        private bool TakeFrom(Stove station, PendingTap retry)
         {
-            if (_stove.State == StoveState.Ready)
-            {
-                _stove.TakeCup();
-                WalkTo(destination, step);
-            }
-            else
+            if (station.State != StoveState.Ready)
             {
                 Remember(retry, null);
+                return false;
             }
+
+            station.TakeCup();
+            return true;
         }
 
         private void Serve()
         {
             var customer = CurrentCustomer;
-            var coins = customer.Order.Price + customer.Definition.Tip;
+            var coins = customer.Price + customer.Definition.Tip;
             customer.Serve();
             _queue.RemoveServed(customer);
             _wallet.Add(coins);
@@ -347,6 +448,8 @@ namespace ChaiWala.Gameplay.Rush
         {
             CurrentCustomer = null;
             FillRecipe = null;
+            _hasDrink = false;
+            _hasSnack = false;
             Step = ServiceStep.Idle;
         }
 
@@ -384,6 +487,9 @@ namespace ChaiWala.Gameplay.Rush
                     break;
                 case PendingTap.Kettle:
                     TapKettle();
+                    break;
+                case PendingTap.Fryer:
+                    TapFryer();
                     break;
             }
         }

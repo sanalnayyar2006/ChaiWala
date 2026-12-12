@@ -23,6 +23,8 @@ namespace ChaiWala.UI.Rush
         [SerializeField] private TMP_Text _orderText;
         [Tooltip("Shown in place of the order until the chai wala has taken it.")]
         [SerializeField] private string _hiddenOrderText = "?";
+        [Tooltip("{0} = drink, {1} = snack.")]
+        [SerializeField] private string _bothOrderFormat = "{0} + {1}";
         [SerializeField] private ProgressBarView _patienceBar;
 
         private RushSession _session;
@@ -94,13 +96,23 @@ namespace ChaiWala.UI.Rush
             }
         }
 
+        private string OrderText(Customer customer)
+        {
+            if (customer.Order == null)
+            {
+                return customer.Snack.DisplayName;
+            }
+
+            return customer.Snack == null ? customer.Order.DisplayName : string.Format(_bothOrderFormat, customer.Order.DisplayName, customer.Snack.DisplayName);
+        }
+
         private void ShowCustomer(Customer customer)
         {
             _shown = customer;
             _shownState = customer.State;
             var waiting = customer.State == CustomerState.Waiting;
             _nameText.text = customer.Definition.DisplayName;
-            _orderText.text = waiting ? _hiddenOrderText : customer.Order.DisplayName;
+            _orderText.text = waiting ? _hiddenOrderText : OrderText(customer);
             _body.color = waiting ? _waitingColor : _orderTakenColor;
         }
     }

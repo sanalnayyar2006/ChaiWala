@@ -26,7 +26,7 @@ namespace ChaiWala.Gameplay.Rush
     }
 
     /// <summary>
-    /// One day's rush: starts the clock, spawns customers into the queue, runs the stove, the kettle
+    /// One day's rush: starts the clock, spawns customers into the queue, runs the stove, the fryer, the kettle
     /// and the chai wala's service, and reports a <see cref="DaySummary"/> when the rush is over and
     /// the last job in progress is done. Every customer rates the day (served, left waiting or walked past)
     /// through <see cref="ICustomerRating"/>. The kettle starts each day empty. Call <see cref="Tick"/> every frame.
@@ -64,9 +64,10 @@ namespace ChaiWala.Gameplay.Rush
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             Queue = new CustomerQueue(config.QueueCapacity);
             Stove = new Stove();
+            Fryer = new Stove();
             Kettle = new Kettle(brewRules);
             Character = new ChaiWalaCharacter(layout.Start, config.WalkSpeed);
-            Service = new ServiceFlow(Character, Stove, Kettle, Queue, wallet, layout, brewRules);
+            Service = new ServiceFlow(Character, Stove, Fryer, Kettle, Queue, wallet, layout, brewRules);
             _spawner = new CustomerSpawner(config, random, customers, stageNumber);
 
             _spawner.Spawned += OnSpawned;
@@ -80,9 +81,15 @@ namespace ChaiWala.Gameplay.Rush
 
         public Stove Stove { get; }
 
+        /// <summary>Cooks one snack at a time. Only in use when <see cref="HasFryer"/>.</summary>
+        public Stove Fryer { get; }
+
+        /// <summary>True if customers can order snacks at this stage, so the stall shows its fryer.</summary>
+        public bool HasFryer => _spawner.HasSnacks;
+
         public Kettle Kettle { get; }
 
-        /// <summary>Recipes ordered at this stage, offered when filling the kettle.</summary>
+        /// <summary>Drinks ordered at this stage, offered when filling the kettle.</summary>
         public IReadOnlyList<RecipeDefinition> FillRecipes => _spawner.Orders;
 
         public ChaiWalaCharacter Character { get; }
@@ -139,6 +146,7 @@ namespace ChaiWala.Gameplay.Rush
             RestoreCharacter(snapshot.Character ?? new CharacterSnapshot());
             RestoreService(snapshot.Service ?? new ServiceSnapshot(), savedCustomers, content);
             RestoreStove(snapshot.Stove ?? new StoveSnapshot(), content);
+            RestoreFryer(snapshot.Fryer ?? new StoveSnapshot(), content);
             _spawner.Restore(snapshot.SpawnedCount, snapshot.SecondsUntilNextArrival, snapshot.SpawnerStopped);
             _served = Math.Max(0, snapshot.Served);
             _lost = Math.Max(0, snapshot.Lost);
@@ -188,6 +196,13 @@ namespace ChaiWala.Gameplay.Rush
                     ElapsedSeconds = Stove.ElapsedSeconds,
                     BrewSeconds = Stove.BrewSeconds,
                 },
+                Fryer = new StoveSnapshot
+                {
+                    State = Fryer.State,
+                    RecipeId = Fryer.Recipe != null ? Fryer.Recipe.Id : null,
+                    ElapsedSeconds = Fryer.ElapsedSeconds,
+                    BrewSeconds = Fryer.BrewSeconds,
+                },
                 Kettle = new KettleSnapshot
                 {
                     RecipeId = Kettle.Recipe != null ? Kettle.Recipe.Id : null,
@@ -208,6 +223,8 @@ namespace ChaiWala.Gameplay.Rush
                     FillRecipeId = Service.FillRecipe != null ? Service.FillRecipe.Id : null,
                     PendingTap = Service.Pending,
                     PendingCustomerIndex = IndexInQueue(Service.PendingCustomer),
+                    HasDrink = Service.HasDrink,
+                    HasSnack = Service.HasSnack,
                 },
             };
 
@@ -216,7 +233,8 @@ namespace ChaiWala.Gameplay.Rush
                 snapshot.Queue.Add(new CustomerSnapshot
                 {
                     CustomerId = customer.Definition.Id,
-                    OrderId = customer.Order.Id,
+                    OrderId = customer.Order != null ? customer.Order.Id : null,
+                    SnackId = customer.Snack != null ? customer.Snack.Id : null,
                     State = customer.State,
                     PatienceRemaining = customer.PatienceRemaining,
                 });
@@ -236,6 +254,7 @@ namespace ChaiWala.Gameplay.Rush
             {
                 Queue.Tick(deltaSeconds);
                 Stove.Tick(deltaSeconds);
+                Fryer.Tick(deltaSeconds);
                 Service.Tick(deltaSeconds);
             }
 
@@ -260,6 +279,14 @@ namespace ChaiWala.Gameplay.Rush
             if (Phase is RushPhase.Open or RushPhase.Closing)
             {
                 Service.TapStove();
+            }
+        }
+
+        public void TapFryer()
+        {
+            if (Phase is RushPhase.Open or RushPhase.Closing)
+            {
+                Service.TapFryer();
             }
         }
 
@@ -369,13 +396,20 @@ namespace ChaiWala.Gameplay.Rush
                 var entry = saved[index];
                 if (entry == null
                     || entry.State is not (CustomerState.Waiting or CustomerState.OrderTaken)
-                    || !TryGet(content, entry.CustomerId, out CustomerDefinition definition)
-                    || !TryGet(content, entry.OrderId, out RecipeDefinition order))
+                    || !TryGet(content, entry.CustomerId, out CustomerDefinition definition))
                 {
                     continue;
                 }
 
-                var customer = new Customer(definition, order, entry.State, entry.PatienceRemaining);
+                // An item that left content is dropped; a customer with nothing left to order is dropped too.
+                TryGet(content, entry.OrderId, out RecipeDefinition order);
+                TryGet(content, entry.SnackId, out RecipeDefinition snack);
+                if (order == null && snack == null)
+                {
+                    continue;
+                }
+
+                var customer = new Customer(definition, order, snack, entry.State, entry.PatienceRemaining);
                 byIndex[index] = customer;
                 restored.Add(customer);
             }
@@ -393,6 +427,18 @@ namespace ChaiWala.Gameplay.Rush
             if (Service.Step == ServiceStep.Brewing && Stove.State == StoveState.Empty)
             {
                 // The brewing recipe is gone from content: the job cannot finish, so drop it.
+                Service.Restore(ServiceStep.Idle, null, null, PendingTap.None, null);
+            }
+        }
+
+        /// <summary>Restore after the service: a snack only belongs in the fryer while the service is frying.</summary>
+        private void RestoreFryer(StoveSnapshot saved, IContentDatabase content)
+        {
+            TryGet(content, saved.RecipeId, out RecipeDefinition recipe);
+            var state = Service.Step == ServiceStep.Frying ? saved.State : StoveState.Empty;
+            Fryer.Restore(state, recipe, saved.ElapsedSeconds, saved.BrewSeconds);
+            if (Service.Step == ServiceStep.Frying && Fryer.State == StoveState.Empty)
+            {
                 Service.Restore(ServiceStep.Idle, null, null, PendingTap.None, null);
             }
         }
@@ -419,7 +465,7 @@ namespace ChaiWala.Gameplay.Rush
                 step = ServiceStep.Idle;
             }
 
-            Service.Restore(step, current, fill, saved.PendingTap, InQueue(savedCustomers, saved.PendingCustomerIndex));
+            Service.Restore(step, current, fill, saved.PendingTap, InQueue(savedCustomers, saved.PendingCustomerIndex), saved.HasDrink, saved.HasSnack);
         }
 
         private Customer InQueue(Customer[] savedCustomers, int index)

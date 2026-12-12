@@ -13,7 +13,7 @@ namespace ChaiWala.Tests.EditMode
     public sealed class RushSnapshotTests
     {
         private const float Tolerance = 1e-4f;
-        private static readonly ServiceLayout Layout = new(Vector2.zero, Vector2.right, Vector2.left, Vector2.up);
+        private static readonly ServiceLayout Layout = new(Vector2.zero, Vector2.right, Vector2.left, Vector2.up, Vector2.down);
 
         private RushTestContent _content;
         private StageDefinition _stage;

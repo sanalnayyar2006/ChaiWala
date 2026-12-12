@@ -7,16 +7,24 @@ namespace ChaiWala.Gameplay.Rush
     /// <summary>One customer during a rush. Their order is decided on arrival and revealed when taken.</summary>
     public sealed class Customer
     {
-        public Customer(CustomerDefinition definition, RecipeDefinition order)
+        /// <param name="order">The drink, or null for a snack-only order.</param>
+        /// <param name="snack">The snack, or null for a drink-only order. At least one is needed.</param>
+        public Customer(CustomerDefinition definition, RecipeDefinition order, RecipeDefinition snack = null)
         {
             Definition = definition != null ? definition : throw new ArgumentNullException(nameof(definition));
-            Order = order != null ? order : throw new ArgumentNullException(nameof(order));
+            if (order == null && snack == null)
+            {
+                throw new ArgumentException("A customer must order a drink or a snack.", nameof(order));
+            }
+
+            Order = order;
+            Snack = snack;
             PatienceRemaining = definition.PatienceSeconds;
         }
 
         /// <summary>Recreates a saved customer. Patience is clamped to the customer type's range.</summary>
-        internal Customer(CustomerDefinition definition, RecipeDefinition order, CustomerState state, float patienceRemaining)
-            : this(definition, order)
+        internal Customer(CustomerDefinition definition, RecipeDefinition order, RecipeDefinition snack, CustomerState state, float patienceRemaining)
+            : this(definition, order, snack)
         {
             State = state;
             PatienceRemaining = Math.Clamp(patienceRemaining, 0f, definition.PatienceSeconds);
@@ -24,7 +32,14 @@ namespace ChaiWala.Gameplay.Rush
 
         public CustomerDefinition Definition { get; }
 
+        /// <summary>The drink ordered, or null if they want only a snack.</summary>
         public RecipeDefinition Order { get; }
+
+        /// <summary>The snack ordered, or null if they want only a drink.</summary>
+        public RecipeDefinition Snack { get; }
+
+        /// <summary>Coins the order costs, without the tip.</summary>
+        public long Price => (Order != null ? Order.Price : 0L) + (Snack != null ? Snack.Price : 0L);
 
         public CustomerState State { get; private set; } = CustomerState.Waiting;
 

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f266ecf07c94699b312973ae357e1f4, type: 3}
+  m_Name: Customer_Shopkeeper
+  m_EditorClassIdentifier: ChaiWala.Gameplay::ChaiWala.Gameplay.Customers.CustomerDefinition
+  _id: shopkeeper
+  _displayName: Shopkeeper
+  _requiredStage: {fileID: 11400000, guid: e128f6fa7683497e9975d09318e14d29, type: 2}
+  _patienceSeconds: 16
+  _preferredFlavour:
+    _sweetness: 0.5
+    _spice: 0.4
+    _milk: 0.6
+  _orders:
+  - {fileID: 11400000, guid: 3251bdb443984a13be34644aa4fcd059, type: 2}
+  - {fileID: 11400000, guid: 1a39a5abbca84caeadbd17acd6e8fab1, type: 2}
+  - {fileID: 11400000, guid: 5d9fc4d19ead4ecc8bf596b5c95d894c, type: 2}
+  - {fileID: 11400000, guid: 6bb586d6fafc4f369851fa353fb65846, type: 2}
+  _tip: 2

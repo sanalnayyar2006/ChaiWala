@@ -21,10 +21,11 @@ namespace ChaiWala.Tests.EditMode
             return stage;
         }
 
-        public RecipeDefinition Recipe(string id, StageDefinition stage, long price, float brewSeconds)
+        public RecipeDefinition Recipe(string id, StageDefinition stage, long price, float brewSeconds, RecipeKind kind = RecipeKind.Drink)
         {
             var recipe = _content.Create<RecipeDefinition>(id);
             SerializedTestUtility.Set(recipe, "_requiredStage", p => p.objectReferenceValue = stage);
+            SerializedTestUtility.Set(recipe, "_kind", p => p.enumValueIndex = (int)kind);
             SerializedTestUtility.Set(recipe, "_price", p => p.longValue = price);
             SerializedTestUtility.Set(recipe, "_brewSeconds", p => p.floatValue = brewSeconds);
             return recipe;

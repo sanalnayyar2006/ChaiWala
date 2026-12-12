@@ -85,21 +85,6 @@ A running log written during development sessions, so a separate documentation s
 
 ---
 
-## Docs are current up to here
-**As of 2026-12-08**, all docs cover:
-- Epics 00–02
-- Stage 1 content (D015)
-- the in-editor test bridge (D016)
-- Epic 03 deliverable 1, rush logic (D017)
-- Epic 03 deliverable 2, playable Game scene (D018)
-- the portfolio, through Decision Log entry 19
-
-Everything below this line still needs documenting.
-
----
-
----
-
 ## 2026-12-08 · Epic 03, deliverable 3 of 3: save and resume (mid-rush)
 
 **User's decision:** closing the app during a rush resumes it **exactly** where it stopped: the queue, patience, stove, the chai wala's position, the clock and the day's counters. The alternatives offered were "replay the day" (recommended) and "keep coins, replay the day".
@@ -273,21 +258,41 @@ Everything below this line still needs documenting.
   - `RushSessionTests` covers the day rating, a slower serve, walked-past and left-waiting customers, and a day with no customers.
   - Also covered: the snapshot round-trip, progress save and load, the HUD, the shipped config, and the PlayMode HUD text.
 
-## Epic 04, deliverable 3: Stage progression
+---
+
+## Docs are current up to here
+**As of 2026-12-10**, all docs cover:
+- Epics 00–03 (D001–D019)
+- Epic 04 deliverable 1, equipment upgrades (D020), and its kettle rework (D021)
+- Epic 04 deliverable 2, reputation (D022)
+- the 3D isometric camera decision (D023)
+- the portfolio, through Decision Log entry 24
+
+The UI mockups (`UI_Mockups/`) are deliberately not documented yet.
+
+Everything below this line still needs documenting.
+
+---
+
+## Epic 04, deliverable 4: Stage 2 snacks, a fryer and more customers
 
 **Agreed rules:**
-- **Moving up:** a button on the day summary, shown only when the next stage's requirements are met. A confirm popup comes first.
-- **Cost:** the next stage's coins are **spent** on moving up.
-- **Stage 2, "The Corner Stall":** needs 3.5 stars and 1,500 coins.
-- **Reputation** is compared at the one decimal the player sees, so "3.5 stars" always meets a 3.5 requirement.
-- **No story missions** for now.
+- **Snacks:** Samosa and Pakoda, unlocked with Stage 2 at no cost (no coin unlock).
+- **Fryer:** a second station that cooks **one snack at a time**, like the stove. It appears free at Stage 2, with no upgrade line yet. Snacks cook at their base time (no speed upgrades).
+- **Orders:** a Stage 2 customer orders a drink, a snack, or both, each equally likely. The chai wala still does one job at a time. For a both-order he collects each item, holds it, then serves everything in one visit for the combined price plus the tip.
+- **Customers:** two new Stage 2 types, College Student and Shopkeeper. The Stage 1 customers keep ordering chai only.
 
 **Built:**
-- **`Gameplay/Progression`:** `IStageProgression`/`StageProgression` (`Current`, `Check`, `TryAdvance`, `Advanced`, and an internal `Restore`), plus `StageAdvanceCheck`.
-- **Progress:** `ProgressService` restores and saves the stage through `StageProgression`. `IProgressService.Stage` is removed, so there is one source of truth. `UpgradeService` reads `stages.Current`.
-- **UI:** `StageAdvanceView` and `StagePresenter` on the day summary, with an "advance stage" confirm popup. Moving up saves the game.
-- **Content:** `Stage_CornerStall.asset`, added to the content catalog.
-- **Rush:** the next day's `RushSession` reads the stage number when it is created, so a new stage applies from the next day without reloading the scene.
-- **Tests:** new `StageProgressionTests` (starting stage, missing requirements, spending coins, the 1-decimal rounding, the final stage) and a stage save test in `ProgressServiceTests`.
+- **Recipes:** `RecipeDefinition.Kind` (`RecipeKind.Drink` or `Snack`, default Drink so old assets are unchanged). The kettle picker lists drinks only.
+- **Rush:**
+  - A second `Stove` instance is the fryer, with `RushSession.Fryer`, `TapFryer` and `HasFryer`.
+  - `Customer` has `Order` (drink, may be null), `Snack` (may be null) and `Price`.
+  - `CustomerSpawner` picks drink, snack or both.
+  - `ServiceFlow` gains the steps `WalkingToFry` and `Frying`, the tap `Fryer`, and "in hand" flags.
+  - `ServiceLayout` has a fryer point.
+- **Save:** `RushSnapshot.Fryer`, `CustomerSnapshot.SnackId` (null in older saves), and `ServiceSnapshot.HasDrink` and `HasSnack`. Older saves still load.
+- **UI:** `StoveView` has an `_isFryer` option, so the same view serves both stations. `RushView` shows the fryer only when snacks are on the menu. The customer's order text reads "Cutting Chai + Samosa".
+- **Content:** `Recipe_Samosa` (12 coins, 4 s), `Recipe_Pakoda` (15 coins, 5 s), `Customer_Student`, `Customer_Shopkeeper`, all in the catalog. These values are placeholders to tune.
+- **Tests:** `SnackOrderTests` (snack-only order, drink-plus-snack order, spawner choices, a customer with no order) and the existing tests updated for the new constructors. 281 EditMode and 5 PlayMode pass.
 
-**Known gap:** Stage 2 has no content yet (recipes, customers, equipment tiers), so moving up currently changes only the stall name and the gated upgrade offers. Recipe unlocks are deliverable 4.
+**Known gaps:** no test yet for saving and resuming a rush with a snack customer. Fryer visuals are placeholder blocks and the fryer position hasn't been checked in the Game view.

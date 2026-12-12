@@ -15,6 +15,12 @@ namespace ChaiWala.Gameplay.Rush.Snapshots
         /// <summary>Recipe being brewed for the kettle, or null when no fill is in progress.</summary>
         [Preserve] public string FillRecipeId { get; set; }
 
+        /// <summary>The ordered drink is already in his hands.</summary>
+        [Preserve] public bool HasDrink { get; set; }
+
+        /// <summary>The ordered snack is already in his hands.</summary>
+        [Preserve] public bool HasSnack { get; set; }
+
         [Preserve] public PendingTap PendingTap { get; set; }
 
         /// <summary>Queue index of the customer in a remembered tap, or <see cref="NoCustomer"/>.</summary>

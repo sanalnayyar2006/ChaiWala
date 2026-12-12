@@ -35,7 +35,7 @@ namespace ChaiWala.Tests.EditMode
                 new FakeRandomSource(),
                 new[] { _type },
                 1,
-                new ServiceLayout(Vector2.zero, Vector2.right, Vector2.left, Vector2.up),
+                new ServiceLayout(Vector2.zero, Vector2.right, Vector2.left, Vector2.up, Vector2.down),
                 new FixedBrewRules(),
                 _content.Reputation());
         }

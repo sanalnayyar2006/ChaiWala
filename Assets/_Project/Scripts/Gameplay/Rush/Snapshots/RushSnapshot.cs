@@ -36,6 +36,8 @@ namespace ChaiWala.Gameplay.Rush.Snapshots
 
         [Preserve] public StoveSnapshot Stove { get; set; } = new();
 
+        [Preserve] public StoveSnapshot Fryer { get; set; } = new();
+
         [Preserve] public KettleSnapshot Kettle { get; set; } = new();
 
         [Preserve] public CharacterSnapshot Character { get; set; } = new();

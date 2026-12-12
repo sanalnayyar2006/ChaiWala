@@ -4,11 +4,12 @@ using UnityEngine;
 
 namespace ChaiWala.UI.Rush
 {
-    /// <summary>The stall in the world: stove, kettle, chai wala, queue slots and the points he walks between.</summary>
+    /// <summary>The stall in the world: stove, fryer (once snacks are on the menu), kettle, chai wala, queue slots and the points he walks between.</summary>
     [DisallowMultipleComponent]
     public sealed class RushView : MonoBehaviour
     {
         [SerializeField] private StoveView _stove;
+        [SerializeField] private StoveView _fryer;
         [SerializeField] private KettleView _kettle;
         [SerializeField] private ChaiWalaView _chaiWala;
         [Tooltip("Front of the line first. Needs at least as many slots as the queue capacity.")]
@@ -17,10 +18,11 @@ namespace ChaiWala.UI.Rush
         [SerializeField] private Transform _counterPoint;
         [SerializeField] private Transform _stovePoint;
         [SerializeField] private Transform _kettlePoint;
+        [SerializeField] private Transform _fryerPoint;
 
         public ServiceLayout CreateLayout()
         {
-            return new ServiceLayout(_startPoint.position, _counterPoint.position, _stovePoint.position, _kettlePoint.position);
+            return new ServiceLayout(_startPoint.position, _counterPoint.position, _stovePoint.position, _kettlePoint.position, _fryerPoint.position);
         }
 
         public void Bind(RushSession session)
@@ -37,6 +39,8 @@ namespace ChaiWala.UI.Rush
             }
 
             _stove.Bind(session);
+            _fryer.gameObject.SetActive(session.HasFryer);
+            _fryer.Bind(session);
             _kettle.Bind(session);
             _chaiWala.Bind(session);
             for (var index = 0; index < _customerSlots.Length; index++)

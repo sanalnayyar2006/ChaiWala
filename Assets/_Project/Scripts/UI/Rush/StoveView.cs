@@ -7,10 +7,11 @@ using UnityEngine;
 
 namespace ChaiWala.UI.Rush
 {
-    /// <summary>Shows the stove's brew progress and forwards taps to the rush.</summary>
+    /// <summary>Shows a cooking station's progress (the stove or the fryer) and forwards taps to the rush.</summary>
     [DisallowMultipleComponent]
     public sealed class StoveView : MonoBehaviour, ITappable
     {
+        [SerializeField] private bool _isFryer;
         [SerializeField] private SpriteRenderer _body;
         [SerializeField] private Color _emptyColor = Color.white;
         [SerializeField] private Color _brewingColor = Color.white;
@@ -29,7 +30,17 @@ namespace ChaiWala.UI.Rush
             Refresh();
         }
 
-        public void OnTapped(in TapContext context) => _session?.TapStove();
+        public void OnTapped(in TapContext context)
+        {
+            if (_isFryer)
+            {
+                _session?.TapFryer();
+            }
+            else
+            {
+                _session?.TapStove();
+            }
+        }
 
         private void LateUpdate() => Refresh();
 
@@ -40,7 +51,7 @@ namespace ChaiWala.UI.Rush
                 return;
             }
 
-            var stove = _session.Stove;
+            var stove = _isFryer ? _session.Fryer : _session.Stove;
             if (!_hasShown || stove.State != _shownState)
             {
                 ShowState(stove);
