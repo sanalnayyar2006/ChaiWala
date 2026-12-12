@@ -20,6 +20,7 @@ namespace ChaiWala.Gameplay.Progress
         private readonly ReputationService _reputation;
         private readonly StageProgression _stages;
         private readonly StaffRoster _staff;
+        private readonly Func<DateTime> _utcNow;
         private RushSnapshot _pendingRush;
 
         /// <summary>
@@ -27,8 +28,9 @@ namespace ChaiWala.Gameplay.Progress
         /// paused until the rush resumes, so time does not pass outside the Game scene.
         /// </summary>
         /// <param name="wallet">Must already hold <see cref="ProgressData.Coins"/>.</param>
-        public ProgressService(ProgressStore store, ProgressData loaded, ICoinWallet wallet, IGameClock clock, EquipmentInventory equipment, ReputationService reputation, StageProgression stages, StaffRoster staff)
+        public ProgressService(ProgressStore store, ProgressData loaded, ICoinWallet wallet, IGameClock clock, EquipmentInventory equipment, ReputationService reputation, StageProgression stages, StaffRoster staff, Func<DateTime> utcNow)
         {
+            _utcNow = utcNow ?? throw new ArgumentNullException(nameof(utcNow));
             _staff = staff ?? throw new ArgumentNullException(nameof(staff));
             _stages = stages ?? throw new ArgumentNullException(nameof(stages));
             _reputation = reputation ?? throw new ArgumentNullException(nameof(reputation));
@@ -72,6 +74,7 @@ namespace ChaiWala.Gameplay.Progress
                 StageId = _stages.Current.Id,
                 Equipment = _equipment.Capture(),
                 Staff = _staff.Capture(),
+                SavedAtUtcTicks = _utcNow().Ticks,
                 ReputationDays = _reputation.Days.ToList(),
                 Rush = rush,
             });

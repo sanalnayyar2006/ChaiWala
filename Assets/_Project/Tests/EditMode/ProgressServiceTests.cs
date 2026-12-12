@@ -64,7 +64,7 @@ namespace ChaiWala.Tests.EditMode
         {
             var clock = new FakeGameClock();
             var wallet = new CoinWallet(350);
-            var service = new ProgressService(_store, _store.Load(), wallet, clock, Inventory(), Reputation(), Stages(), Staff());
+            var service = new ProgressService(_store, _store.Load(), wallet, clock, Inventory(), Reputation(), Stages(), Staff(), () => System.DateTime.UtcNow);
             clock.Restore(3, 9.25f, true);
 
             service.Save(new RushSnapshot { Phase = RushPhase.Open, Served = 2 });
@@ -82,7 +82,7 @@ namespace ChaiWala.Tests.EditMode
         {
             var wallet = new CoinWallet(0);
             var stages = new StageProgression(new FakeContentDatabase(_stage2, _stage1), wallet, Reputation());
-            var service = new ProgressService(_store, _store.Load(), wallet, new FakeGameClock(), Inventory(), Reputation(), stages, Staff());
+            var service = new ProgressService(_store, _store.Load(), wallet, new FakeGameClock(), Inventory(), Reputation(), stages, Staff(), () => System.DateTime.UtcNow);
 
             Assert.IsTrue(stages.TryAdvance());
             service.Save(null);
@@ -95,7 +95,7 @@ namespace ChaiWala.Tests.EditMode
         {
             var reputation = Reputation();
             var data = new ProgressData { Day = 2, ReputationDays = new() { 4f, 5f } };
-            var service = new ProgressService(_store, data, new CoinWallet(0), new FakeGameClock(), Inventory(), reputation, Stages(), Staff());
+            var service = new ProgressService(_store, data, new CoinWallet(0), new FakeGameClock(), Inventory(), reputation, Stages(), Staff(), () => System.DateTime.UtcNow);
 
             Assert.AreEqual(4.5f, reputation.Stars, 1e-4f);
             reputation.RecordDay(3f, 5);
@@ -112,7 +112,7 @@ namespace ChaiWala.Tests.EditMode
 
             var stages = Stages();
 
-            new ProgressService(_store, data, new CoinWallet(0), clock, Inventory(), Reputation(), stages, Staff());
+            new ProgressService(_store, data, new CoinWallet(0), clock, Inventory(), Reputation(), stages, Staff(), () => System.DateTime.UtcNow);
 
             Assert.AreEqual(4, clock.Day);
             Assert.IsTrue(clock.IsDayActive);
@@ -125,7 +125,7 @@ namespace ChaiWala.Tests.EditMode
         {
             var clock = new FakeGameClock();
 
-            new ProgressService(_store, new ProgressData { Day = 2 }, new CoinWallet(0), clock, Inventory(), Reputation(), Stages(), Staff());
+            new ProgressService(_store, new ProgressData { Day = 2 }, new CoinWallet(0), clock, Inventory(), Reputation(), Stages(), Staff(), () => System.DateTime.UtcNow);
 
             Assert.AreEqual(2, clock.Day);
             Assert.IsFalse(clock.IsDayActive);
@@ -136,7 +136,7 @@ namespace ChaiWala.Tests.EditMode
         public void TakePendingRush_HandsOutOnce()
         {
             var data = new ProgressData { Day = 1, Rush = new RushSnapshot { Phase = RushPhase.Closing } };
-            var service = new ProgressService(_store, data, new CoinWallet(0), new FakeGameClock(), Inventory(), Reputation(), Stages(), Staff());
+            var service = new ProgressService(_store, data, new CoinWallet(0), new FakeGameClock(), Inventory(), Reputation(), Stages(), Staff(), () => System.DateTime.UtcNow);
 
             Assert.IsNotNull(service.TakePendingRush());
             Assert.IsNull(service.TakePendingRush());

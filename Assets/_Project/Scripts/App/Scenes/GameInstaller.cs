@@ -7,6 +7,7 @@ using ChaiWala.UI.Game;
 using ChaiWala.UI.Hud;
 using ChaiWala.UI.Rush;
 using ChaiWala.UI.Summary;
+using ChaiWala.UI.Idle;
 using ChaiWala.UI.Upgrades;
 using UnityEngine;
 
@@ -25,7 +26,10 @@ namespace ChaiWala.App.Scenes
         [SerializeField] private StageAdvanceView _stageAdvance;
         [SerializeField] private ConfirmDialogView _advanceStageConfirm;
 
+        [SerializeField] private IdleEarningsView _idleEarnings;
+
         private GamePresenter _presenter;
+        private IdleEarningsPresenter _idlePresenter;
 
         public void Install(AppServices services)
         {
@@ -57,6 +61,7 @@ namespace ChaiWala.App.Scenes
                 services.Content,
                 services.Lifecycle,
                 services.Reputation);
+            _idlePresenter = new IdleEarningsPresenter(_idleEarnings, services.IdleIncome);
             _presenter.Begin();
         }
 
@@ -67,6 +72,8 @@ namespace ChaiWala.App.Scenes
 
         private void OnDestroy()
         {
+            _idlePresenter?.Dispose();
+            _idlePresenter = null;
             _presenter?.Dispose();
             _presenter = null;
         }

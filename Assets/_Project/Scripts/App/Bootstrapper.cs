@@ -42,6 +42,10 @@ namespace ChaiWala.App
             {
                 _appRoot?.HandleAppSuspending();
             }
+            else
+            {
+                _appRoot?.HandleAppResumed();
+            }
         }
 
         private void OnApplicationQuit()

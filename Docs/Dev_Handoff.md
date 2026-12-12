@@ -313,3 +313,19 @@ Everything below this line still needs documenting.
 - **Tests:** `StaffRosterTests` (hire, stage gate, cost, training, stats, save and restore), a helper order-taking test in `ServiceFlowTests`, and the PlayMode row count. 288 EditMode and 5 PlayMode pass.
 
 **Known gaps:** no test for saving and resuming mid-order with the helper. The Chotu block position and the tuning values are unchecked in the Game view.
+
+## Epic 05, deliverable 1: Idle income while the app is closed
+
+**Agreed rules:**
+- **Earns only while the app is closed** (backgrounded or quit), not between rush days. Capped at **8 hours** (`EconomyConfig.IdleCapHours`).
+- **Rate:** `EconomyConfig.IdleBaseCoinsPerHour` (50, already in the asset) × reputation × **hired staff count**. With nobody hired there is no income, as in the GDD ("idle income starts" with the first hire at Stage 2). Reputation counts as 1x at 3.0 stars (the starting reputation), so stars ÷ 3.
+- **Result:** one Chotu at neutral reputation earns 400 coins for a full 8 hours. The rate is my pick, tunable in the economy asset.
+- **Out of scope:** daily login rewards, return bonuses, the rewarded-ad double.
+
+**Built:**
+- **`Gameplay/Idle`:** `IdleIncomeService` (`IIdleIncome`) with `MarkAway`, `Collect`, an `Earned` event and `TakePending`. It adds coins to the wallet and rounds down.
+- **Time away:** saved with progress as `ProgressData.SavedAtUtcTicks`, written on every save (including on suspend), and read at start. In a session, `AppRoot.HandleAppSuspending` marks away and the new `HandleAppResumed` (from `Bootstrapper.OnApplicationPause(false)`) collects.
+- **UI:** `IdleEarningsView` and `IdleEarningsPresenter` show "While you were away (Xh Ym) the stall earned N coins" with an OK button, from a popup in the Game scene.
+- **Tests:** `IdleIncomeTests` (rate × hours × staff, no staff, the cap, a clock set backwards, reputation scaling, mark and collect once). 294 EditMode and 5 PlayMode pass.
+
+**Known gaps:** the device clock decides the time away, so a clock set forward earns up to the cap. The cap limits the abuse, and a server time check is later backend work (Epic 07). The popup position and text are unchecked in the Game view.

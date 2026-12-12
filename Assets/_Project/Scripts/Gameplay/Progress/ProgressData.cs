@@ -23,6 +23,9 @@ namespace ChaiWala.Gameplay.Progress
         /// <summary>Tier and level per equipment line; missing lines keep their new-game state.</summary>
         [Preserve] public List<EquipmentSaveEntry> Equipment { get; set; } = new();
 
+        /// <summary>When progress was last saved (UTC ticks); 0 for a new game. Idle income counts from here.</summary>
+        [Preserve] public long SavedAtUtcTicks { get; set; }
+
         /// <summary>Level per employee (0 = not hired); missing employees stay unhired.</summary>
         [Preserve] public List<StaffSaveEntry> Staff { get; set; } = new();
 

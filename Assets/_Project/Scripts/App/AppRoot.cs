@@ -15,6 +15,7 @@ using ChaiWala.Gameplay;
 using ChaiWala.Gameplay.Content;
 using ChaiWala.Gameplay.Economy;
 using ChaiWala.Gameplay.Equipment;
+using ChaiWala.Gameplay.Idle;
 using ChaiWala.Gameplay.Progress;
 using ChaiWala.Gameplay.Progression;
 using ChaiWala.Gameplay.Reputation;
@@ -38,6 +39,7 @@ namespace ChaiWala.App
         private readonly AudioService _audioService;
         private readonly GameClock _gameClock;
         private readonly TapInputService _tapInput;
+        private readonly IdleIncomeService _idleIncome;
         private readonly AppLifecycle _lifecycle = new();
 
         /// <param name="persistentRoot">Transform that survives scene loads; owns runtime objects such as audio sources.</param>
@@ -64,7 +66,16 @@ namespace ChaiWala.App
             var reputation = new ReputationService(_config.ReputationConfig);
             var stages = new StageProgression(content, wallet, reputation);
             var staff = new StaffRoster(content, wallet, () => stages.Current);
-            var progress = new ProgressService(progressStore, savedProgress, wallet, _gameClock, equipment, reputation, stages, staff);
+            var progress = new ProgressService(progressStore, savedProgress, wallet, _gameClock, equipment, reputation, stages, staff, () => DateTime.UtcNow);
+            _idleIncome = new IdleIncomeService(
+                _config.EconomyConfig,
+                wallet,
+                reputation,
+                staff,
+                _config.ReputationConfig.StartingStars,
+                () => DateTime.UtcNow,
+                savedProgress.SavedAtUtcTicks > 0 ? new DateTime(savedProgress.SavedAtUtcTicks, DateTimeKind.Utc) : null);
+            _idleIncome.Collect();
             var upgrades = new UpgradeService(equipment, wallet, () => stages.Current);
             _tapInput = new TapInputService(_config.TapConfig);
 
@@ -88,7 +99,8 @@ namespace ChaiWala.App
                 reputation,
                 _config.ReputationConfig,
                 stages,
-                staff);
+                staff,
+                _idleIncome);
             _sceneInstallerRunner = new SceneInstallerRunner(_services);
         }
 
@@ -111,6 +123,7 @@ namespace ChaiWala.App
         public void HandleAppSuspending()
         {
             _lifecycle.NotifySuspending();
+            _idleIncome.MarkAway();
             try
             {
                 _services.SettingsService.Save();
@@ -119,6 +132,12 @@ namespace ChaiWala.App
             {
                 Debug.LogException(exception);
             }
+        }
+
+        /// <summary>Called when the app returns from the background: pays idle income for the time away.</summary>
+        public void HandleAppResumed()
+        {
+            _idleIncome.Collect();
         }
 
         public void Dispose()

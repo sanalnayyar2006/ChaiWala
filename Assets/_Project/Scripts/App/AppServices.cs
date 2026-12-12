@@ -11,6 +11,7 @@ using ChaiWala.Core.Settings;
 using ChaiWala.Gameplay.Content;
 using ChaiWala.Gameplay.Economy;
 using ChaiWala.Gameplay.Equipment;
+using ChaiWala.Gameplay.Idle;
 using ChaiWala.Gameplay.Progress;
 using ChaiWala.Gameplay.Progression;
 using ChaiWala.Gameplay.Reputation;
@@ -44,11 +45,13 @@ namespace ChaiWala.App
             IReputationService reputation,
             ICustomerRating customerRating,
             IStageProgression stages,
-            IStaffRoster staff)
+            IStaffRoster staff,
+            IIdleIncome idleIncome)
         {
             Reputation = reputation ?? throw new ArgumentNullException(nameof(reputation));
             CustomerRating = customerRating ?? throw new ArgumentNullException(nameof(customerRating));
             Stages = stages ?? throw new ArgumentNullException(nameof(stages));
+            IdleIncome = idleIncome ?? throw new ArgumentNullException(nameof(idleIncome));
             Staff = staff ?? throw new ArgumentNullException(nameof(staff));
             Equipment = equipment ?? throw new ArgumentNullException(nameof(equipment));
             Upgrades = upgrades ?? throw new ArgumentNullException(nameof(upgrades));
@@ -111,5 +114,8 @@ namespace ChaiWala.App
 
         /// <summary>Employees the player can hire and train.</summary>
         public IStaffRoster Staff { get; }
+
+        /// <summary>Coins earned while the app was closed.</summary>
+        public IIdleIncome IdleIncome { get; }
     }
 }
