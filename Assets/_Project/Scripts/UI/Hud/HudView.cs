@@ -10,6 +10,9 @@ namespace ChaiWala.UI.Hud
     public sealed class HudView : MonoBehaviour
     {
         [SerializeField] private TMP_Text _coinsText;
+        [SerializeField, Tooltip("Scaled up briefly when coins land.")] private RectTransform _coinPill;
+        [SerializeField, Min(1f)] private float _bumpScale = 1.12f;
+        [SerializeField, Min(0.01f)] private float _bumpSeconds = 0.2f;
         [SerializeField] private TMP_Text _reputationText;
         [SerializeField] private TMP_Text _clockText;
         [SerializeField] private TMP_Text _dayText;
@@ -26,11 +29,15 @@ namespace ChaiWala.UI.Hud
         [SerializeField] private string _pmText = "PM";
         [SerializeField] private string _dayFormat = "Day {0}";
 
+        private float _bumpLeft;
+
         public event Action UpgradesClicked;
 
         public event Action PauseClicked;
 
         public void SetCoins(long coins) => _coinsText.text = string.Format(_coinsFormat, coins);
+
+        public void BumpCoins() => _bumpLeft = _bumpSeconds;
 
         public void SetReputation(float stars) => _reputationText.text = string.Format(_reputationFormat, stars);
 
@@ -48,6 +55,17 @@ namespace ChaiWala.UI.Hud
         }
 
         public void SetDay(int day) => _dayText.text = string.Format(_dayFormat, day);
+
+        private void Update()
+        {
+            if (_bumpLeft <= 0f)
+            {
+                return;
+            }
+
+            _bumpLeft = Mathf.Max(0f, _bumpLeft - Time.unscaledDeltaTime);
+            _coinPill.localScale = Vector3.one * Mathf.Lerp(1f, _bumpScale, _bumpLeft / _bumpSeconds);
+        }
 
         private void OnEnable()
         {

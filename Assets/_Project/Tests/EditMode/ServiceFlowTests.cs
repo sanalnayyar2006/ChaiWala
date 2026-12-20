@@ -96,6 +96,26 @@ namespace ChaiWala.Tests.EditMode
         }
 
         [Test]
+        public void OrderTakenBelowTipPatience_EarnsPriceOnly()
+        {
+            var customer = Join();
+            long earned = 0;
+            _flow.Served += (_, coins) => earned = coins;
+            Tick(60f);
+
+            _flow.TapCustomer(customer);
+            Tick(2f);
+            _flow.TapStove();
+            Tick(2f);
+            Tick(3f);
+            _flow.TapStove();
+            Tick(2f);
+
+            Assert.AreEqual(CustomerState.Served, customer.State);
+            Assert.AreEqual(10, earned, "Order taken with under half patience left: no tip.");
+        }
+
+        [Test]
         public void OrderBrew_MakesOneCup_StoveEmptyAfterServing()
         {
             _brewRules.KettleCapacity = 5;

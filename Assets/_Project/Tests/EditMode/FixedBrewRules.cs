@@ -12,6 +12,8 @@ namespace ChaiWala.Tests.EditMode
 
         public float HelperOrderSeconds { get; set; } = 1f;
 
+        public float TipMinPatience { get; set; } = 0.5f;
+
         public float BrewSeconds(RecipeDefinition recipe) => recipe.BrewSeconds;
     }
 }

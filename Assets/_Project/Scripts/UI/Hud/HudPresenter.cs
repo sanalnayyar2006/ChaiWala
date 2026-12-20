@@ -15,6 +15,7 @@ namespace ChaiWala.UI.Hud
         private readonly IReputationService _reputation;
         private readonly IAffordableUpgrades _affordable;
         private int _shownMinutes = -1;
+        private long _heldCoins;
 
         public HudPresenter(HudView view, ICoinWallet wallet, IGameClock clock, IReputationService reputation, IAffordableUpgrades affordable)
         {
@@ -41,6 +42,21 @@ namespace ChaiWala.UI.Hud
         public event Action UpgradesRequested;
 
         public event Action PauseRequested;
+
+        /// <summary>Shows the balance minus <paramref name="coins"/> until <see cref="ReleaseCoins"/> (coins still flying to the pill).</summary>
+        public void DeferCoins(long coins)
+        {
+            _heldCoins += coins;
+            ShowCoins();
+        }
+
+        /// <summary>Counts held coins in again and bumps the coin pill.</summary>
+        public void ReleaseCoins(long coins)
+        {
+            _heldCoins = Math.Max(0L, _heldCoins - coins);
+            ShowCoins();
+            _view.BumpCoins();
+        }
 
         /// <summary>Call every frame; the view only changes when the shown minute does.</summary>
         public void Tick()
@@ -70,7 +86,9 @@ namespace ChaiWala.UI.Hud
 
         private void OnUpgradesClicked() => UpgradesRequested?.Invoke();
 
-        private void OnCoinsChanged(long balance) => _view.SetCoins(balance);
+        private void OnCoinsChanged(long balance) => ShowCoins();
+
+        private void ShowCoins() => _view.SetCoins(_wallet.Balance - _heldCoins);
 
         private void OnReputationChanged(float stars) => _view.SetReputation(stars);
 

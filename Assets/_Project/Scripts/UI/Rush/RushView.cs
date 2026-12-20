@@ -30,6 +30,20 @@ namespace ChaiWala.UI.Rush
         /// <summary>World position of the front queue slot, for the tutorial pointer.</summary>
         public Vector3 FrontCustomerPosition => _customerSlots[0].transform.position;
 
+        /// <summary>Where serve feedback for <paramref name="customer"/> appears: above their slot, else the front slot.</summary>
+        public Vector3 FeedbackAnchor(Customer customer)
+        {
+            foreach (var slot in _customerSlots)
+            {
+                if (slot.IsShowing(customer))
+                {
+                    return slot.FeedbackAnchor;
+                }
+            }
+
+            return _customerSlots[0].FeedbackAnchor;
+        }
+
         public ServiceLayout CreateLayout()
         {
             return new ServiceLayout(Ground(_startPoint), Ground(_counterPoint), Ground(_stovePoint), Ground(_kettlePoint), Ground(_fryerPoint));

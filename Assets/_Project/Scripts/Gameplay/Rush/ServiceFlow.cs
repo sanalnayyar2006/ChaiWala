@@ -108,7 +108,7 @@ namespace ChaiWala.Gameplay.Rush
         /// <summary>True when a kettle fill can start: free, standing still, and the kettle has room.</summary>
         public bool CanStartFill => Step == ServiceStep.Idle && !_character.IsWalking && _kettle.Cups < _kettle.Capacity;
 
-        /// <summary>Raised with the customer and the coins earned (price + tip).</summary>
+        /// <summary>Raised with the customer and the coins earned (price, plus the tip if they were served in time).</summary>
         public event Action<Customer, long> Served;
 
         /// <summary>The stove was tapped with no order in hand: pick a recipe and call <see cref="TryStartFill"/>.</summary>
@@ -479,7 +479,8 @@ namespace ChaiWala.Gameplay.Rush
         private void Serve()
         {
             var customer = CurrentCustomer;
-            var coins = customer.Price + customer.Definition.Tip;
+            var tip = customer.PatienceFraction >= _brewRules.TipMinPatience ? customer.Definition.Tip : 0L;
+            var coins = customer.Price + tip;
             customer.Serve();
             _queue.RemoveServed(customer);
             _wallet.Add(coins);

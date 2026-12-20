@@ -16,6 +16,10 @@ namespace ChaiWala.Gameplay.Rush
 
         [SerializeField, Min(0.01f), Tooltip("Seconds a helper needs to take an order at order speed 1.")] private float _helperOrderSeconds = 1.5f;
 
+        [SerializeField, Range(0f, 1f), Tooltip("A customer tips only if this much patience (0-1) was left when the order was taken.")] private float _tipMinPatience = 0.5f;
+
+        public float TipMinPatience => _tipMinPatience;
+
         public float HelperOrderSeconds => _helperOrderSeconds;
 
         public int CustomersPerRush => _customersPerRush;

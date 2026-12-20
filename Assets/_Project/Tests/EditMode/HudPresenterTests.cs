@@ -115,6 +115,22 @@ namespace ChaiWala.Tests.EditMode
         }
 
         [Test]
+        public void DeferredCoins_StayHiddenUntilReleased()
+        {
+            using var presenter = new HudPresenter(_view, _wallet, _gameClock, _reputation, _affordable);
+
+            _wallet.Add(15);
+            presenter.DeferCoins(15);
+            Assert.AreEqual("200 coins", _coins.text, "Coins still flying are not counted yet.");
+
+            _wallet.TrySpend(50);
+            Assert.AreEqual("150 coins", _coins.text, "Spending while coins fly shows at once.");
+
+            presenter.ReleaseCoins(15);
+            Assert.AreEqual("165 coins", _coins.text);
+        }
+
+        [Test]
         public void AffordableChange_ShowsTheCountOnTheBadge()
         {
             using var presenter = new HudPresenter(_view, _wallet, _gameClock, _reputation, _affordable);

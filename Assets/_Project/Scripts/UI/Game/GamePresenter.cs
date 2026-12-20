@@ -33,6 +33,7 @@ namespace ChaiWala.UI.Game
         private readonly StagePresenter _stage;
         private readonly PausePresenter _pause;
         private readonly TutorialPresenter _tutorial;
+        private readonly ServeFeedbackPresenter _serveFeedback;
         private readonly Func<RushSession> _createSession;
         private readonly IProgressService _progress;
         private readonly IContentDatabase _content;
@@ -50,6 +51,7 @@ namespace ChaiWala.UI.Game
             TutorialPresenter tutorial,
             StagePresenter stage,
             PausePresenter pause,
+            ServeFeedbackPresenter serveFeedback,
             Func<RushSession> createSession,
             IProgressService progress,
             IContentDatabase content,
@@ -65,6 +67,7 @@ namespace ChaiWala.UI.Game
             _stage = stage ?? throw new ArgumentNullException(nameof(stage));
             _tutorial = tutorial ?? throw new ArgumentNullException(nameof(tutorial));
             _pause = pause ?? throw new ArgumentNullException(nameof(pause));
+            _serveFeedback = serveFeedback ?? throw new ArgumentNullException(nameof(serveFeedback));
             _createSession = createSession ?? throw new ArgumentNullException(nameof(createSession));
             _progress = progress ?? throw new ArgumentNullException(nameof(progress));
             _content = content ?? throw new ArgumentNullException(nameof(content));
@@ -134,6 +137,7 @@ namespace ChaiWala.UI.Game
             _tutorial.ProgressChanged -= SaveProgress;
             _lifecycle.Suspending -= SaveProgress;
             EndSession();
+            _serveFeedback.Dispose();
             _tutorial.Dispose();
             _pause.Dispose();
             _stage.Dispose();
@@ -151,6 +155,7 @@ namespace ChaiWala.UI.Game
             _session.Finished += OnRushFinished;
             _rushView.Bind(_session);
             _kettle.Bind(_session);
+            _serveFeedback.Bind(_session);
             return _session;
         }
 
@@ -189,6 +194,7 @@ namespace ChaiWala.UI.Game
             }
 
             _kettle.Unbind();
+            _serveFeedback.Unbind();
             _session.Finished -= OnRushFinished;
             _session.Dispose();
             _session = null;

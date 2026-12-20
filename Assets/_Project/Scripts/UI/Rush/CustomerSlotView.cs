@@ -39,6 +39,12 @@ namespace ChaiWala.UI.Rush
             Refresh();
         }
 
+        /// <summary>True while this slot still shows <paramref name="customer"/> (until its next refresh).</summary>
+        public bool IsShowing(Customer customer) => customer != null && _shown == customer;
+
+        /// <summary>World position above the customer, where the ring sits.</summary>
+        public Vector3 FeedbackAnchor => _ring.transform.position;
+
         public void OnTapped(in TapContext context)
         {
             var customer = CurrentCustomer();

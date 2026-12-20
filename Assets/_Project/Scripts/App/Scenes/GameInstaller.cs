@@ -37,6 +37,7 @@ namespace ChaiWala.App.Scenes
         [SerializeField] private SceneDefinition _mainMenuScene;
         [SerializeField] private TutorialView _tutorialView;
         [SerializeField] private TutorialConfig _tutorialConfig;
+        [SerializeField] private ServeFeedbackView _serveFeedback;
 
         private GamePresenter _presenter;
         private IdleEarningsPresenter _idlePresenter;
@@ -71,6 +72,7 @@ namespace ChaiWala.App.Scenes
                     services.GameClock,
                     services.SceneLoader,
                     _mainMenuScene),
+                new ServeFeedbackPresenter(_serveFeedback, _rushView, hud, services.HapticsService),
                 () => new RushSession(
                     services.RushConfig,
                     services.GameClock,

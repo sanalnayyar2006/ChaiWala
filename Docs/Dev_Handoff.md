@@ -400,3 +400,11 @@ Everything below this line still needs documenting.
 - ClockTime.To12Hour; HudView clock format "{0}:{1:00} {2}" with AM/PM text fields.
 - Placeholder sprites: RoundedRect (9-slice), Coin, Star, ArrowUp.
 - Tests: AffordableUpgradesTests, To12Hour cases, badge test; PlayMode HUD paths updated. EditMode 318/318, PlayMode 7/7.
+
+## UI and camera pass, step 4 of 5: serve feedback (2026-12-20)
+- Tip rule (gameplay change, user decision): a customer tips only if patience was >= RushConfig.TipMinPatience (0.5, i.e. ring still green) when the order was taken; patience freezes once the order is taken. IBrewRules.TipMinPatience; ServiceFlow.Serve pays price + tip only then. The UI ring threshold (PatienceRingStyle 0.5) is a separate value: keep them equal.
+- ServeFeedbackView (screen space, pooled clones of inactive templates): tick over the served customer, "+price" with a coin and "+N tip" (only when a tip was paid) rising and fading, 3 coins flying in an arc to the coin pill. CoinsLanded raised once per serve when the first coin lands.
+- ServeFeedbackPresenter: binds per rush (GamePresenter), light haptic on serve, HudPresenter.DeferCoins/ReleaseCoins hold the HUD count until the first coin lands, then HudView.BumpCoins scales the pill. Unbind/scene exit lands coins still in flight.
+- RushView.FeedbackAnchor(customer) via CustomerSlotView.IsShowing/FeedbackAnchor (ring position).
+- Art: Tick.png, TextOutline.mat (TMP outline material for pop-up text).
+- Tests: ServiceFlowTests no-tip case, HudPresenterTests deferred coins. EditMode 320/320, PlayMode 7/7.

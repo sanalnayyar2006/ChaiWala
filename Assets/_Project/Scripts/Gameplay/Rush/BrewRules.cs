@@ -36,6 +36,8 @@ namespace ChaiWala.Gameplay.Rush
 
         public bool HasOrderHelper => OrderSpeed > 0f;
 
+        public float TipMinPatience => _config.TipMinPatience;
+
         public float HelperOrderSeconds => HasOrderHelper ? _config.HelperOrderSeconds / OrderSpeed : _config.HelperOrderSeconds;
 
         public float BrewSeconds(RecipeDefinition recipe)
