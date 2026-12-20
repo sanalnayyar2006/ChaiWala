@@ -24,10 +24,19 @@ namespace ChaiWala.UI.Rush
 
         private RushSession _session;
 
+        /// <summary>World position of the stove, for the tutorial pointer.</summary>
+        public Vector3 StovePosition => _stove.transform.position;
+
+        /// <summary>World position of the front queue slot, for the tutorial pointer.</summary>
+        public Vector3 FrontCustomerPosition => _customerSlots[0].transform.position;
+
         public ServiceLayout CreateLayout()
         {
-            return new ServiceLayout(_startPoint.position, _counterPoint.position, _stovePoint.position, _kettlePoint.position, _fryerPoint.position);
+            return new ServiceLayout(Ground(_startPoint), Ground(_counterPoint), Ground(_stovePoint), Ground(_kettlePoint), Ground(_fryerPoint));
         }
+
+        /// <summary>Rush logic runs on the ground plane: a world (x, z) is its (x, y).</summary>
+        private static Vector2 Ground(Transform point) => new(point.position.x, point.position.z);
 
         public void Bind(RushSession session)
         {

@@ -20,6 +20,7 @@ using ChaiWala.Gameplay.Progress;
 using ChaiWala.Gameplay.Progression;
 using ChaiWala.Gameplay.Reputation;
 using ChaiWala.Gameplay.Staff;
+using ChaiWala.Gameplay.Tutorial;
 using ChaiWala.Gameplay.Stats;
 using ChaiWala.Gameplay.Upgrades;
 using UnityEngine;
@@ -65,8 +66,9 @@ namespace ChaiWala.App
             var equipment = new EquipmentInventory(content);
             var reputation = new ReputationService(_config.ReputationConfig);
             var stages = new StageProgression(content, wallet, reputation);
+            var tutorial = new TutorialProgress();
             var staff = new StaffRoster(content, wallet, () => stages.Current);
-            var progress = new ProgressService(progressStore, savedProgress, wallet, _gameClock, equipment, reputation, stages, staff, () => DateTime.UtcNow);
+            var progress = new ProgressService(progressStore, savedProgress, wallet, _gameClock, equipment, reputation, stages, staff, () => DateTime.UtcNow, tutorial);
             _idleIncome = new IdleIncomeService(
                 _config.EconomyConfig,
                 wallet,
@@ -100,7 +102,9 @@ namespace ChaiWala.App
                 _config.ReputationConfig,
                 stages,
                 staff,
-                _idleIncome);
+                _idleIncome,
+                tutorial,
+                new AffordableUpgrades(equipment, upgrades, staff, wallet, stages));
             _sceneInstallerRunner = new SceneInstallerRunner(_services);
         }
 

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0120616793c0430d9fbd5c1ff9b5962d, type: 3}
+  m_Name: TutorialConfig
+  m_EditorClassIdentifier: ChaiWala.Gameplay::ChaiWala.Gameplay.Tutorial.TutorialConfig
+  _takeOrderPrompt: Tap the customer to take their order.
+  _brewPrompt: Tap the stove to brew their chai.
+  _servePrompt: When the cup is ready, tap the stove again to serve.
+  _cards:
+  - _topic: 0
+    _message: Tap the stove with no order to brew cups ahead. Pour them into the kettle, then tap the kettle to serve a matching order at once.
+  - _topic: 1
+    _message: Spend coins on upgrades to brew faster and hold more cups. Open Upgrades any time from the day summary or the bottom left of the screen.
+  - _topic: 2
+    _message: Customers rate you from 1 to 5 stars. Quick service earns more stars. Your reputation is the average of your last 7 days.
+  - _topic: 3
+    _message: You can move up to the next stage. Pay its coin cost to unlock new customers, recipes and equipment.
+  - _topic: 4
+    _message: Some customers now order snacks. Tap the fryer to cook one, then serve it together with their drink.
+  - _topic: 5
+    _message: You can hire Chotu from the Upgrades screen. He takes orders so you can get to work faster.

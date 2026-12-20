@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ChaiWala.Gameplay.Equipment;
 using ChaiWala.Gameplay.Rush.Snapshots;
 using ChaiWala.Gameplay.Staff;
+using ChaiWala.Gameplay.Tutorial;
 using UnityEngine.Scripting;
 
 namespace ChaiWala.Gameplay.Progress
@@ -25,6 +26,9 @@ namespace ChaiWala.Gameplay.Progress
 
         /// <summary>When progress was last saved (UTC ticks); 0 for a new game. Idle income counts from here.</summary>
         [Preserve] public long SavedAtUtcTicks { get; set; }
+
+        /// <summary>Which tutorial steps and cards the player has already seen.</summary>
+        [Preserve] public TutorialSaveData Tutorial { get; set; } = new();
 
         /// <summary>Level per employee (0 = not hired); missing employees stay unhired.</summary>
         [Preserve] public List<StaffSaveEntry> Staff { get; set; } = new();

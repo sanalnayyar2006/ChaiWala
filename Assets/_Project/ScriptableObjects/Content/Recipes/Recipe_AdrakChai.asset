@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ChaiWala.Gameplay::ChaiWala.Gameplay.Recipes.RecipeDefinition
   _id: adrak_chai
   _displayName: Adrak Chai
+  _kind: 0
   _requiredStage: {fileID: 11400000, guid: b263db851e8649d4a1cf6e32369c6181, type: 2}
   _price: 15
   _brewSeconds: 5
@@ -21,3 +22,4 @@ MonoBehaviour:
     _sweetness: 0.5
     _spice: 0.7
     _milk: 0.5
+  _icon: {fileID: 21300000, guid: d54b97451a405afeaa17f33566f11ef4, type: 3}

@@ -22,3 +22,4 @@ MonoBehaviour:
     _sweetness: 0
     _spice: 0
     _milk: 0
+  _icon: {fileID: 21300000, guid: ea7d122f58de50569097ed7e3a4ae3a8, type: 3}

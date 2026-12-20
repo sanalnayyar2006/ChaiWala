@@ -85,9 +85,9 @@ namespace ChaiWala.Tests.PlayMode
             Assert.IsFalse(summary.transform.Find(SummaryPanelChildName).gameObject.activeSelf, "Summary is hidden during the rush.");
 
             var hud = Object.FindAnyObjectByType<HudView>();
-            var day = hud.transform.Find("Day").GetComponent<TMP_Text>();
+            var day = hud.transform.Find("DayBox/Day").GetComponent<TMP_Text>();
             Assert.AreEqual("Day 1", day.text);
-            Assert.AreEqual("3.0 stars", hud.transform.Find("Reputation").GetComponent<TMP_Text>().text, "New game starts at 3 stars.");
+            Assert.AreEqual("3.0", hud.transform.Find("ReputationChip/Reputation").GetComponent<TMP_Text>().text, "New game starts at 3 stars.");
         }
 
         [UnityTest]
@@ -103,13 +103,13 @@ namespace ChaiWala.Tests.PlayMode
             var rows = Object.FindObjectsByType<UpgradeRowView>(FindObjectsSortMode.None);
             Assert.AreEqual(3, rows.Length, "One row per equipment line (stove, kettle) and one for Chotu.");
 
-            var coins = hud.transform.Find("Coins").GetComponent<TMP_Text>().text;
+            var coins = hud.transform.Find("CoinPill/Coins").GetComponent<TMP_Text>().text;
             var stoveRow = System.Array.Find(rows, row => row.transform.Find("Name").GetComponent<TMP_Text>().text == "Gas Stove");
             Assert.IsNotNull(stoveRow, "Stove row missing.");
             stoveRow.transform.Find("BuyButton").GetComponent<Button>().onClick.Invoke();
 
             Assert.AreEqual("Level 2/6", stoveRow.transform.Find("Level").GetComponent<TMP_Text>().text);
-            Assert.AreNotEqual(coins, hud.transform.Find("Coins").GetComponent<TMP_Text>().text, "Coins were spent.");
+            Assert.AreNotEqual(coins, hud.transform.Find("CoinPill/Coins").GetComponent<TMP_Text>().text, "Coins were spent.");
             Assert.IsTrue(File.Exists(_savePaths[0]), "A purchase saves progress.");
         }
 
@@ -120,8 +120,9 @@ namespace ChaiWala.Tests.PlayMode
 
             var picker = Object.FindAnyObjectByType<RecipePickerView>();
             Assert.IsFalse(picker.IsOpen, "Picker starts hidden.");
-            var kettleLabel = GameObject.Find("Kettle").transform.Find("ContentsLabel").GetComponentInChildren<TMP_Text>();
-            Assert.AreEqual("Empty 0/1", kettleLabel.text);
+            var kettlePips = GameObject.Find("Kettle").transform.Find("Pips/Panel");
+            Assert.IsTrue(kettlePips.Find("Pip1").gameObject.activeSelf, "One pip per cup of capacity.");
+            Assert.IsFalse(kettlePips.Find("Pip2").gameObject.activeSelf, "The day 1 kettle holds one cup.");
 
             Object.FindAnyObjectByType<StoveView>().OnTapped(default(TapContext));
             Assert.IsTrue(picker.IsOpen, "Stove tap with no order asks for a recipe.");
@@ -131,15 +132,45 @@ namespace ChaiWala.Tests.PlayMode
             options[0].GetComponent<Button>().onClick.Invoke();
             Assert.IsFalse(picker.IsOpen);
 
-            var stoveLabel = GameObject.Find("Stove").transform.Find("RecipeLabel").GetComponentInChildren<TMP_Text>();
+            var brewRing = GameObject.Find("Stove").transform.Find("Ring").gameObject;
+            Assert.IsFalse(brewRing.activeSelf, "No brew ring before brewing.");
             var waited = 0f;
-            while (stoveLabel.text.Length == 0 && waited < 5f)
+            while (!brewRing.activeSelf && waited < 5f)
             {
                 waited += Time.deltaTime;
                 yield return null;
             }
 
-            Assert.IsNotEmpty(stoveLabel.text, "The chai wala walked to the stove and started brewing.");
+            Assert.IsTrue(brewRing.activeSelf, "The chai wala walked to the stove and started brewing.");
+        }
+
+        [UnityTest]
+        public IEnumerator NewGame_ShowsTheFirstGuidedStep_AndHoldsTheClock()
+        {
+            var menuScene = PlayModeTestUtility.LoadSingleAsset<AppConfig>().StartupScene.SceneName;
+            yield return PlayModeTestUtility.LoadBootstrap();
+            yield return PlayModeTestUtility.WaitForActiveScene(menuScene);
+            yield return null;
+            GameObject.Find("PlayButton").GetComponent<Button>().onClick.Invoke();
+            yield return PlayModeTestUtility.WaitForActiveScene(GameSceneName);
+            yield return null;
+            yield return null;
+
+            var prompt = GameObject.Find("TutorialPrompt");
+            Assert.IsNotNull(prompt, "The tutorial prompt exists.");
+            Assert.AreEqual("Tap the customer to take their order.", prompt.transform.Find("Message").GetComponent<TMP_Text>().text);
+            var clock = Object.FindAnyObjectByType<HudView>().transform.Find("DayBox/Clock").GetComponent<TMP_Text>();
+            var held = clock.text;
+            for (var frame = 0; frame < 5; frame++)
+            {
+                yield return null;
+            }
+
+            Assert.AreEqual(held, clock.text, "The day waits for the first tap.");
+
+            GameObject.Find("SkipTutorialButton").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.IsFalse(prompt.activeSelf, "Skip hides the prompt.");
         }
 
         [UnityTest]
@@ -154,7 +185,7 @@ namespace ChaiWala.Tests.PlayMode
             GameObject.Find("PauseButton").GetComponent<Button>().onClick.Invoke();
             Assert.IsTrue(pause.activeSelf, "The pause button opens the pause menu.");
             var hud = Object.FindAnyObjectByType<HudView>();
-            var clock = hud.transform.Find("Clock").GetComponent<TMP_Text>();
+            var clock = hud.transform.Find("DayBox/Clock").GetComponent<TMP_Text>();
             var frozen = clock.text;
             for (var frame = 0; frame < 5; frame++)
             {
@@ -182,6 +213,9 @@ namespace ChaiWala.Tests.PlayMode
             yield return PlayModeTestUtility.WaitForActiveScene(GameSceneName);
             yield return null;
             yield return null;
+            GameObject.Find("SkipTutorialButton").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            GameObject.Find("TutorialCard").transform.Find("Panel/Card/OkButton").GetComponent<Button>().onClick.Invoke();
         }
     }
 }

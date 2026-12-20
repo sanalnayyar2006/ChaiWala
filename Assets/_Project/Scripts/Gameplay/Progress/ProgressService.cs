@@ -8,6 +8,7 @@ using ChaiWala.Gameplay.Reputation;
 using ChaiWala.Gameplay.Rush;
 using ChaiWala.Gameplay.Rush.Snapshots;
 using ChaiWala.Gameplay.Staff;
+using ChaiWala.Gameplay.Tutorial;
 
 namespace ChaiWala.Gameplay.Progress
 {
@@ -21,6 +22,7 @@ namespace ChaiWala.Gameplay.Progress
         private readonly StageProgression _stages;
         private readonly StaffRoster _staff;
         private readonly Func<DateTime> _utcNow;
+        private readonly TutorialProgress _tutorial;
         private RushSnapshot _pendingRush;
 
         /// <summary>
@@ -28,8 +30,9 @@ namespace ChaiWala.Gameplay.Progress
         /// paused until the rush resumes, so time does not pass outside the Game scene.
         /// </summary>
         /// <param name="wallet">Must already hold <see cref="ProgressData.Coins"/>.</param>
-        public ProgressService(ProgressStore store, ProgressData loaded, ICoinWallet wallet, IGameClock clock, EquipmentInventory equipment, ReputationService reputation, StageProgression stages, StaffRoster staff, Func<DateTime> utcNow)
+        public ProgressService(ProgressStore store, ProgressData loaded, ICoinWallet wallet, IGameClock clock, EquipmentInventory equipment, ReputationService reputation, StageProgression stages, StaffRoster staff, Func<DateTime> utcNow, TutorialProgress tutorial)
         {
+            _tutorial = tutorial ?? throw new ArgumentNullException(nameof(tutorial));
             _utcNow = utcNow ?? throw new ArgumentNullException(nameof(utcNow));
             _staff = staff ?? throw new ArgumentNullException(nameof(staff));
             _stages = stages ?? throw new ArgumentNullException(nameof(stages));
@@ -46,6 +49,7 @@ namespace ChaiWala.Gameplay.Progress
             _stages.Restore(_store.ResolveStage(loaded.StageId));
             _equipment.Restore(loaded.Equipment);
             _staff.Restore(loaded.Staff);
+            _tutorial.Restore(loaded.Tutorial);
             _reputation.Restore(loaded.ReputationDays);
             _pendingRush = loaded.Rush;
 
@@ -74,6 +78,7 @@ namespace ChaiWala.Gameplay.Progress
                 StageId = _stages.Current.Id,
                 Equipment = _equipment.Capture(),
                 Staff = _staff.Capture(),
+                Tutorial = _tutorial.Capture(),
                 SavedAtUtcTicks = _utcNow().Ticks,
                 ReputationDays = _reputation.Days.ToList(),
                 Rush = rush,

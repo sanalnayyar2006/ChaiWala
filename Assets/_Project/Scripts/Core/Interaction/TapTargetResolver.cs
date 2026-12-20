@@ -1,29 +1,43 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace ChaiWala.Core.Interaction
 {
-    /// <summary>Finds the <see cref="ITappable"/> under a world point using 2D physics.</summary>
+    /// <summary>Finds the nearest <see cref="ITappable"/> along a ray from the camera, using 3D physics.</summary>
     public sealed class TapTargetResolver
     {
-        private readonly List<Collider2D> _hits = new();
-        private readonly ContactFilter2D _filter = new ContactFilter2D().NoFilter();
+        /// <summary>Hits examined per tap; far more than a stall has overlapping colliders.</summary>
+        private const int MaxHits = 16;
 
-        /// <returns>The first tappable hit, or null.</returns>
-        public ITappable Resolve(Vector2 worldPoint)
+        private const float MaxDistance = 1000f;
+
+        private readonly RaycastHit[] _hits = new RaycastHit[MaxHits];
+
+        /// <param name="hitPoint">Where the chosen collider was hit, or the ray origin when nothing was.</param>
+        /// <returns>The nearest tappable hit, or null.</returns>
+        public ITappable Resolve(Ray ray, out Vector3 hitPoint)
         {
-            _hits.Clear();
-            Physics2D.OverlapPoint(worldPoint, _filter, _hits);
-            foreach (var hit in _hits)
+            hitPoint = ray.origin;
+            var count = Physics.RaycastNonAlloc(ray, _hits, MaxDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+            ITappable nearest = null;
+            var nearestDistance = float.MaxValue;
+            for (var index = 0; index < count; index++)
             {
-                var tappable = hit.GetComponentInParent<ITappable>();
+                var hit = _hits[index];
+                if (hit.distance >= nearestDistance)
+                {
+                    continue;
+                }
+
+                var tappable = hit.collider.GetComponentInParent<ITappable>();
                 if (tappable != null)
                 {
-                    return tappable;
+                    nearest = tappable;
+                    nearestDistance = hit.distance;
+                    hitPoint = hit.point;
                 }
             }
 
-            return null;
+            return nearest;
         }
     }
 }

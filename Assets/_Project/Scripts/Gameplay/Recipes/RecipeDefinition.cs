@@ -15,6 +15,7 @@ namespace ChaiWala.Gameplay.Recipes
         [SerializeField, Min(1), Tooltip("Coins earned per cup or snack.")] private long _price = 1;
         [SerializeField, Min(0.01f), Tooltip("Seconds to brew one cup or cook one snack.")] private float _brewSeconds = 1f;
         [SerializeField] private FlavourProfile _flavour;
+        [SerializeField, Tooltip("Shown in order bubbles, brew rings and the kettle.")] private Sprite _icon;
 
         public string DisplayName => _displayName;
 
@@ -27,6 +28,8 @@ namespace ChaiWala.Gameplay.Recipes
         public float BrewSeconds => _brewSeconds;
 
         public FlavourProfile Flavour => _flavour;
+
+        public Sprite Icon => _icon;
 
         public override void CollectErrors(ICollection<string> errors)
         {

@@ -2,7 +2,6 @@ using System;
 using ChaiWala.Core.Interaction;
 using ChaiWala.Gameplay.Rush;
 using ChaiWala.UI.Common;
-using TMPro;
 using UnityEngine;
 
 namespace ChaiWala.UI.Rush
@@ -12,12 +11,12 @@ namespace ChaiWala.UI.Rush
     public sealed class StoveView : MonoBehaviour, ITappable
     {
         [SerializeField] private bool _isFryer;
-        [SerializeField] private SpriteRenderer _body;
+        [SerializeField] private Renderer _body;
         [SerializeField] private Color _emptyColor = Color.white;
         [SerializeField] private Color _brewingColor = Color.white;
         [SerializeField] private Color _readyColor = Color.white;
-        [SerializeField] private TMP_Text _recipeText;
-        [SerializeField] private ProgressBarView _progressBar;
+        [SerializeField, Tooltip("Brew progress, with the recipe inside.")] private TimeRingView _ring;
+        [SerializeField] private Color _ringColor = new(1f, 0.682f, 0.239f);
 
         private RushSession _session;
         private StoveState _shownState;
@@ -59,7 +58,7 @@ namespace ChaiWala.UI.Rush
 
             if (stove.State == StoveState.Brewing)
             {
-                _progressBar.SetFraction(stove.Progress);
+                _ring.SetFill(stove.Progress, _ringColor);
             }
         }
 
@@ -67,15 +66,15 @@ namespace ChaiWala.UI.Rush
         {
             _hasShown = true;
             _shownState = stove.State;
-            _body.color = stove.State switch
+            RendererTint.Set(_body, stove.State switch
             {
                 StoveState.Brewing => _brewingColor,
                 StoveState.Ready => _readyColor,
                 _ => _emptyColor,
-            };
-            _recipeText.text = stove.Recipe == null ? string.Empty : stove.Recipe.DisplayName;
-            _progressBar.SetVisible(stove.State != StoveState.Empty);
-            _progressBar.SetFraction(stove.Progress);
+            });
+            _ring.SetVisible(stove.State != StoveState.Empty);
+            _ring.SetIcons(stove.Recipe != null ? stove.Recipe.Icon : null, null);
+            _ring.SetFill(stove.Progress, _ringColor);
         }
     }
 }

@@ -345,3 +345,58 @@ Everything below this line still needs documenting.
 - **Tests:** a PlayMode test for the pause menu (pause freezes the clock, settings opens and closes, resume), an EditMode test for the saved rush, and the existing PlayMode tests now click the Play button by name because the menu has two buttons. 295 EditMode and 6 PlayMode pass.
 
 **Known gaps:** `Docs/UI_Backlog.md` still lists the Settings screen and the pause button as owed. That's your file, so I left it. The new screens use basic placeholder styling, and no sound or haptic plays when you change a slider.
+
+## Epic 06, deliverable 2: Tutorial
+
+**Agreed rules:**
+- **Guided first day:** short prompts with a pointer on what to tap: take the first order, tap the stove to brew, tap the stove again to serve. The day clock and the rush **wait** while a tap is due and nothing is moving (before the customer tap, and before the stove tap). Once the first order is served, the guided steps end.
+- **Later topics:** a one-time info card with an OK button the first time each topic matters: kettle (after the guided steps), upgrades and reputation (first day summary), moving up a stage (first time you can), snacks (first rush with a fryer), and hiring Chotu (first time he can be hired). The rush pauses while a card is open.
+- **Skip:** a Skip button on the guided prompt ends the guided steps for good. No replay.
+- **Wording:** the prompts and cards are my placeholders in `TutorialConfig.asset`.
+
+**Built:**
+- **`Gameplay/Tutorial`:** `GuidedTutorial` (step and hold logic, testable without views), `TutorialProgress` (`ITutorialProgress`, saved as `ProgressData.Tutorial`), `TutorialTopic`, and `TutorialConfig` (the text, with `CollectErrors`).
+- **`UI/Tutorial`:** `TutorialView` (prompt, world pointer, card) and `TutorialPresenter` (triggers, card queue, and pausing the clock while holding). `GamePresenter` stands still while `IsHolding`.
+- **Scene:** a prompt under the HUD with Skip, a yellow pointer block, and an info card popup. `RushView` exposes the stove and front-customer positions for the pointer.
+- **Tests:** `GuidedTutorialTests`, `TutorialConfigTests`, and a PlayMode test (the first step shows and the clock waits, then Skip). The other PlayMode tests now skip the tutorial and dismiss the kettle card. 299 EditMode and 7 PlayMode pass.
+
+**Known gaps:**
+- A player who quits during the very first rush resumes without the guided steps (a resumed rush skips them).
+- Players with existing saves see each card once.
+- The tutorial pointer is a plain block, and the layout is unchecked in the Game view.
+
+## UI and camera pass, step 1 of 5: 3D isometric blockout
+
+**Agreed (D023 plus the answers on 2026-12-12):**
+- A 3D blockout now; your custom models replace the blocks later.
+- A fixed **orthographic isometric** camera (35° down, 45° turned). No panning yet.
+- Style C, world-first UI. Five steps: (1) 3D blockout and camera, (2) world rings and pips, (3) glass screen HUD, (4) serve feedback, (5) upgrade arrows and cards on equipment. No day banner and no expansion plots.
+
+**Built:**
+- **Renderer:** URP now uses `Settings/UniversalRenderer.asset` (the 3D forward renderer) instead of `Renderer2D.asset`. The 2D asset is left in place but no longer used.
+- **Taps:** `TapTargetResolver` raycasts from the camera through 3D colliders and picks the nearest `ITappable`. `TapContext.WorldPosition` is now the 3D hit point.
+- **Ground plane:** the rush logic still runs in 2D. `RushView` maps world (x, z) to logic (x, y), and `ChaiWalaView` maps back.
+- **Views:** they tint 3D renderers through `RendererTint` (a `MaterialPropertyBlock` `_BaseColor`) instead of `SpriteRenderer.color`. `CustomerSlotView` uses a 3D `Collider`.
+- **Scene:**
+  - Placeholder shapes in URP Lit materials (`Art/Placeholder/Materials/Block_*.mat`): box stove, fryer and counter crates, a cylinder kettle, and capsule-and-sphere people.
+  - A directional sun with soft shadows.
+  - The layout is set in screen terms (stall upper-middle, queue running down toward the thumb zone), while the blocks sit on the world grid so they read as iso diamonds.
+  - World labels and bars face the camera. They are temporary until step 2 replaces them with rings and pips.
+- **Tests:** `TapTargetResolverTests` rewritten for 3D raycasts, including a test that the nearest target wins. 300 EditMode and 7 PlayMode pass.
+
+**Notes:** a temporary editor capture script (`Scripts/Editor/TempSceneCapture.cs`) renders the scene to PNG for layout checks during this pass. It is not for committing, and I'll delete it when the pass ends.
+
+## UI and camera pass, step 2 of 5: world rings and pips (2026-12-20)
+- Customers: patience ring (TimeRingView, world-space canvas, radial fill) above the head, green > 50%, orange to 25%, red + shaking "!" below (PatienceRingStyle, Inspector-tunable). "?" until the order is taken, then the drink icon (+ snack icon as a small badge). Ring freezes once the order is taken (patience stops draining). Name and order labels removed.
+- Stove and fryer: orange brew ring with the recipe icon, hidden when empty.
+- Kettle: CupPipsView, one pip per cup up to 6, above that a "cups/capacity" count; recipe icon when filled.
+- RecipeDefinition.Icon (Sprite) added; placeholder coloured-circle icons in Art/Placeholder/Icons, a white Circle.png for ring parts. Swap for custom art later.
+- ProgressBarView deleted (no users left).
+- Tests: PatienceRingStyleTests, CupPipsViewTests; PlayMode kettle/stove asserts now read the pips and the ring. EditMode 308/308, PlayMode 7/7.
+
+## UI and camera pass, step 3 of 5: glass HUD (2026-12-20)
+- Hud restyled (Style C): glass coin pill + coin icon (top-left), reputation chip with star under it ("3.0"), glass day box top-centre ("DAY 1" + 12-hour "8:42 AM"), round cream pause button top-right (moved under Hud), saffron Upgrades disc bottom-left with arrow, label and red affordable-count badge. No day-progress bar (user choice).
+- New Gameplay/Upgrades/AffordableUpgrades (+ IAffordableUpgrades) in AppServices: counts buyable + affordable equipment/staff offers, recounts on coins, purchases, staff and stage advance. HudPresenter shows it via HudView.SetAffordableUpgrades.
+- ClockTime.To12Hour; HudView clock format "{0}:{1:00} {2}" with AM/PM text fields.
+- Placeholder sprites: RoundedRect (9-slice), Coin, Star, ArrowUp.
+- Tests: AffordableUpgradesTests, To12Hour cases, badge test; PlayMode HUD paths updated. EditMode 318/318, PlayMode 7/7.

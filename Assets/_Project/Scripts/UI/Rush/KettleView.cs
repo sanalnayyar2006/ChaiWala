@@ -2,7 +2,7 @@ using System;
 using ChaiWala.Core.Interaction;
 using ChaiWala.Gameplay.Recipes;
 using ChaiWala.Gameplay.Rush;
-using TMPro;
+using ChaiWala.UI.Common;
 using UnityEngine;
 
 namespace ChaiWala.UI.Rush
@@ -11,14 +11,10 @@ namespace ChaiWala.UI.Rush
     [DisallowMultipleComponent]
     public sealed class KettleView : MonoBehaviour, ITappable
     {
-        [SerializeField] private SpriteRenderer _body;
+        [SerializeField] private Renderer _body;
         [SerializeField] private Color _emptyColor = Color.white;
         [SerializeField] private Color _filledColor = Color.white;
-        [SerializeField] private TMP_Text _contentsText;
-        [Tooltip("{0} = recipe, {1} = cups inside, {2} = capacity.")]
-        [SerializeField] private string _filledFormat = "{0} {1}/{2}";
-        [Tooltip("{0} = capacity.")]
-        [SerializeField] private string _emptyFormat = "Empty 0/{0}";
+        [SerializeField] private CupPipsView _pips;
 
         private RushSession _session;
         private int _shownCups = -1;
@@ -53,10 +49,8 @@ namespace ChaiWala.UI.Rush
             _shownCups = kettle.Cups;
             _shownCapacity = kettle.Capacity;
             _shownRecipe = kettle.Recipe;
-            _body.color = kettle.IsEmpty ? _emptyColor : _filledColor;
-            _contentsText.text = kettle.IsEmpty
-                ? string.Format(_emptyFormat, kettle.Capacity)
-                : string.Format(_filledFormat, kettle.Recipe.DisplayName, kettle.Cups, kettle.Capacity);
+            RendererTint.Set(_body, kettle.IsEmpty ? _emptyColor : _filledColor);
+            _pips.Show(kettle.Cups, kettle.Capacity, kettle.IsEmpty ? null : kettle.Recipe.Icon);
         }
     }
 }

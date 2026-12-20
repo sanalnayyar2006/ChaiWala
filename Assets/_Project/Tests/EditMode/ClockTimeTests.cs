@@ -13,6 +13,18 @@ namespace ChaiWala.Tests.EditMode
             Assert.AreEqual(expected, ClockTime.ToTotalMinutes(hours));
         }
 
+        [TestCase(0, 12, false)]
+        [TestCase(8, 8, false)]
+        [TestCase(11, 11, false)]
+        [TestCase(12, 12, true)]
+        [TestCase(13, 1, true)]
+        [TestCase(23, 11, true)]
+        public void To12Hour_MapsToTwelveHourClock(int hours, int expected, bool expectedPm)
+        {
+            Assert.AreEqual(expected, ClockTime.To12Hour(hours, out var isPm));
+            Assert.AreEqual(expectedPm, isPm);
+        }
+
         [Test]
         public void Split_ReturnsHoursAndMinutes()
         {

@@ -78,8 +78,7 @@ namespace ChaiWala.Core.Interaction
                 return;
             }
 
-            Vector2 worldPosition = camera.ScreenToWorldPoint(screenPosition);
-            var target = _resolver.Resolve(worldPosition);
+            var target = _resolver.Resolve(camera.ScreenPointToRay(screenPosition), out var worldPosition);
             var context = new TapContext(screenPosition, worldPosition, target);
 
             target?.OnTapped(context);

@@ -10,6 +10,7 @@ using ChaiWala.UI.Hud;
 using ChaiWala.UI.Pause;
 using ChaiWala.UI.Rush;
 using ChaiWala.UI.Summary;
+using ChaiWala.UI.Tutorial;
 using ChaiWala.UI.Upgrades;
 using UnityEngine;
 
@@ -31,6 +32,7 @@ namespace ChaiWala.UI.Game
         private readonly KettlePresenter _kettle;
         private readonly StagePresenter _stage;
         private readonly PausePresenter _pause;
+        private readonly TutorialPresenter _tutorial;
         private readonly Func<RushSession> _createSession;
         private readonly IProgressService _progress;
         private readonly IContentDatabase _content;
@@ -45,6 +47,7 @@ namespace ChaiWala.UI.Game
             DaySummaryView summaryView,
             UpgradePresenter upgrades,
             KettlePresenter kettle,
+            TutorialPresenter tutorial,
             StagePresenter stage,
             PausePresenter pause,
             Func<RushSession> createSession,
@@ -60,6 +63,7 @@ namespace ChaiWala.UI.Game
             _upgrades = upgrades ?? throw new ArgumentNullException(nameof(upgrades));
             _kettle = kettle ?? throw new ArgumentNullException(nameof(kettle));
             _stage = stage ?? throw new ArgumentNullException(nameof(stage));
+            _tutorial = tutorial ?? throw new ArgumentNullException(nameof(tutorial));
             _pause = pause ?? throw new ArgumentNullException(nameof(pause));
             _createSession = createSession ?? throw new ArgumentNullException(nameof(createSession));
             _progress = progress ?? throw new ArgumentNullException(nameof(progress));
@@ -73,6 +77,7 @@ namespace ChaiWala.UI.Game
             _stage.Advanced += SaveProgress;
             _hud.PauseRequested += _pause.Pause;
             _pause.LeavingToMenu += SaveProgress;
+            _tutorial.ProgressChanged += SaveProgress;
             _lifecycle.Suspending += SaveProgress;
         }
 
@@ -86,19 +91,29 @@ namespace ChaiWala.UI.Game
                 return;
             }
 
-            OpenSession().Resume(savedRush, _content);
+            var resumed = OpenSession();
+            resumed.Resume(savedRush, _content);
+            _tutorial.SessionStarted(resumed, true);
         }
 
         public void StartDay()
         {
             _upgrades.Close();
             _stage.Close();
-            OpenSession().Start();
+            var session = OpenSession();
+            session.Start();
+            _tutorial.SessionStarted(session, false);
         }
 
         public void Tick(float deltaSeconds)
         {
             if (_pause.IsPaused)
+            {
+                return;
+            }
+
+            _tutorial.Tick();
+            if (_tutorial.IsHolding)
             {
                 return;
             }
@@ -116,8 +131,10 @@ namespace ChaiWala.UI.Game
             _stage.Advanced -= SaveProgress;
             _hud.PauseRequested -= _pause.Pause;
             _pause.LeavingToMenu -= SaveProgress;
+            _tutorial.ProgressChanged -= SaveProgress;
             _lifecycle.Suspending -= SaveProgress;
             EndSession();
+            _tutorial.Dispose();
             _pause.Dispose();
             _stage.Dispose();
             _kettle.Dispose();
@@ -144,6 +161,7 @@ namespace ChaiWala.UI.Game
             _reputation.RecordDay(summary.Rating, summary.RatedCustomers);
             Save(null);
             _summaryView.Show(summary, before, _reputation.Stars);
+            _tutorial.SummaryShown();
         }
 
         private void SaveProgress()

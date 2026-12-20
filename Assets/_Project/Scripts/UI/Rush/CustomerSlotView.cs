@@ -2,7 +2,6 @@ using System;
 using ChaiWala.Core.Interaction;
 using ChaiWala.Gameplay.Rush;
 using ChaiWala.UI.Common;
-using TMPro;
 using UnityEngine;
 
 namespace ChaiWala.UI.Rush
@@ -15,17 +14,12 @@ namespace ChaiWala.UI.Rush
     public sealed class CustomerSlotView : MonoBehaviour, ITappable
     {
         [SerializeField] private GameObject _visuals;
-        [SerializeField] private Collider2D _collider;
-        [SerializeField] private SpriteRenderer _body;
+        [SerializeField] private Collider _collider;
+        [SerializeField] private Renderer _body;
         [SerializeField] private Color _waitingColor = Color.white;
         [SerializeField] private Color _orderTakenColor = Color.white;
-        [SerializeField] private TMP_Text _nameText;
-        [SerializeField] private TMP_Text _orderText;
-        [Tooltip("Shown in place of the order until the chai wala has taken it.")]
-        [SerializeField] private string _hiddenOrderText = "?";
-        [Tooltip("{0} = drink, {1} = snack.")]
-        [SerializeField] private string _bothOrderFormat = "{0} + {1}";
-        [SerializeField] private ProgressBarView _patienceBar;
+        [SerializeField, Tooltip("Patience, with the order inside once it is taken.")] private TimeRingView _ring;
+        [SerializeField] private PatienceRingStyle _ringStyle = new();
 
         private RushSession _session;
         private int _index;
@@ -88,22 +82,10 @@ namespace ChaiWala.UI.Rush
                 ShowCustomer(customer);
             }
 
-            var waiting = customer.State == CustomerState.Waiting;
-            _patienceBar.SetVisible(waiting);
-            if (waiting)
-            {
-                _patienceBar.SetFraction(customer.PatienceFraction);
-            }
-        }
-
-        private string OrderText(Customer customer)
-        {
-            if (customer.Order == null)
-            {
-                return customer.Snack.DisplayName;
-            }
-
-            return customer.Snack == null ? customer.Order.DisplayName : string.Format(_bothOrderFormat, customer.Order.DisplayName, customer.Snack.DisplayName);
+            // Patience only drains while waiting, so after the order is taken the ring holds still.
+            var fraction = customer.PatienceFraction;
+            _ring.SetFill(fraction, _ringStyle.ColorFor(fraction));
+            _ring.SetAlert(customer.State == CustomerState.Waiting && _ringStyle.IsLow(fraction));
         }
 
         private void ShowCustomer(Customer customer)
@@ -111,9 +93,19 @@ namespace ChaiWala.UI.Rush
             _shown = customer;
             _shownState = customer.State;
             var waiting = customer.State == CustomerState.Waiting;
-            _nameText.text = customer.Definition.DisplayName;
-            _orderText.text = waiting ? _hiddenOrderText : OrderText(customer);
-            _body.color = waiting ? _waitingColor : _orderTakenColor;
+            if (waiting)
+            {
+                _ring.SetIcons(null, null);
+            }
+            else if (customer.Order == null)
+            {
+                _ring.SetIcons(customer.Snack.Icon, null);
+            }
+            else
+            {
+                _ring.SetIcons(customer.Order.Icon, customer.Snack != null ? customer.Snack.Icon : null);
+            }
+            RendererTint.Set(_body, waiting ? _waitingColor : _orderTakenColor);
         }
     }
 }

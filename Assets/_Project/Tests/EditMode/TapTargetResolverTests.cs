@@ -13,6 +13,8 @@ namespace ChaiWala.Tests.EditMode
             }
         }
 
+        private static readonly Ray DownTheZAxis = new(new Vector3(0.2f, -0.2f, -10f), Vector3.forward);
+
         private GameObject _target;
         private TapTargetResolver _resolver;
 
@@ -20,7 +22,7 @@ namespace ChaiWala.Tests.EditMode
         public void SetUp()
         {
             _target = new GameObject("Tappable");
-            _target.AddComponent<BoxCollider2D>().size = Vector2.one;
+            _target.AddComponent<BoxCollider>().size = Vector3.one;
             _resolver = new TapTargetResolver();
         }
 
@@ -31,12 +33,13 @@ namespace ChaiWala.Tests.EditMode
         }
 
         [Test]
-        public void PointInsideCollider_ReturnsTappable()
+        public void RayThroughCollider_ReturnsTappable_AndHitPoint()
         {
             var tappable = _target.AddComponent<TestTappable>();
-            Physics2D.SyncTransforms();
+            Physics.SyncTransforms();
 
-            Assert.AreSame(tappable, _resolver.Resolve(new Vector2(0.2f, -0.2f)));
+            Assert.AreSame(tappable, _resolver.Resolve(DownTheZAxis, out var hitPoint));
+            Assert.AreEqual(-0.5f, hitPoint.z, 1e-4f, "The hit is on the near face.");
         }
 
         [Test]
@@ -47,9 +50,9 @@ namespace ChaiWala.Tests.EditMode
             {
                 var tappable = parent.AddComponent<TestTappable>();
                 _target.transform.SetParent(parent.transform, false);
-                Physics2D.SyncTransforms();
+                Physics.SyncTransforms();
 
-                Assert.AreSame(tappable, _resolver.Resolve(Vector2.zero));
+                Assert.AreSame(tappable, _resolver.Resolve(DownTheZAxis, out _));
             }
             finally
             {
@@ -59,20 +62,40 @@ namespace ChaiWala.Tests.EditMode
         }
 
         [Test]
-        public void PointOutsideCollider_ReturnsNull()
+        public void NearestTappable_WinsOverOneBehindIt()
+        {
+            var near = _target.AddComponent<TestTappable>();
+            var far = new GameObject("Far");
+            try
+            {
+                far.transform.position = new Vector3(0f, 0f, 3f);
+                far.AddComponent<BoxCollider>();
+                far.AddComponent<TestTappable>();
+                Physics.SyncTransforms();
+
+                Assert.AreSame(near, _resolver.Resolve(DownTheZAxis, out _));
+            }
+            finally
+            {
+                Object.DestroyImmediate(far);
+            }
+        }
+
+        [Test]
+        public void RayMissingEveryCollider_ReturnsNull()
         {
             _target.AddComponent<TestTappable>();
-            Physics2D.SyncTransforms();
+            Physics.SyncTransforms();
 
-            Assert.IsNull(_resolver.Resolve(new Vector2(5f, 5f)));
+            Assert.IsNull(_resolver.Resolve(new Ray(new Vector3(5f, 5f, -10f), Vector3.forward), out _));
         }
 
         [Test]
         public void ColliderWithoutTappable_ReturnsNull()
         {
-            Physics2D.SyncTransforms();
+            Physics.SyncTransforms();
 
-            Assert.IsNull(_resolver.Resolve(Vector2.zero));
+            Assert.IsNull(_resolver.Resolve(DownTheZAxis, out _));
         }
     }
 }

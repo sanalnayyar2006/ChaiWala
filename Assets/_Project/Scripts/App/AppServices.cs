@@ -17,6 +17,7 @@ using ChaiWala.Gameplay.Progression;
 using ChaiWala.Gameplay.Reputation;
 using ChaiWala.Gameplay.Rush;
 using ChaiWala.Gameplay.Staff;
+using ChaiWala.Gameplay.Tutorial;
 using ChaiWala.Gameplay.Stats;
 using ChaiWala.Gameplay.Upgrades;
 
@@ -46,11 +47,15 @@ namespace ChaiWala.App
             ICustomerRating customerRating,
             IStageProgression stages,
             IStaffRoster staff,
-            IIdleIncome idleIncome)
+            IIdleIncome idleIncome,
+            ITutorialProgress tutorial,
+            IAffordableUpgrades affordableUpgrades)
         {
+            AffordableUpgrades = affordableUpgrades ?? throw new ArgumentNullException(nameof(affordableUpgrades));
             Reputation = reputation ?? throw new ArgumentNullException(nameof(reputation));
             CustomerRating = customerRating ?? throw new ArgumentNullException(nameof(customerRating));
             Stages = stages ?? throw new ArgumentNullException(nameof(stages));
+            Tutorial = tutorial ?? throw new ArgumentNullException(nameof(tutorial));
             IdleIncome = idleIncome ?? throw new ArgumentNullException(nameof(idleIncome));
             Staff = staff ?? throw new ArgumentNullException(nameof(staff));
             Equipment = equipment ?? throw new ArgumentNullException(nameof(equipment));
@@ -99,6 +104,8 @@ namespace ChaiWala.App
 
         public IEquipmentInventory Equipment { get; }
 
+        public IAffordableUpgrades AffordableUpgrades { get; }
+
         public IUpgradeService Upgrades { get; }
 
         /// <summary>Effects of owned equipment and hired staff, applied to the rush.</summary>
@@ -117,5 +124,8 @@ namespace ChaiWala.App
 
         /// <summary>Coins earned while the app was closed.</summary>
         public IIdleIncome IdleIncome { get; }
+
+        /// <summary>What the tutorial has already taught.</summary>
+        public ITutorialProgress Tutorial { get; }
     }
 }

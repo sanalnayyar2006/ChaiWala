@@ -26,7 +26,8 @@ namespace ChaiWala.UI.Rush
             }
 
             var position = _session.Character.Position;
-            transform.position = new Vector3(position.x, position.y, transform.position.z);
+            // Rush logic runs on the ground plane: its (x, y) is the world (x, z).
+            transform.position = new Vector3(position.x, transform.position.y, position.y);
         }
     }
 }

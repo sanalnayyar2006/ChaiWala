@@ -2,6 +2,7 @@ using ChaiWala.Core.Randomness;
 using ChaiWala.Core.SceneManagement;
 using ChaiWala.Gameplay.Customers;
 using ChaiWala.Gameplay.Rush;
+using ChaiWala.Gameplay.Tutorial;
 using ChaiWala.UI.Brewing;
 using ChaiWala.UI.Common;
 using ChaiWala.UI.Game;
@@ -11,6 +12,7 @@ using ChaiWala.UI.Summary;
 using ChaiWala.UI.Idle;
 using ChaiWala.UI.Pause;
 using ChaiWala.UI.Settings;
+using ChaiWala.UI.Tutorial;
 using ChaiWala.UI.Upgrades;
 using UnityEngine;
 
@@ -33,6 +35,8 @@ namespace ChaiWala.App.Scenes
         [SerializeField] private PauseMenuView _pauseMenu;
         [SerializeField] private SettingsScreenView _settingsScreen;
         [SerializeField] private SceneDefinition _mainMenuScene;
+        [SerializeField] private TutorialView _tutorialView;
+        [SerializeField] private TutorialConfig _tutorialConfig;
 
         private GamePresenter _presenter;
         private IdleEarningsPresenter _idlePresenter;
@@ -43,7 +47,7 @@ namespace ChaiWala.App.Scenes
             var random = new SystemRandomSource();
             var layout = _rushView.CreateLayout();
 
-            var hud = new HudPresenter(_hudView, services.Wallet, services.GameClock, services.Reputation);
+            var hud = new HudPresenter(_hudView, services.Wallet, services.GameClock, services.Reputation, services.AffordableUpgrades);
             var upgrades = new UpgradePresenter(_upgradeScreen, services.Equipment, services.Upgrades, services.Staff, services.Wallet);
             var brewRules = new BrewRules(services.Stats, services.RushConfig);
             _presenter = new GamePresenter(
@@ -52,6 +56,14 @@ namespace ChaiWala.App.Scenes
                 _summaryView,
                 upgrades,
                 new KettlePresenter(_recipePicker, _emptyKettleConfirm),
+                new TutorialPresenter(
+                    _tutorialView,
+                    services.Tutorial,
+                    _tutorialConfig,
+                    _rushView,
+                    services.GameClock,
+                    services.Stages,
+                    services.Staff),
                 new StagePresenter(_stageAdvance, _advanceStageConfirm, services.Stages, services.Wallet, services.Reputation),
                 new PausePresenter(
                     _pauseMenu,
